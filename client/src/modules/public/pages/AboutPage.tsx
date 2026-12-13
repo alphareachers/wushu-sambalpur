@@ -1,11 +1,25 @@
-import { siteImages } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import { getSiteImages } from "../../../services/mediaService";
+import { getAboutContent } from "../../../services/siteContentService";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
 
 export function AboutPage() {
-  const { pillars, visionMission, timeline, programs, pathway } = contentService.getAboutContent();
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [aboutContent, siteImages] = await Promise.all([getAboutContent(), getSiteImages()]);
+    return { aboutContent, siteImages };
+  });
+
+  if (loading || error || !data) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
+  const {
+    aboutContent: { pillars, visionMission, timeline, programs, pathway },
+    siteImages,
+  } = data;
 
   return (
     <div className="story-page">

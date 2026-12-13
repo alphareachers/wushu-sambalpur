@@ -1,5 +1,5 @@
 import { camp, dojo } from "../media";
-import type { Entry } from "../types";
+import type { Entry } from "../../types";
 
 export const dojos: Entry[] = [
   {

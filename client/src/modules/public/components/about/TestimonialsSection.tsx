@@ -1,9 +1,14 @@
-import { contentService } from "../../../../services/contentService";
+import { getTestimonials } from "../../../../services/testimonialsService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../../shared/components/ui/Icon";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount } from "../../../../shared/utils/routing";
 
 export function TestimonialsSection({ showHeading = true }: { showHeading?: boolean }) {
-  const { testimonials } = contentService.getAboutContent();
+  const { data: testimonials, loading, error, retry } = useAsyncData(getTestimonials);
+  if (loading || error || !testimonials) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
   if (!testimonials.length) return null;
   return (
     <div className="testimonials-block">

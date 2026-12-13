@@ -1,6 +1,6 @@
 import { arena, sparring, taolu } from "./media";
 import { news } from "./news";
-import type { Entry, MedalTier, MedalWinner } from "./types";
+import type { Entry, MedalTier, MedalWinner } from "../types";
 
 const base = import.meta.env.BASE_URL;
 

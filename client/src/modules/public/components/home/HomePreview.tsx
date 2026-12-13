@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Entry } from "../../../../data";
+import type { Entry } from "../../../../types";
 import { Cards } from "../../../../shared/components/cards/Cards";
 import { ActionLink } from "../../../../shared/components/ui/ActionLink";
 import { pageTitles } from "../../../../shared/constants/navigation";

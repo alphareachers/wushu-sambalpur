@@ -1,5 +1,5 @@
 import { env } from "../../config/env";
-import { siteImages } from "../../data";
+import type { SiteImagesMap } from "../../types";
 
 export const siteName = env.appName;
 
@@ -53,65 +53,68 @@ export const homeSections = [
   { id: "home-contact", label: "Contact Us" },
 ];
 
-export const pageMedia: Record<string, { banner: string; backdrop: string; subtitle: string }> = {
+export const pageMediaSpecs: Record<
+  string,
+  { bannerKey: keyof SiteImagesMap; backdropKey: keyof SiteImagesMap; subtitle: string }
+> = {
   about: {
-    banner: siteImages.dojo,
-    backdrop: siteImages.training,
+    bannerKey: "dojo",
+    backdropKey: "training",
     subtitle: "District governance, coaching standards, and athlete pathways across Sambalpur.",
   },
   wushu: {
-    banner: siteImages.taolu,
-    backdrop: siteImages.traditional,
+    bannerKey: "taolu",
+    backdropKey: "traditional",
     subtitle: "Ancient Chinese martial roots, 4 core Wushu types, and India & Odisha’s rise.",
   },
   news: {
-    banner: siteImages.arena,
-    backdrop: siteImages.judges,
+    bannerKey: "arena",
+    backdropKey: "judges",
     subtitle: "Dispatches from the district mat, governance updates, and podium breakthroughs.",
   },
   events: {
-    banner: siteImages.camp,
-    backdrop: siteImages.training,
+    bannerKey: "camp",
+    backdropKey: "training",
     subtitle: "Conditioning camps, referee clinics, and sanctioned district tournaments.",
   },
   gallery: {
-    banner: siteImages.traditional,
-    backdrop: siteImages.taolu,
+    bannerKey: "traditional",
+    backdropKey: "taolu",
     subtitle: "Forms in flight, camp conditioning, and moments across Sambalpur mats.",
   },
   achievements: {
-    banner: siteImages.arena,
-    backdrop: siteImages.taolu,
+    bannerKey: "arena",
+    backdropKey: "taolu",
     subtitle: "Precision in motion. Victory in the making.",
   },
   dojos: {
-    banner: siteImages.dojo,
-    backdrop: siteImages.camp,
+    bannerKey: "dojo",
+    backdropKey: "camp",
     subtitle: "Affiliated training halls building tomorrow’s Sanda and Taolu competitors.",
   },
   members: {
-    banner: siteImages.training,
-    backdrop: siteImages.dojo,
+    bannerKey: "training",
+    backdropKey: "dojo",
     subtitle: "The elected executive leadership and technical directors guiding Sambalpur Wushu.",
   },
   recognitions: {
-    banner: siteImages.judges,
-    backdrop: siteImages.training,
+    bannerKey: "judges",
+    backdropKey: "training",
     subtitle: "Official state, national, and Olympic-affiliated sports governance connections.",
   },
   testimonials: {
-    banner: siteImages.training,
-    backdrop: siteImages.camp,
+    bannerKey: "training",
+    backdropKey: "camp",
     subtitle: "Voices of athletes, parents, and coaches from Sambalpur Wushu dojos.",
   },
   faqs: {
-    banner: siteImages.taolu,
-    backdrop: siteImages.dojo,
+    bannerKey: "taolu",
+    backdropKey: "dojo",
     subtitle: "Essential guidance for new athletes, parents, coaches, and district camps.",
   },
   contact: {
-    banner: siteImages.camp,
-    backdrop: siteImages.arena,
+    bannerKey: "camp",
+    backdropKey: "arena",
     subtitle: "Connect with Sambalpur Wushu District Association for camps, dojos, and trials.",
   },
 };

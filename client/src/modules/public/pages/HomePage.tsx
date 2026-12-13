@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { homeDisplaySettings } from "../../../config/siteSettings";
-import { siteImages } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import { getAchievementTiers, getMedalWinners } from "../../../services/achievementsService";
+import { getDojos } from "../../../services/dojosService";
+import { getEvents, getUpcomingEvents } from "../../../services/eventsService";
+import { getGalleryAlbums } from "../../../services/galleryService";
+import { getSiteImages } from "../../../services/mediaService";
+import { getNewsSorted } from "../../../services/newsService";
+import { getRecognitions } from "../../../services/recognitionsService";
 import { Cards } from "../../../shared/components/cards/Cards";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { FaqList } from "../components/about/FaqList";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
 import { AchievementTiers } from "../components/achievements/AchievementTiers";
@@ -17,12 +24,56 @@ import { SponsorsSection } from "../components/sponsors/SponsorsSection";
 
 export function HomePage() {
   const [heroUnavailable, setHeroUnavailable] = useState(false);
-  const dojos = contentService.getListings("dojos");
-  const events = contentService.getListings("events");
-  const gallery = contentService.getListings("gallery");
-  const recognitions = contentService.getListings("recognitions");
-  const medalWinners = contentService.getMedalWinners();
-  const achievementTierData = contentService.getAchievementTiers();
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [
+      siteImages,
+      dojos,
+      events,
+      gallery,
+      recognitions,
+      medalWinners,
+      achievementTierData,
+      latestNews,
+      upcomingEvents,
+    ] = await Promise.all([
+      getSiteImages(),
+      getDojos(),
+      getEvents(),
+      getGalleryAlbums(),
+      getRecognitions(),
+      getMedalWinners(),
+      getAchievementTiers(),
+      getNewsSorted(homeDisplaySettings.newsCount),
+      getUpcomingEvents(homeDisplaySettings.eventsCount),
+    ]);
+    return {
+      siteImages,
+      dojos,
+      events,
+      gallery,
+      recognitions,
+      medalWinners,
+      achievementTierData,
+      latestNews,
+      upcomingEvents,
+    };
+  });
+
+  if (loading || error || !data) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
+  const {
+    siteImages,
+    dojos,
+    events,
+    gallery,
+    recognitions,
+    medalWinners,
+    achievementTierData,
+    latestNews,
+    upcomingEvents,
+  } = data;
 
   return (
     <>
@@ -118,7 +169,7 @@ export function HomePage() {
         eyebrow="Latest Updates"
         title="News"
         subtitle="Pulse of the mat. Click any headline below to read the full announcement."
-        items={contentService.getNewsSorted(homeDisplaySettings.newsCount)}
+        items={latestNews}
         image={siteImages.judges}
       />
 
@@ -128,7 +179,7 @@ export function HomePage() {
         eyebrow="Schedule &amp; Trials"
         title="Camps &amp; Events"
         subtitle="Upcoming conditioning camps, referee workshops, and tournaments across Sambalpur."
-        items={contentService.getUpcomingEvents(homeDisplaySettings.eventsCount)}
+        items={upcomingEvents}
         image={siteImages.camp}
         afterCards={
           <div className="mt-7">

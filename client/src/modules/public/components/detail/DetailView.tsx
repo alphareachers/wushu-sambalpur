@@ -1,9 +1,13 @@
-import type { Entry } from "../../../../data";
-import { contentService } from "../../../../services/contentService";
+import { getEvents } from "../../../../services/eventsService";
+import { getGalleryAlbums } from "../../../../services/galleryService";
+import { getNews } from "../../../../services/newsService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { RecordFields } from "../../../../shared/components/ui/RecordFields";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount, href } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
+import type { Entry } from "../../../../types";
 import { AlbumMedia } from "../gallery/AlbumMedia";
 import { RelatedLinks } from "./RelatedLinks";
 
@@ -31,9 +35,20 @@ export function DetailView({
   sub?: boolean;
   parent?: Entry;
 }) {
-  const eventsList = contentService.getListings("events");
-  const galleryList = contentService.getListings("gallery");
-  const newsList = contentService.getListings("news");
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [eventsList, galleryList, newsList] = await Promise.all([
+      getEvents(),
+      getGalleryAlbums(),
+      getNews(),
+    ]);
+    return { eventsList, galleryList, newsList };
+  });
+
+  if (loading || error || !data) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
+  const { eventsList, galleryList, newsList } = data;
   const event = item?.eventId ? eventsList.find((record) => record.id === item.eventId) : undefined;
   const album = item?.albumId
     ? galleryList.find((record) => record.id === item.albumId)
@@ -54,7 +69,7 @@ export function DetailView({
           ))}
         <div className="glass-panel">
           <h2>{sub ? "Session information" : "Overview"}</h2>
-          <RecordFields group={group} item={item} />
+          <RecordFields group={group} item={item} events={eventsList} />
           {(group === "news" || group === "events" || item?.body) && (
             <div className="mt-5">
               <h3>{group === "news" ? "Article" : "Details"}</h3>

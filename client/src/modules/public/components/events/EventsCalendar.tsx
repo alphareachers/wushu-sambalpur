@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { Entry } from "../../../../data";
+import type { Entry } from "../../../../types";
 import { ItemModal } from "../../../../shared/components/modals/ItemModal";
 import {
   MONTH_NAMES,

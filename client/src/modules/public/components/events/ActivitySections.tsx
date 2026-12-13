@@ -1,15 +1,15 @@
-import type { Entry } from "../../../../data";
-import { contentService } from "../../../../services/contentService";
 import { Cards } from "../../../../shared/components/cards/Cards";
 import { Empty } from "../../../../shared/components/ui/MediaHelpers";
 import { href } from "../../../../shared/utils/routing";
+import type { Entry } from "../../../../types";
 
-export function linkedEvent(item: Entry) {
-  return contentService.getListings("events").find((event) => event.id === item.eventId);
+export function linkedEvent(item: Entry, events: Entry[] = []) {
+  return events.find((event) => event.id === item.eventId);
 }
 
-export function activityType(item: Entry, group: string) {
-  const category = (group === "gallery" ? linkedEvent(item)?.category : undefined) || item.category;
+export function activityType(item: Entry, group: string, events: Entry[] = []) {
+  const category =
+    (group === "gallery" ? linkedEvent(item, events)?.category : undefined) || item.category;
   return category === "Matches"
     ? "Tournaments"
     : category === "Training"
@@ -23,15 +23,17 @@ export function ActivitySections({
   types,
   list,
   video,
+  events = [],
 }: {
   group: string;
   items: Entry[];
   types: string[];
   list: boolean;
   video: boolean;
+  events?: Entry[];
 }) {
   const populatedTypes = types.filter((type) =>
-    items.some((item) => activityType(item, group) === type),
+    items.some((item) => activityType(item, group, events) === type),
   );
   return (
     <>
@@ -63,11 +65,11 @@ export function ActivitySections({
       )}
       {!items.length && <Empty>No results match this view. Try another category or filter.</Empty>}
       {populatedTypes.map((type) => {
-        const matches = items.filter((item) => activityType(item, group) === type);
+        const matches = items.filter((item) => activityType(item, group, events) === type);
         const eventGroups = new Map<string, { title: string; items: Entry[] }>();
         if (group === "gallery")
           for (const item of matches) {
-            const event = linkedEvent(item);
+            const event = linkedEvent(item, events);
             const key = event?.id ?? "";
             const bucket = eventGroups.get(key) ?? {
               title: event?.title ?? "Albums without a linked camp",

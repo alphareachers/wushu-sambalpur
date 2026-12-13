@@ -1,6 +1,6 @@
 import { workshopsEvents } from "../events/workshops";
 import { judges, taolu } from "../media";
-import type { Entry, Media } from "../types";
+import type { Entry, Media } from "../../types";
 
 const workshopsMediaSet: Media[] = [judges, taolu];
 const workshopsAlbumTitles = [["Referee & Judges Clinic", "Taolu Technical Review"]];

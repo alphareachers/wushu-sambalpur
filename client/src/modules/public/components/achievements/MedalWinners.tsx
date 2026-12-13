@@ -1,6 +1,8 @@
-import type { MedalTier } from "../../../../data";
-import { contentService } from "../../../../services/contentService";
+import { getMedalWinners } from "../../../../services/achievementsService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { Empty } from "../../../../shared/components/ui/MediaHelpers";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
+import type { MedalTier } from "../../../../types";
 import { MedalBadge } from "./MedalBadge";
 
 export function MedalWinners({
@@ -10,7 +12,10 @@ export function MedalWinners({
   selectedTier?: MedalTier | null;
   onClearTier?: () => void;
 }) {
-  const medalWinners = contentService.getMedalWinners();
+  const { data: medalWinners, loading, error, retry } = useAsyncData(getMedalWinners);
+  if (loading || error || !medalWinners) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
   const rows = selectedTier ? medalWinners.filter((w) => w.tier === selectedTier) : medalWinners;
   return (
     <section className="mt-8" aria-labelledby="medal-winners">

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Entry } from "../../../data";
+import type { Entry } from "../../../types";
 import { OutlineIcon } from "../ui/Icon";
 import { MediaImage } from "../ui/MediaHelpers";
 import { RecordFields } from "../ui/RecordFields";

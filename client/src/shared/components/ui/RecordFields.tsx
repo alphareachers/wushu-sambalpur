@@ -1,9 +1,28 @@
 import { fieldsFor } from "../../../config/siteSettings";
-import type { Entry } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import { getEvents } from "../../../services/eventsService";
+import type { Entry } from "../../../types";
+import { useAsyncData } from "../../hooks/useAsyncData";
 
-export function RecordFields({ group, item }: { group: string; item?: Entry }) {
-  const allEvents = contentService.getListings("events");
+export function RecordFields({
+  group,
+  item,
+  events,
+}: {
+  group: string;
+  item?: Entry;
+  events?: Entry[];
+}) {
+  const hasProvidedEvents = !!events;
+  const { data: loadedEvents } = useAsyncData(
+    () =>
+      hasProvidedEvents
+        ? Promise.resolve([])
+        : group === "gallery"
+          ? getEvents()
+          : Promise.resolve([]),
+    [group, hasProvidedEvents],
+  );
+  const allEvents = events ?? loadedEvents ?? [];
   return (
     <dl className="field-grid">
       {fieldsFor(group).map(([label, key]) => {

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Entry } from "../../../data";
+import type { Entry } from "../../../types";
 import { gridCount } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 import { OutlineIcon } from "../ui/Icon";

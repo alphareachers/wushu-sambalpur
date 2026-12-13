@@ -1,6 +1,6 @@
 import { tournamentsEvents } from "../events/tournaments";
 import { arena, sparring } from "../media";
-import type { Entry, Media } from "../types";
+import type { Entry, Media } from "../../types";
 
 const tournamentsMediaSet: Media[] = [arena, sparring];
 const tournamentsAlbumTitles = [["State Championship Arena", "Sanda & Podium Moments"]];

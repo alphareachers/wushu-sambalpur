@@ -1,5 +1,5 @@
 import { traditional } from "../media";
-import type { Entry } from "../types";
+import type { Entry } from "../../types";
 
 export const otherActivitiesEvents: Entry[] = [
   {

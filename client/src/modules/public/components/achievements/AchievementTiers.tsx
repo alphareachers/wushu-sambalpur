@@ -1,6 +1,8 @@
-import type { MedalTier } from "../../../../data";
-import { contentService } from "../../../../services/contentService";
+import { getAchievementTiers } from "../../../../services/achievementsService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount } from "../../../../shared/utils/routing";
+import type { MedalTier } from "../../../../types";
 
 export function AchievementTiers({
   selectedTier,
@@ -13,9 +15,11 @@ export function AchievementTiers({
   interactive?: boolean;
   showHeading?: boolean;
 }) {
-  const visibleTiers = contentService
-    .getAchievementTiers()
-    .filter((item) => item.gold + item.silver + item.bronze > 0);
+  const { data: tiers, loading, error, retry } = useAsyncData(getAchievementTiers);
+  if (loading || error || !tiers) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+  const visibleTiers = tiers.filter((item) => item.gold + item.silver + item.bronze > 0);
   if (!visibleTiers.length) return null;
 
   const tierSummary = visibleTiers

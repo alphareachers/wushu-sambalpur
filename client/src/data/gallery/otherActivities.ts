@@ -1,6 +1,6 @@
 import { otherActivitiesEvents } from "../events/otherActivities";
 import { dojo, traditional } from "../media";
-import type { Entry, Media } from "../types";
+import type { Entry, Media } from "../../types";
 
 const otherActivitiesMediaSet: Media[] = [traditional, dojo];
 const otherActivitiesAlbumTitles = [["Traditional Weapon Demo", "Dojo Heritage & Practice"]];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Entry } from "../data";
+import type { Entry } from "../types";
 import { buildOrgForest } from "../modules/public/components/members/orgTreeUtils";
 
 describe("buildOrgForest", () => {

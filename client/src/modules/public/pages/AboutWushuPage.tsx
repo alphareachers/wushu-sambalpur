@@ -1,10 +1,24 @@
-import { siteImages } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import { getSiteImages } from "../../../services/mediaService";
+import { getWushuContent } from "../../../services/siteContentService";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 export function AboutWushuPage() {
-  const { origins, disciplines, indiaOdisha } = contentService.getWushuContent();
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [wushuContent, siteImages] = await Promise.all([getWushuContent(), getSiteImages()]);
+    return { wushuContent, siteImages };
+  });
+
+  if (loading || error || !data) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
+  const {
+    wushuContent: { origins, disciplines, indiaOdisha },
+    siteImages,
+  } = data;
 
   return (
     <div className="story-page">

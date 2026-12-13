@@ -1,4 +1,4 @@
-import type { Entry } from "../../../../data";
+import type { Entry } from "../../../../types";
 
 export const MONTH_NAMES = [
   "January",

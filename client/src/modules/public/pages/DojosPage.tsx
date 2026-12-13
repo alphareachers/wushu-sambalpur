@@ -1,6 +1,8 @@
 import { categories } from "../../../config/siteSettings";
-import { contentService } from "../../../services/contentService";
+import { getDojos } from "../../../services/dojosService";
 import { Cards } from "../../../shared/components/cards/Cards";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { FilterBar } from "../components/events/FilterBar";
 
 type DojosPageProps = {
@@ -18,7 +20,10 @@ export function DojosPage({
   onCategoryChange,
   onClearFilters,
 }: DojosPageProps) {
-  const records = contentService.getListings("dojos");
+  const { data: records, loading, error, retry } = useAsyncData(getDojos);
+  if (loading || error || !records) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
   const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>

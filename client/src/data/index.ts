@@ -5,7 +5,7 @@ import { gallery } from "./gallery";
 import { members } from "./members";
 import { news } from "./news";
 import { recognitions } from "./recognitions";
-import type { Entry } from "./types";
+import type { Entry } from "../types";
 
 export * from "./about";
 export {
@@ -31,7 +31,6 @@ export {
 export { members } from "./members";
 export { news } from "./news";
 export { recognitions } from "./recognitions";
-export type { Entry, MedalRecord, MedalTier, MedalWinner, Media } from "./types";
 export * from "./wushu";
 
 export const listings: Record<string, Entry[]> = {

@@ -1,5 +1,5 @@
 import { camp } from "../media";
-import type { Entry } from "../types";
+import type { Entry } from "../../types";
 
 export const campsEvents: Entry[] = [
   {

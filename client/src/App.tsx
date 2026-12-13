@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { MedalTier } from "./data";
 import { AboutPage } from "./modules/public/pages/AboutPage";
 import { AboutWushuPage } from "./modules/public/pages/AboutWushuPage";
 import { AchievementsPage } from "./modules/public/pages/AchievementsPage";
@@ -14,13 +13,17 @@ import { MembersPage } from "./modules/public/pages/MembersPage";
 import { NewsPage } from "./modules/public/pages/NewsPage";
 import { RecognitionsPage } from "./modules/public/pages/RecognitionsPage";
 import { TestimonialsPage } from "./modules/public/pages/TestimonialsPage";
-import { contentService } from "./services/contentService";
+import { getPageMedia } from "./services/mediaService";
+import { getEntryById } from "./services/siteContentService";
 import { SiteFooter } from "./shared/components/layout/SiteFooter";
 import { SiteHeader } from "./shared/components/layout/SiteHeader";
 import { TopTicker } from "./shared/components/layout/TopTicker";
+import { AsyncStatus } from "./shared/components/ui/AsyncStatus";
 import { ErrorBoundary } from "./shared/components/ui/ErrorBoundary";
-import { pageMedia, pageTitles, siteName } from "./shared/constants/navigation";
+import { pageTitles, siteName } from "./shared/constants/navigation";
+import { useAsyncData } from "./shared/hooks/useAsyncData";
 import { getHashRoute } from "./shared/utils/routing";
+import type { MedalTier } from "./types";
 
 export default function App() {
   const [route, setRoute] = useState(getHashRoute);
@@ -40,7 +43,18 @@ export default function App() {
 
   const [base, view, childType, childId] = route.split("/");
   const page = Object.prototype.hasOwnProperty.call(pageTitles, base) ? base : "home";
-  const parent = contentService.getEntryById(page, view);
+  const isListTab =
+    (page === "events" && (view === "upcoming" || view === "past")) ||
+    (page === "gallery" && (view === "photos" || view === "videos" || view === "albums"));
+  const needsEntryLookup = !!view && !isListTab;
+
+  const entryState = useAsyncData(
+    () => (needsEntryLookup ? getEntryById(page, view) : Promise.resolve(undefined)),
+    [page, view, needsEntryLookup],
+  );
+  const pageMediaState = useAsyncData(() => getPageMedia(page), [page]);
+
+  const parent = entryState.data;
   const subEvent = page === "events" && childType === "sub";
   const entry = subEvent ? parent?.subEvents?.find((item) => item.id === childId) : parent;
   const detail = !!entry;
@@ -94,13 +108,22 @@ export default function App() {
     }
   }
 
-  const meta = pageMedia[page] ?? pageMedia.about;
+  const meta = pageMediaState.data ?? { banner: "", backdrop: "", subtitle: "" };
   const clearFilters = () => {
     setSearch("");
     setCategory("");
   };
 
   function renderInnerPage() {
+    if (needsEntryLookup && (entryState.loading || entryState.error)) {
+      return (
+        <AsyncStatus
+          loading={entryState.loading}
+          error={entryState.error}
+          onRetry={entryState.retry}
+        />
+      );
+    }
     if (detail)
       return (
         <DetailPage route={route} page={page} entry={entry} subEvent={subEvent} parent={parent} />
@@ -201,7 +224,7 @@ export default function App() {
           ) : (
             <section
               className="inner-content backdrop-section"
-              style={{ backgroundImage: `url(${meta.banner})` }}
+              style={meta.banner ? { backgroundImage: `url(${meta.banner})` } : undefined}
             >
               <div className="page-banner image-banner">
                 <div className="wrap">

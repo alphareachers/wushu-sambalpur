@@ -1,4 +1,4 @@
-import type { MedalTier } from "../../../data";
+import type { MedalTier } from "../../../types";
 import { AchievementTiers } from "../components/achievements/AchievementTiers";
 import { ChampionshipSpotlight } from "../components/achievements/ChampionshipSpotlight";
 import { MedalWinners } from "../components/achievements/MedalWinners";

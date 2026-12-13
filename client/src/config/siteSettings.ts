@@ -1,4 +1,4 @@
-import type { Entry } from "../data/types";
+import type { Entry } from "../types";
 import { env } from "./env";
 
 export const activityTypes = ["Camps", "Workshops", "Tournaments", "Other Activities"];

@@ -1,5 +1,5 @@
 import { arena } from "../media";
-import type { Entry } from "../types";
+import type { Entry } from "../../types";
 
 export const tournamentsEvents: Entry[] = [
   {

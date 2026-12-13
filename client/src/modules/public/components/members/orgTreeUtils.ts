@@ -1,4 +1,4 @@
-import type { Entry } from "../../../../data";
+import type { Entry } from "../../../../types";
 
 export type OrgNode = { member: Entry; manager?: Entry; children: OrgNode[] };
 

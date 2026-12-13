@@ -1,4 +1,4 @@
-import type { Entry } from "../../../data";
+import type { Entry } from "../../../types";
 import { gridCount, href } from "../../utils/routing";
 import { MediaImage } from "../ui/MediaHelpers";
 

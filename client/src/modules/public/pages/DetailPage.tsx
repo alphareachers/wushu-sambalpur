@@ -1,4 +1,4 @@
-import type { Entry } from "../../../data";
+import type { Entry } from "../../../types";
 import { DetailView } from "../components/detail/DetailView";
 
 export function DetailPage({

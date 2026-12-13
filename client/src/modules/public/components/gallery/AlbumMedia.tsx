@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { Media } from "../../../../data";
+import type { Media } from "../../../../types";
 import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { gridCount } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";

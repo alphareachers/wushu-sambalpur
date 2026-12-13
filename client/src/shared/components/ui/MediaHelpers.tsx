@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Media } from "../../../data";
+import type { Media } from "../../../types";
 import { isSafeUrl } from "../../utils/security";
 import { OutlineIcon } from "./Icon";
 

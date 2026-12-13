@@ -1,5 +1,5 @@
 import { arena, dojo, judges, taolu } from "./media";
-import type { Entry } from "./types";
+import type { Entry } from "../types";
 
 export const news: Entry[] = [
   {

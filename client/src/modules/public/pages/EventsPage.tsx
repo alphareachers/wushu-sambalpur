@@ -1,5 +1,7 @@
 import { categories } from "../../../config/siteSettings";
-import { contentService } from "../../../services/contentService";
+import { getEvents } from "../../../services/eventsService";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { ActivitySections, activityType } from "../components/events/ActivitySections";
 import { EventsCalendar } from "../components/events/EventsCalendar";
 import { FilterBar } from "../components/events/FilterBar";
@@ -31,7 +33,10 @@ export function EventsPage({
   onListChange,
   onClearFilters,
 }: EventsPageProps) {
-  const records = contentService.getListings("events");
+  const { data: records, loading, error, retry } = useAsyncData(getEvents);
+  if (loading || error || !records) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
   const options = [
     ...new Set([
       ...(categories.events ?? []),

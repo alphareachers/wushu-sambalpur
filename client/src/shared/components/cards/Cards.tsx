@@ -1,5 +1,4 @@
-import type { Entry } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import type { Entry } from "../../../types";
 import { Empty } from "../ui/MediaHelpers";
 import { DefaultCards } from "./DefaultCards";
 import { DojoCards } from "./DojoCards";
@@ -10,11 +9,11 @@ import { RecognitionCards } from "./RecognitionCards";
 
 export function Cards({
   group,
-  items = contentService.getListings(group),
+  items,
   list = false,
 }: {
   group: string;
-  items?: Entry[];
+  items: Entry[];
   filtered?: boolean;
   list?: boolean;
 }) {

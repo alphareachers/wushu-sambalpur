@@ -1,21 +1,29 @@
 import { useState } from "react";
 import { tickerSettings } from "../../../config/siteSettings";
-import type { Entry } from "../../../data";
-import { contentService } from "../../../services/contentService";
+import { getEvents } from "../../../services/eventsService";
+import { getNewsSorted } from "../../../services/newsService";
+import type { Entry } from "../../../types";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { href } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 
 export function TopTicker() {
   const [tickerNews, setTickerNews] = useState<Entry | null>(null);
+  const { data } = useAsyncData(async () => {
+    const [newsItems, events] = await Promise.all([getNewsSorted(), getEvents()]);
+    return { newsItems, events };
+  });
+
+  const newsItems = data?.newsItems ?? [];
+  const events = data?.events ?? [];
 
   const tickerEntries: { id: string; text: string; news?: Entry; to?: string }[] = [
-    ...contentService.getNewsSorted().map((item) => ({
+    ...newsItems.map((item) => ({
       id: `ticker-news-${item.id}`,
       text: item.date ? `${item.date}: ${item.title}` : item.title,
       news: item,
     })),
-    ...contentService
-      .getListings("events")
+    ...events
       .filter((event) => event.registration)
       .map((event) => ({
         id: `ticker-event-${event.id}`,
