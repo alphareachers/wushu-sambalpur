@@ -32,7 +32,8 @@ const PHONE_RE = /^\+?[\d\s\-()]{7,18}$/;
 
 export type EnquiryPayload = {
   senderName: string;
-  contactInfo: string;
+  email?: string;
+  phone: string;
   topic: string;
   dojoDetails?: string;
   message: string;
@@ -40,21 +41,22 @@ export type EnquiryPayload = {
 
 export function validateEnquiryPayload(payload: EnquiryPayload): string | null {
   const name = sanitizeTextInput(payload.senderName);
-  const contact = sanitizeTextInput(payload.contactInfo);
+  const email = sanitizeTextInput(payload.email ?? "");
+  const phone = sanitizeTextInput(payload.phone);
   const message = sanitizeTextInput(payload.message);
   const dojo = sanitizeTextInput(payload.dojoDetails ?? "");
 
-  if (!name || !contact || !message) {
-    return "Please fill in your name, phone/email, and enquiry message.";
+  if (!name || !phone || !message) {
+    return "Please fill in your name, phone number, and enquiry message.";
   }
   if (name.length < 2 || name.length > enquiryLimits.maxNameLength) {
     return `Name must be between 2 and ${enquiryLimits.maxNameLength} characters.`;
   }
-  if (
-    contact.length > enquiryLimits.maxContactLength ||
-    (!EMAIL_RE.test(contact) && !PHONE_RE.test(contact))
-  ) {
-    return "Please enter a valid phone number or email address.";
+  if (phone.length > enquiryLimits.maxPhoneLength || !PHONE_RE.test(phone)) {
+    return "Please enter a valid phone number.";
+  }
+  if (email && (email.length > enquiryLimits.maxEmailLength || !EMAIL_RE.test(email))) {
+    return "Please enter a valid email address.";
   }
   if (dojo.length > enquiryLimits.maxDojoLength) {
     return `Dojo details must be under ${enquiryLimits.maxDojoLength} characters.`;

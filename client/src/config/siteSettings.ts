@@ -16,7 +16,8 @@ export const homeDisplaySettings = {
 export const enquiryLimits = {
   cooldownMs: 8000,
   maxNameLength: 100,
-  maxContactLength: 120,
+  maxEmailLength: 120,
+  maxPhoneLength: 20,
   maxDojoLength: 140,
   maxMessageLength: 1500,
   minMessageLength: 10,

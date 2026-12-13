@@ -9,10 +9,12 @@ import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 export function EnquiryForm() {
   const { data: topics, loading, error: topicsError, retry } = useAsyncData(getEnquiryTopics);
   const [senderName, setSenderName] = useState("");
-  const [contactInfo, setContactInfo] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("");
   const [dojoDetails, setDojoDetails] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState("");
 
@@ -23,28 +25,35 @@ export function EnquiryForm() {
   const activeTopic = selectedTopic || topics[0]?.label || "";
   const isDojoFeature = topics.some((t) => t.label === activeTopic && t.isDojoFeature);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const result = submitEnquiry({
-      senderName,
-      contactInfo,
-      topic: activeTopic,
-      dojoDetails,
-      message,
-    });
+    setSubmitting(true);
+    try {
+      const result = await submitEnquiry({
+        senderName,
+        email,
+        phone,
+        topic: activeTopic,
+        dojoDetails,
+        message,
+      });
 
-    if (!result.ok) {
-      setError(result.message);
-      setSubmitted("");
-      return;
+      if (!result.ok) {
+        setError(result.message);
+        setSubmitted("");
+        return;
+      }
+
+      setError("");
+      setSubmitted(result.message);
+      setSenderName("");
+      setEmail("");
+      setPhone("");
+      setDojoDetails("");
+      setMessage("");
+    } finally {
+      setSubmitting(false);
     }
-
-    setError("");
-    setSubmitted(result.message);
-    setSenderName("");
-    setContactInfo("");
-    setDojoDetails("");
-    setMessage("");
   }
 
   return (
@@ -62,15 +71,26 @@ export function EnquiryForm() {
         />
       </div>
       <div>
-        <label htmlFor="enquiry-contact">Phone or Email *</label>
+        <label htmlFor="enquiry-phone">Phone *</label>
         <input
-          id="enquiry-contact"
-          type="text"
-          maxLength={enquiryLimits.maxContactLength}
-          value={contactInfo}
-          onChange={(e) => setContactInfo(e.target.value)}
-          placeholder="e.g. +91 98765 43210 or email@example.com"
+          id="enquiry-phone"
+          type="tel"
+          maxLength={enquiryLimits.maxPhoneLength}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="e.g. +91 98765 43210"
           required
+        />
+      </div>
+      <div>
+        <label htmlFor="enquiry-email">Email</label>
+        <input
+          id="enquiry-email"
+          type="email"
+          maxLength={enquiryLimits.maxEmailLength}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="e.g. email@example.com"
         />
       </div>
       <div>
@@ -128,8 +148,8 @@ export function EnquiryForm() {
         </p>
       )}
       {submitted && <output className="block form-feedback">{submitted}</output>}
-      <button className="btn primary" type="submit">
-        Send Enquiry <span aria-hidden="true">→</span>
+      <button className="btn primary" type="submit" disabled={submitting}>
+        {submitting ? "Sending…" : "Send Enquiry"} <span aria-hidden="true">→</span>
       </button>
     </form>
   );
