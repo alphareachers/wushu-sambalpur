@@ -1,14 +1,26 @@
 import { describe, expect, it } from "vitest";
-import type { Entry } from "../types";
 import { buildOrgForest } from "../modules/public/components/members/orgTreeUtils";
+import type { Member } from "../types";
 
 describe("buildOrgForest", () => {
   it("constructs parent-child hierarchy from reportsTo and guards cycles", () => {
-    const sample: Entry[] = [
-      { id: "1", title: "President", designation: "President" },
-      { id: "2", title: "Secretary", designation: "Secretary", reportsTo: "1" },
-      { id: "3", title: "Joint Sec", designation: "Joint Secretary", reportsTo: "2" },
-      { id: "4", title: "Self Loop", designation: "Advisor", reportsTo: "4" },
+    const sample: Member[] = [
+      { id: "1", title: "President", designation: "President", bio: "President bio" },
+      {
+        id: "2",
+        title: "Secretary",
+        designation: "Secretary",
+        reportsTo: "1",
+        bio: "Secretary bio",
+      },
+      {
+        id: "3",
+        title: "Joint Sec",
+        designation: "Joint Secretary",
+        reportsTo: "2",
+        bio: "Joint Sec bio",
+      },
+      { id: "4", title: "Self Loop", designation: "Advisor", reportsTo: "4", bio: "Advisor bio" },
     ];
 
     const forest = buildOrgForest(sample);

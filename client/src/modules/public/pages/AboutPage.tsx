@@ -42,7 +42,7 @@ export function AboutPage() {
 
         <section className="wrap story-grid">
           {pillars.map((pillar) => (
-            <article className="glass-card text-center" key={pillar.number}>
+            <article className="glass-card text-center" key={pillar.id}>
               <span>{pillar.number}</span>
               <h3>{pillar.title}</h3>
               <p>{pillar.body}</p>
@@ -72,7 +72,7 @@ export function AboutPage() {
           </div>
           <div className="values-grid mt-6">
             {visionMission.values.map((val) => (
-              <article className="glass-card text-center" key={val.code}>
+              <article className="glass-card text-center" key={val.id}>
                 <span>{val.code}</span>
                 <h3>{val.name}</h3>
                 <p>{val.detail}</p>
@@ -94,7 +94,7 @@ export function AboutPage() {
           </div>
           <div className="milestone-timeline">
             {timeline.map((step, idx) => (
-              <article className="milestone-row" key={step.year}>
+              <article className="milestone-row" key={step.id}>
                 <div className="milestone-marker" aria-hidden="true">
                   <span>0{idx + 1}</span>
                 </div>
@@ -121,7 +121,7 @@ export function AboutPage() {
           </div>
           <div className="pillars-grid">
             {programs.map((prog) => (
-              <article className="glass-card text-center" key={prog.title}>
+              <article className="glass-card text-center" key={prog.id}>
                 <h3>{prog.title}</h3>
                 <p>{prog.body}</p>
               </article>
@@ -147,11 +147,11 @@ export function AboutPage() {
             <p>{pageCopy.pathway.subtitle}</p>
           </div>
           <div className="pathway-grid">
-            {pathway.map(([step, heading, detail]) => (
-              <article className="glass-card text-center" key={step}>
-                <span>{step}</span>
-                <h3>{heading}</h3>
-                <p>{detail}</p>
+            {pathway.map((item) => (
+              <article className="glass-card text-center" key={item.id}>
+                <span>{item.step}</span>
+                <h3>{item.title}</h3>
+                <p>{item.detail}</p>
               </article>
             ))}
           </div>

@@ -1,7 +1,7 @@
 import { traditional } from "../media";
-import type { Entry } from "../../types";
+import type { EventItem } from "../../types";
 
-export const otherActivitiesEvents: Entry[] = [
+export const otherActivitiesEvents: EventItem[] = [
   {
     id: "sports-day",
     title: "National Sports Day Wushu Demonstration & Awareness Drive",

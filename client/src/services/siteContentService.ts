@@ -19,8 +19,10 @@ import { hasPermission, visitorSubject } from "../shared/permissions/permissions
 import type {
   AboutContentData,
   AboutPageContentData,
+  ContentArea,
+  ContentRecord,
   EnquiryTopic,
-  Entry,
+  Faq,
   HomeContentData,
   SiteContactData,
   SponsorData,
@@ -34,7 +36,7 @@ import { getMemberById } from "./membersService";
 import { getNewsById } from "./newsService";
 import { getRecognitionById } from "./recognitionsService";
 
-const entryFinders: Record<string, (id?: string) => Promise<Entry | undefined>> = {
+const entryFinders: Record<ContentArea, (id?: string) => Promise<ContentRecord | undefined>> = {
   news: getNewsById,
   events: getEventById,
   gallery: getGalleryAlbumById,
@@ -67,7 +69,7 @@ export async function getAboutContent(): Promise<AboutContentData> {
   };
 }
 
-export async function getFaqs(): Promise<[string, string][]> {
+export async function getFaqs(): Promise<Faq[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
   return faqs;
 }
@@ -108,8 +110,8 @@ export async function getEnquiryTopics(): Promise<EnquiryTopic[]> {
   return enquiryTopics;
 }
 
-export async function getEntryById(group: string, id?: string): Promise<Entry | undefined> {
+export async function getEntryById(group: string, id?: string): Promise<ContentRecord | undefined> {
   if (!id || !hasPermission(visitorSubject, "public.view")) return undefined;
-  const finder = entryFinders[group];
-  return finder ? finder(id) : undefined;
+  if (!Object.prototype.hasOwnProperty.call(entryFinders, group)) return undefined;
+  return entryFinders[group as ContentArea](id);
 }

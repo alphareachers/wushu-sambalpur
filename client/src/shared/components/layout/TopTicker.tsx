@@ -3,13 +3,13 @@ import { tickerSettings } from "../../../config/siteSettings";
 import { getEvents } from "../../../services/eventsService";
 import { getNewsSorted } from "../../../services/newsService";
 import { getHomeContent } from "../../../services/siteContentService";
-import type { Entry } from "../../../types";
+import type { NewsItem } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { href } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 
 export function TopTicker() {
-  const [tickerNews, setTickerNews] = useState<Entry | null>(null);
+  const [tickerNews, setTickerNews] = useState<NewsItem | null>(null);
   const { data } = useAsyncData(async () => {
     const [newsItems, events, homeData] = await Promise.all([
       getNewsSorted(),
@@ -23,7 +23,7 @@ export function TopTicker() {
   const events = data?.events ?? [];
   const fallback = data?.tickerFallback;
 
-  const tickerEntries: { id: string; text: string; news?: Entry; to?: string }[] = [
+  const tickerEntries: { id: string; text: string; news?: NewsItem; to?: string }[] = [
     ...newsItems.map((item) => ({
       id: `ticker-news-${item.id}`,
       text: item.date ? `${item.date}: ${item.title}` : item.title,

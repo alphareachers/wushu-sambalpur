@@ -1,6 +1,6 @@
-import type { Entry } from "../../../types";
+import type { ContentArea } from "../../../types";
 
-export const fields: Record<string, [string, keyof Entry][]> = {
+export const fields: Record<ContentArea | "affiliations" | "documents", [string, string][]> = {
   events: [
     ["Camp / Event name", "title"],
     ["Category", "category"],
@@ -51,4 +51,4 @@ export const fields: Record<string, [string, keyof Entry][]> = {
 };
 
 export const fieldsFor = (group: string) =>
-  fields[group === "leadership" ? "members" : group] ?? [];
+  fields[(group === "leadership" ? "members" : group) as keyof typeof fields] ?? [];

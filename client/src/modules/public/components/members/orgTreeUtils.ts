@@ -1,11 +1,11 @@
-import type { Entry } from "../../../../types";
+import type { Member } from "../../../../types";
 
-export type OrgNode = { member: Entry; manager?: Entry; children: OrgNode[] };
+export type OrgNode = { member: Member; manager?: Member; children: OrgNode[] };
 
-export function buildOrgForest(members: Entry[]): OrgNode[] {
+export function buildOrgForest(members: Member[]): OrgNode[] {
   const byId = new Map(members.map((m) => [m.id, m]));
-  const childrenMap = new Map<string, Entry[]>();
-  const roots: Entry[] = [];
+  const childrenMap = new Map<string, Member[]>();
+  const roots: Member[] = [];
 
   for (const m of members) {
     if (m.reportsTo && m.reportsTo !== m.id && byId.has(m.reportsTo)) {
@@ -18,7 +18,7 @@ export function buildOrgForest(members: Entry[]): OrgNode[] {
   }
 
   const visited = new Set<string>();
-  const buildNode = (member: Entry, manager?: Entry): OrgNode => {
+  const buildNode = (member: Member, manager?: Member): OrgNode => {
     visited.add(member.id);
     const directReports = (childrenMap.get(member.id) ?? []).filter(
       (child) => !visited.has(child.id),

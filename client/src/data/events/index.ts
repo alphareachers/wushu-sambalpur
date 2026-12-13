@@ -2,9 +2,9 @@ import { campsEvents } from "./camps";
 import { otherActivitiesEvents } from "./otherActivities";
 import { tournamentsEvents } from "./tournaments";
 import { workshopsEvents } from "./workshops";
-import type { Entry } from "../../types";
+import type { EventItem } from "../../types";
 
-export const events: Entry[] = [
+export const events: EventItem[] = [
   ...campsEvents,
   ...workshopsEvents,
   ...tournamentsEvents,

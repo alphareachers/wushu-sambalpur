@@ -1,7 +1,7 @@
 import { arena } from "../media";
-import type { Entry } from "../../types";
+import type { EventItem } from "../../types";
 
-export const tournamentsEvents: Entry[] = [
+export const tournamentsEvents: EventItem[] = [
   {
     id: "district-championship",
     title: "Sambalpur District Wushu Championship 2027",

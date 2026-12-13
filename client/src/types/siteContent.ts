@@ -1,95 +1,14 @@
-export type Media = {
-  src: string;
-  alt: string;
-  kind: "photo" | "video";
-  captions?: string;
-};
-
-export type MedalTier = "International" | "National" | "State";
-
-export type MedalRecord = {
-  athlete: string;
-  medal: "Gold" | "Silver" | "Bronze";
-  tier: MedalTier;
-  event?: string;
-  trainingCentre?: string;
-  coach?: string;
-  year?: string;
-};
-
-export type Entry = {
-  id: string;
-  title: string;
-  category?: string;
-  status?: "upcoming" | "past";
-  registration?: boolean;
-  type?: "photos" | "videos";
-  image?: Media;
-  date?: string;
-  venue?: string;
-  locality?: string;
-  location?: string;
-  instructor?: string;
-  contact?: string;
-  training?: string;
-  summary?: string;
-  body?: string;
-  athlete?: string;
-  competition?: string;
-  year?: string;
-  position?: string;
-  designation?: string;
-  reportsTo?: string;
-  bio?: string;
-  documentUrl?: string;
-  eventId?: string;
-  albumId?: string;
-  media?: Media[];
-  subEvents?: Entry[];
-  medals?: MedalRecord[];
-};
-
-export type MedalWinner = {
-  id: string;
-  athlete: string;
-  medal: "Gold" | "Silver" | "Bronze";
-  tier: MedalTier;
-  event: string;
-  trainingCentre: string;
-  coach: string;
-  year: string;
-};
-
-export type AchievementTierSummary = {
-  tier: MedalTier;
-  subtitle: string;
-  theme: "intl" | "nat" | "state";
-  image: string;
-  imageAlt: string;
-  gold: number;
-  silver: number;
-  bronze: number;
-};
-
-export type AchievementHighlight = {
-  eyebrow: string;
-  headline: string;
-  medalSummary: string;
-  subSummary: string;
-  event: string;
-  date: string;
-  venue: string;
-  organisedBy: string;
-  image: Media;
-};
+import type { Media } from "./records";
 
 export type AboutPillar = {
+  id: string;
   number: string;
   title: string;
   body: string;
 };
 
 export type VisionMissionValue = {
+  id: string;
   code: string;
   name: string;
   detail: string;
@@ -108,6 +27,7 @@ export type AboutVisionMission = {
 };
 
 export type AboutTimelineItem = {
+  id: string;
   year: string;
   title: string;
   body: string;
@@ -115,8 +35,22 @@ export type AboutTimelineItem = {
 };
 
 export type AboutProgram = {
+  id: string;
   title: string;
   body: string;
+};
+
+export type AboutPathwayStep = {
+  id: string;
+  step: string;
+  title: string;
+  detail: string;
+};
+
+export type Faq = {
+  id: string;
+  question: string;
+  answer: string;
 };
 
 export type TestimonialItem = {
@@ -132,18 +66,20 @@ export type AboutContentData = {
   visionMission: AboutVisionMission;
   timeline: AboutTimelineItem[];
   programs: AboutProgram[];
-  pathway: string[][];
+  pathway: AboutPathwayStep[];
   testimonials: TestimonialItem[];
-  faqs: [string, string][];
+  faqs: Faq[];
 };
 
 export type WushuOriginItem = {
+  id: string;
   era: string;
   title: string;
   body: string;
 };
 
 export type WushuDisciplineItem = {
+  id: string;
   number: string;
   title: string;
   tag: string;
@@ -152,6 +88,7 @@ export type WushuDisciplineItem = {
 };
 
 export type WushuIndiaOdishaItem = {
+  id: string;
   badge: string;
   title: string;
   body: string;

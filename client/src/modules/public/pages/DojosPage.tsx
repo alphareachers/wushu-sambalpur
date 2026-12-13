@@ -45,7 +45,7 @@ export function DojosPage({
         onCategoryChange={onCategoryChange}
         onClearFilters={onClearFilters}
       />
-      <Cards group="dojos" items={items} filtered={!!(query || category)} />
+      <Cards group="dojos" items={items} />
     </>
   );
 }

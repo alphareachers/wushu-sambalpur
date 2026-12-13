@@ -1,8 +1,8 @@
-import type { Entry } from "../../../types";
+import type { GalleryAlbum } from "../../../types";
 import { gridCount, href } from "../../utils/routing";
 import { MediaImage } from "../ui/MediaHelpers";
 
-export function GalleryCards({ items }: { items: Entry[] }) {
+export function GalleryCards({ items }: { items: GalleryAlbum[] }) {
   return (
     <div className="gallery-grid" data-count={gridCount(items.length)}>
       {items.map((item) => (

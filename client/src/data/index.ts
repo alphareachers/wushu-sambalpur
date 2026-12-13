@@ -5,7 +5,7 @@ import { gallery } from "./gallery";
 import { members } from "./members";
 import { news } from "./news";
 import { recognitions } from "./recognitions";
-import type { Entry } from "../types";
+import type { ContentArea, ContentRecord } from "../types";
 
 export * from "./about";
 export { aboutPageContent } from "./aboutContent";
@@ -38,7 +38,7 @@ export { siteContact } from "./siteContact";
 export { sponsorsData } from "./sponsors";
 export * from "./wushu";
 
-export const listings: Record<string, Entry[]> = {
+export const listings: Record<ContentArea, ContentRecord[]> = {
   news,
   events,
   gallery,

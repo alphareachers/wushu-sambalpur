@@ -60,7 +60,7 @@ export function AchievementTiers({
           const Tag = interactive ? "button" : "article";
           return (
             <Tag
-              key={item.tier}
+              key={item.id}
               {...(interactive
                 ? {
                     type: "button" as const,

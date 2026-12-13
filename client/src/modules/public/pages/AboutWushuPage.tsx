@@ -47,7 +47,7 @@ export function AboutWushuPage() {
           </div>
           <div className="timeline">
             {origins.map((item) => (
-              <article className="glass-card text-center" key={item.title}>
+              <article className="glass-card text-center" key={item.id}>
                 <span className="timeline-era">{item.era}</span>
                 <h3>{item.title}</h3>
                 <p>{item.body}</p>
@@ -66,7 +66,7 @@ export function AboutWushuPage() {
           </div>
           <div className="type-grid">
             {disciplines.map((disc) => (
-              <article className="type-card" key={disc.title}>
+              <article className="type-card" key={disc.id}>
                 <div
                   className="type-image"
                   style={{
@@ -95,7 +95,7 @@ export function AboutWushuPage() {
           </div>
           <div className="pillars-grid">
             {indiaOdisha.map((block) => (
-              <article className="glass-panel text-center" key={block.badge}>
+              <article className="glass-panel text-center" key={block.id}>
                 <p className="section-label">{block.badge}</p>
                 <h3>{block.title}</h3>
                 <p className="mx-auto">{block.body}</p>

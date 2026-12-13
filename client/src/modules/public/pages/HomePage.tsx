@@ -120,14 +120,18 @@ export function HomePage() {
       <div className="impact-strip">
         <dl className="wrap stat-grid">
           {[
-            [stats.registeredAthletesValue, stats.registeredAthletesLabel],
-            [`${dojos.length}`, stats.dojosLabel],
-            [`${medalWinners.length}`, stats.medalsLabel],
-            [`${events.length}`, stats.eventsLabel],
-          ].map(([value, label]) => (
-            <div key={label}>
-              <dd>{value}</dd>
-              <dt>{label}</dt>
+            {
+              id: "stat-athletes",
+              value: stats.registeredAthletesValue,
+              label: stats.registeredAthletesLabel,
+            },
+            { id: "stat-dojos", value: `${dojos.length}`, label: stats.dojosLabel },
+            { id: "stat-medals", value: `${medalWinners.length}`, label: stats.medalsLabel },
+            { id: "stat-events", value: `${events.length}`, label: stats.eventsLabel },
+          ].map((stat) => (
+            <div key={stat.id}>
+              <dd>{stat.value}</dd>
+              <dt>{stat.label}</dt>
             </div>
           ))}
         </dl>

@@ -1,6 +1,6 @@
-import type { Entry } from "../types";
+import type { Member } from "../types";
 
-export const members: Entry[] = [
+export const members: Member[] = [
   {
     id: "member-1",
     title: "Shri Rajesh Kumar Mishra",

@@ -1,6 +1,6 @@
 import { arena, sparring, taolu } from "./media";
 import { news } from "./news";
-import type { Entry, MedalTier, MedalWinner } from "../types";
+import type { AchievementItem, MedalTier, MedalWinner } from "../types";
 
 const base = import.meta.env.BASE_URL;
 
@@ -18,7 +18,7 @@ export const medalWinners: MedalWinner[] = news.flatMap((article) =>
   })),
 );
 
-export const achievements: Entry[] = medalWinners.map((winner) => ({
+export const achievements: AchievementItem[] = medalWinners.map((winner) => ({
   id: winner.id,
   title: `${winner.athlete} — ${winner.tier} ${winner.medal} Medalist`,
   category: winner.tier,
@@ -30,6 +30,7 @@ export const achievements: Entry[] = medalWinners.map((winner) => ({
 }));
 
 const tierDefinitions: {
+  id: string;
   tier: MedalTier;
   subtitle: string;
   theme: "intl" | "nat" | "state";
@@ -37,6 +38,7 @@ const tierDefinitions: {
   imageAlt: string;
 }[] = [
   {
+    id: "tier-intl",
     tier: "International",
     subtitle: "IWUF & Continental Arena",
     theme: "intl",
@@ -44,6 +46,7 @@ const tierDefinitions: {
     imageAlt: "Glowing global network globe representing International Wushu",
   },
   {
+    id: "tier-nat",
     tier: "National",
     subtitle: "WAI Nationals & Khelo India",
     theme: "nat",
@@ -51,6 +54,7 @@ const tierDefinitions: {
     imageAlt: "Waving Indian tricolour flag representing National Wushu",
   },
   {
+    id: "tier-state",
     tier: "State",
     subtitle: "Odisha State Championships",
     theme: "state",

@@ -7,7 +7,7 @@ import { RecordFields } from "../../../../shared/components/ui/RecordFields";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount, href } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
-import type { Entry } from "../../../../types";
+import type { ContentRecord } from "../../../../types";
 import { AlbumMedia } from "../gallery/AlbumMedia";
 import { RelatedLinks } from "./RelatedLinks";
 
@@ -30,10 +30,10 @@ export function DetailView({
   parent,
 }: {
   group: string;
-  item?: Entry;
+  item?: ContentRecord;
   video?: boolean;
   sub?: boolean;
-  parent?: Entry;
+  parent?: ContentRecord;
 }) {
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [eventsList, galleryList, newsList] = await Promise.all([
@@ -49,10 +49,17 @@ export function DetailView({
   }
 
   const { eventsList, galleryList, newsList } = data;
-  const event = item?.eventId ? eventsList.find((record) => record.id === item.eventId) : undefined;
-  const album = item?.albumId
-    ? galleryList.find((record) => record.id === item.albumId)
-    : undefined;
+  const eventId = item && "eventId" in item ? item.eventId : undefined;
+  const albumId = item && "albumId" in item ? item.albumId : undefined;
+  const itemBody = item && "body" in item ? item.body : undefined;
+  const itemSummary = item && "summary" in item ? item.summary : undefined;
+  const documentUrl = item && "documentUrl" in item ? item.documentUrl : undefined;
+  const subEvents = item && "subEvents" in item ? item.subEvents : undefined;
+  const albumMedia = item && "media" in item ? item.media : undefined;
+  const mediaType = item && "type" in item ? item.type : undefined;
+
+  const event = eventId ? eventsList.find((record) => record.id === eventId) : undefined;
+  const album = albumId ? galleryList.find((record) => record.id === albumId) : undefined;
 
   return (
     <>
@@ -70,21 +77,16 @@ export function DetailView({
         <div className="glass-panel">
           <h2>{sub ? "Session information" : "Overview"}</h2>
           <RecordFields group={group} item={item} events={eventsList} />
-          {(group === "news" || group === "events" || item?.body) && (
+          {(group === "news" || group === "events" || itemBody) && (
             <div className="mt-5">
               <h3>{group === "news" ? "Article" : "Details"}</h3>
               <p className="whitespace-pre-wrap">
-                {item?.body || item?.summary || "Details to be confirmed."}
+                {itemBody || itemSummary || "Details to be confirmed."}
               </p>
             </div>
           )}
-          {item?.documentUrl && isSafeUrl(item.documentUrl) && (
-            <a
-              className="text-link"
-              href={item.documentUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
+          {documentUrl && isSafeUrl(documentUrl) && (
+            <a className="text-link" href={documentUrl} target="_blank" rel="noopener noreferrer">
               Open document ↗
             </a>
           )}
@@ -96,7 +98,7 @@ export function DetailView({
           const eventRelated = [
             {
               label: "Schedule & sub-events",
-              links: (item?.subEvents ?? []).map(
+              links: (subEvents ?? []).map(
                 (child) => [child.title, `events/${item?.id}/sub/${child.id}`] as [string, string],
               ),
             },
@@ -127,7 +129,7 @@ export function DetailView({
         </a>
       )}
       {group === "gallery" && (
-        <AlbumMedia media={item?.media ?? []} video={video || item?.type === "videos"} />
+        <AlbumMedia media={albumMedia ?? []} video={video || mediaType === "videos"} />
       )}
       {(group === "news" || group === "gallery") &&
         (() => {

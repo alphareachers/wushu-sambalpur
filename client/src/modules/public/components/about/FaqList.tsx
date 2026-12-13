@@ -9,13 +9,13 @@ export function FaqList() {
   }
   return (
     <div className="faq-list">
-      {faqs.map(([question, answer]) => (
-        <details className="accordion faq-item" key={question}>
+      {faqs.map((faq) => (
+        <details className="accordion faq-item" key={faq.id}>
           <summary>
-            {question}
+            {faq.question}
             <span aria-hidden="true" />
           </summary>
-          <p>{answer}</p>
+          <p>{faq.answer}</p>
         </details>
       ))}
     </div>

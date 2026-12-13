@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Entry } from "../../../types";
+import type { NewsItem } from "../../../types";
 import { gridCount } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 import { MediaImage } from "../ui/MediaHelpers";
 
-export function NewsCards({ items }: { items: Entry[] }) {
-  const [activeItem, setActiveItem] = useState<Entry | null>(null);
+export function NewsCards({ items }: { items: NewsItem[] }) {
+  const [activeItem, setActiveItem] = useState<NewsItem | null>(null);
 
   return (
     <>

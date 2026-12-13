@@ -1,6 +1,6 @@
-import type { Entry } from "../types";
+import type { Recognition } from "../types";
 
-export const recognitions: Entry[] = [
+export const recognitions: Recognition[] = [
   {
     id: "wao",
     title: "Wushu Association of Odisha (WAO)",

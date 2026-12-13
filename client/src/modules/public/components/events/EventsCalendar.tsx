@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { Entry } from "../../../../types";
+import type { EventItem } from "../../../../types";
 import { ItemModal } from "../../../../shared/components/modals/ItemModal";
 import {
   MONTH_NAMES,
@@ -11,7 +11,7 @@ import {
 import type { ParsedEvent } from "./eventDateParser";
 
 /** Interactive monthly calendar for Sambalpur Wushu camps, workshops, and tournaments. */
-export function EventsCalendar({ events }: { events: Entry[] }) {
+export function EventsCalendar({ events }: { events: EventItem[] }) {
   const parsedEvents = useMemo<ParsedEvent[]>(() => {
     const list: ParsedEvent[] = [];
     for (const event of events) {
@@ -52,7 +52,7 @@ export function EventsCalendar({ events }: { events: Entry[] }) {
   const [viewYear, setViewYear] = useState(() => (defaultEvent?.start ?? new Date()).getFullYear());
   const [viewMonth, setViewMonth] = useState(() => (defaultEvent?.start ?? new Date()).getMonth());
   const [selectedDate, setSelectedDate] = useState<Date>(() => defaultEvent?.start ?? new Date());
-  const [modalEvent, setModalEvent] = useState<Entry | null>(null);
+  const [modalEvent, setModalEvent] = useState<EventItem | null>(null);
 
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();

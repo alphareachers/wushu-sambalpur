@@ -1,13 +1,13 @@
 import { dojos } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
-import type { Entry } from "../types";
+import type { Dojo } from "../types";
 
-export async function getDojos(): Promise<Entry[]> {
+export async function getDojos(): Promise<Dojo[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
   return dojos;
 }
 
-export async function getDojoById(id?: string): Promise<Entry | undefined> {
+export async function getDojoById(id?: string): Promise<Dojo | undefined> {
   if (!id) return undefined;
   const items = await getDojos();
   return items.find((item) => item.id === id);

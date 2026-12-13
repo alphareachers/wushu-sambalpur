@@ -1,13 +1,13 @@
 import { gallery } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
-import type { Entry } from "../types";
+import type { GalleryAlbum } from "../types";
 
-export async function getGalleryAlbums(): Promise<Entry[]> {
+export async function getGalleryAlbums(): Promise<GalleryAlbum[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
   return gallery;
 }
 
-export async function getGalleryAlbumById(id?: string): Promise<Entry | undefined> {
+export async function getGalleryAlbumById(id?: string): Promise<GalleryAlbum | undefined> {
   if (!id) return undefined;
   const items = await getGalleryAlbums();
   return items.find((item) => item.id === id);

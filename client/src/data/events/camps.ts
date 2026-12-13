@@ -1,7 +1,7 @@
 import { camp } from "../media";
-import type { Entry } from "../../types";
+import type { EventItem } from "../../types";
 
-export const campsEvents: Entry[] = [
+export const campsEvents: EventItem[] = [
   {
     id: "winter-camp",
     title: "Sambalpur District Winter Sanda & Taolu Conditioning Camp",

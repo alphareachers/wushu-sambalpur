@@ -1,7 +1,7 @@
 import { arena, dojo, judges, taolu } from "./media";
-import type { Entry } from "../types";
+import type { NewsItem } from "../types";
 
-export const news: Entry[] = [
+export const news: NewsItem[] = [
   {
     id: "state-championship",
     title: "32nd Odisha State Wushu Championship Concludes with Record Participation",

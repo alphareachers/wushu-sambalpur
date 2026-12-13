@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Entry } from "../../../types";
+import type { EventItem } from "../../../types";
 import { gridCount } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 import { MediaImage } from "../ui/MediaHelpers";
 
-export function EventCards({ items, list = false }: { items: Entry[]; list?: boolean }) {
-  const [activeItem, setActiveItem] = useState<Entry | null>(null);
+export function EventCards({ items, list = false }: { items: EventItem[]; list?: boolean }) {
+  const [activeItem, setActiveItem] = useState<EventItem | null>(null);
 
   return (
     <>

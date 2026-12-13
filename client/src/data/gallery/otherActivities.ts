@@ -1,11 +1,11 @@
 import { otherActivitiesEvents } from "../events/otherActivities";
 import { dojo, traditional } from "../media";
-import type { Entry, Media } from "../../types";
+import type { GalleryAlbum, Media } from "../../types";
 
 const otherActivitiesMediaSet: Media[] = [traditional, dojo];
 const otherActivitiesAlbumTitles = [["Traditional Weapon Demo", "Dojo Heritage & Practice"]];
 
-export const otherActivitiesGallery: Entry[] = otherActivitiesEvents.flatMap((event, i) =>
+export const otherActivitiesGallery: GalleryAlbum[] = otherActivitiesEvents.flatMap((event, i) =>
   otherActivitiesAlbumTitles[i].map((title, j) => ({
     id: `${event.id}-${j + 1}`,
     title,

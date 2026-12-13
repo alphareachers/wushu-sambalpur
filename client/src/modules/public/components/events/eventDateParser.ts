@@ -1,4 +1,4 @@
-import type { Entry } from "../../../../types";
+import type { EventItem } from "../../../../types";
 
 export const MONTH_NAMES = [
   "January",
@@ -45,7 +45,7 @@ export const MONTH_INDEX: Record<string, number> = {
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export type ParsedEvent = {
-  event: Entry;
+  event: EventItem;
   start: Date;
   end: Date;
   startKey: number;

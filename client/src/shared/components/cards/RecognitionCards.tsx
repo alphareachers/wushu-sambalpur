@@ -1,11 +1,11 @@
 import { useState } from "react";
-import type { Entry } from "../../../types";
+import type { Recognition } from "../../../types";
 import { gridCount } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 import { OutlineIcon } from "../ui/Icon";
 
-export function RecognitionCards({ items }: { items: Entry[] }) {
-  const [activeItem, setActiveItem] = useState<Entry | null>(null);
+export function RecognitionCards({ items }: { items: Recognition[] }) {
+  const [activeItem, setActiveItem] = useState<Recognition | null>(null);
 
   return (
     <>

@@ -1,13 +1,13 @@
 import { members } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
-import type { Entry } from "../types";
+import type { Member } from "../types";
 
-export async function getMembers(): Promise<Entry[]> {
+export async function getMembers(): Promise<Member[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
   return members;
 }
 
-export async function getMemberById(id?: string): Promise<Entry | undefined> {
+export async function getMemberById(id?: string): Promise<Member | undefined> {
   if (!id) return undefined;
   const items = await getMembers();
   return items.find((item) => item.id === id);

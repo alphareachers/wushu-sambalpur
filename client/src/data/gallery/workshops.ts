@@ -1,11 +1,11 @@
 import { workshopsEvents } from "../events/workshops";
 import { judges, taolu } from "../media";
-import type { Entry, Media } from "../../types";
+import type { GalleryAlbum, Media } from "../../types";
 
 const workshopsMediaSet: Media[] = [judges, taolu];
 const workshopsAlbumTitles = [["Referee & Judges Clinic", "Taolu Technical Review"]];
 
-export const workshopsGallery: Entry[] = workshopsEvents.flatMap((event, i) =>
+export const workshopsGallery: GalleryAlbum[] = workshopsEvents.flatMap((event, i) =>
   workshopsAlbumTitles[i].map((title, j) => ({
     id: `${event.id}-${j + 1}`,
     title,

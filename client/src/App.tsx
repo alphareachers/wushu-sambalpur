@@ -56,7 +56,8 @@ export default function App() {
 
   const parent = entryState.data;
   const subEvent = page === "events" && childType === "sub";
-  const entry = subEvent ? parent?.subEvents?.find((item) => item.id === childId) : parent;
+  const parentSubEvents = parent && "subEvents" in parent ? parent.subEvents : undefined;
+  const entry = subEvent ? parentSubEvents?.find((item) => item.id === childId) : parent;
   const detail = !!entry;
   const title = entry?.title || pageTitles[page];
 

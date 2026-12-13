@@ -1,8 +1,8 @@
-import type { Entry } from "../../../types";
+import type { Dojo } from "../../../types";
 import { MediaImage } from "../ui/MediaHelpers";
 import { RecordFields } from "../ui/RecordFields";
 
-export function DojoCards({ items }: { items: Entry[] }) {
+export function DojoCards({ items }: { items: Dojo[] }) {
   return (
     <div className="dojo-grid" data-count={items.length <= 1 ? "1" : "2"}>
       {items.map((item) => (

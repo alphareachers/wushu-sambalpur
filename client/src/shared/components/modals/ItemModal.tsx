@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Entry } from "../../../types";
+import type { ContentArea, ContentRecord } from "../../../types";
 import { OutlineIcon } from "../ui/Icon";
 import { MediaImage } from "../ui/MediaHelpers";
 import { RecordFields } from "../ui/RecordFields";
@@ -9,8 +9,8 @@ export function ItemModal({
   item,
   onClose,
 }: {
-  group: string;
-  item: Entry | null;
+  group: ContentArea;
+  item: ContentRecord | null;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -35,6 +35,16 @@ export function ItemModal({
     return () => dialog.removeEventListener("click", handleBackdropClick);
   }, [onClose]);
 
+  const category = item && "category" in item ? item.category : undefined;
+  const date = item && "date" in item ? item.date : undefined;
+  const status = item && "status" in item ? item.status : undefined;
+  const registration = item && "registration" in item ? item.registration : undefined;
+  const venue = item && "venue" in item ? item.venue : undefined;
+  const location = item && "location" in item ? item.location : undefined;
+  const summary = item && "summary" in item ? item.summary : undefined;
+  const body = item && "body" in item ? item.body : undefined;
+  const medals = item && "medals" in item ? item.medals : undefined;
+
   return (
     <dialog
       ref={dialogRef}
@@ -46,17 +56,11 @@ export function ItemModal({
         <div className="item-modal-shell">
           <div className="item-modal-head">
             <div className="card-badges">
-              {group !== "news" && item.category && (
-                <span className="category-pill">{item.category}</span>
-              )}
-              {item.date && <span className="status-pill">{item.date}</span>}
-              {item.status && (
+              {group !== "news" && category && <span className="category-pill">{category}</span>}
+              {date && <span className="status-pill">{date}</span>}
+              {status && (
                 <span className="status-pill">
-                  {item.registration
-                    ? "Registration Open"
-                    : item.status === "past"
-                      ? "Past"
-                      : "Upcoming"}
+                  {registration ? "Registration Open" : status === "past" ? "Past" : "Upcoming"}
                 </span>
               )}
             </div>
@@ -78,20 +82,20 @@ export function ItemModal({
 
           <div className="item-modal-body">
             <h3 id="modal-item-title">{item.title}</h3>
-            {item.venue && (
+            {venue && (
               <p className="record-venue">
-                <OutlineIcon kind="map" /> {item.venue}
+                <OutlineIcon kind="map" /> {venue}
               </p>
             )}
-            {item.location && <p className="record-venue">{item.location}</p>}
-            {item.summary && <p className="item-modal-lead">{item.summary}</p>}
-            {item.body && <p className="item-modal-copy">{item.body}</p>}
-            {item.medals && item.medals.length > 0 && (
+            {location && <p className="record-venue">{location}</p>}
+            {summary && <p className="item-modal-lead">{summary}</p>}
+            {body && <p className="item-modal-copy">{body}</p>}
+            {medals && medals.length > 0 && (
               <div className="modal-medals">
-                <strong>Recorded Medals ({item.medals.length})</strong>
+                <strong>Recorded Medals ({medals.length})</strong>
                 <div className="modal-medal-list">
-                  {item.medals.map((m, idx) => (
-                    <div key={`${m.athlete}-${idx}`} className="modal-medal-row">
+                  {medals.map((m, idx) => (
+                    <div key={`${m.athlete}-${m.event ?? ""}-${idx}`} className="modal-medal-row">
                       <span className={`medal-pill ${m.medal.toLowerCase()}`}>{m.medal}</span>
                       <span>
                         <strong>{m.athlete}</strong> · {m.tier}

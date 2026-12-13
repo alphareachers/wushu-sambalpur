@@ -1,7 +1,7 @@
 import { judges } from "../media";
-import type { Entry } from "../../types";
+import type { EventItem } from "../../types";
 
-export const workshopsEvents: Entry[] = [
+export const workshopsEvents: EventItem[] = [
   {
     id: "referee-workshop",
     title: "District Wushu Referee & Taolu Scoring Workshop",

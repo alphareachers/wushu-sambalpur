@@ -1,7 +1,7 @@
 import { camp, dojo } from "../media";
-import type { Entry } from "../../types";
+import type { Dojo } from "../../types";
 
-export const dojos: Entry[] = [
+export const dojos: Dojo[] = [
   {
     id: "shaolin-kung-fu",
     title: "Shaolin Kung Fu Wushu Association",

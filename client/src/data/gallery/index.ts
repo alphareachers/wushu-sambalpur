@@ -2,9 +2,9 @@ import { campsGallery } from "./camps";
 import { otherActivitiesGallery } from "./otherActivities";
 import { tournamentsGallery } from "./tournaments";
 import { workshopsGallery } from "./workshops";
-import type { Entry } from "../../types";
+import type { GalleryAlbum } from "../../types";
 
-export const gallery: Entry[] = [
+export const gallery: GalleryAlbum[] = [
   ...campsGallery,
   ...workshopsGallery,
   ...tournamentsGallery,

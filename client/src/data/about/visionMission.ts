@@ -1,4 +1,6 @@
-export const associationVisionMission = {
+import type { AboutVisionMission } from "../../types";
+
+export const associationVisionMission: AboutVisionMission = {
   vision: {
     eyebrow: "Our Vision",
     title: "A District Where Every Aspiring Martial Artist Has a Podium Pathway",
@@ -11,24 +13,28 @@ export const associationVisionMission = {
   },
   values: [
     {
+      id: "value-wude",
       code: "01",
       name: "Wude (Martial Virtue)",
       detail:
         "Respect for coaches, opponents, officials, and rules. Victory starts with character off the mat.",
     },
     {
+      id: "value-precision",
       code: "02",
       name: "Technical Precision",
       detail:
         "Commitment to clean stances, explosive power, and continuous alignment with evolving IWUF standards.",
     },
     {
+      id: "value-trials",
       code: "03",
       name: "Fair & Transparent Trials",
       detail:
         "Open merit-based district selection with documented scoring and equal opportunity across blocks.",
     },
     {
+      id: "value-safety",
       code: "04",
       name: "Safe & Inclusive Sport",
       detail:
