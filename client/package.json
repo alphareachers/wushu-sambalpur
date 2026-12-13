@@ -11,8 +11,9 @@
     "typecheck": "tsc --noEmit",
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
+    "check:size": "node scripts/check-file-size.mjs",
     "test": "vitest run",
-    "ci": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "ci": "npm run lint && npm run format:check && npm run check:size && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "react": "^19.0.0",

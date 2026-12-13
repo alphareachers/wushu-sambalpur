@@ -8,6 +8,6 @@
     "typecheck": "npm --prefix client run typecheck",
     "test": "npm --prefix client run test",
     "build": "npm --prefix client run build",
-    "ci": "npm --prefix client run ci"
+    "ci": "npm --prefix client run ci && npm --prefix server run ci"
   }
 }

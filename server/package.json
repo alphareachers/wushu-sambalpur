@@ -4,8 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "lint": "oxlint src",
+    "format": "oxfmt src",
+    "format:check": "oxfmt --check src",
+    "test": "node --test",
+    "ci": "npm run lint && npm run format:check && npm test"
   },
   "keywords": [],
   "author": "",
@@ -19,6 +23,8 @@
     "mongoose": "^9.13.4"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "nodemon": "^3.1.14",
+    "oxfmt": "^0.76.0",
+    "oxlint": "^1.97.0"
   }
 }
