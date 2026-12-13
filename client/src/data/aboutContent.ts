@@ -11,7 +11,13 @@ export const aboutPageContent: AboutPageContentData = {
     },
     visionMission: {
       eyebrow: "Purpose & Direction",
-      title: "Vision, Mission & Values",
+      title: "Vision & Mission",
+      subtitle:
+        "Where Sambalpur Wushu is heading and how we nurture disciplined, podium-ready athletes.",
+    },
+    coreValues: {
+      eyebrow: "What Guides Us",
+      title: "Core Values",
       subtitle:
         "The guiding principles shaping every training camp, referee decision, and championship bout.",
     },

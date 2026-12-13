@@ -59,25 +59,32 @@ export function AboutPage() {
             <p>{pageCopy.visionMission.subtitle}</p>
           </div>
           <div className="vmv-grid">
-            <article className="glass-panel text-center">
+            <article className="glass-panel">
               <p className="section-label">{visionMission.vision.eyebrow}</p>
               <h3>{visionMission.vision.title}</h3>
-              <p className="mx-auto">{visionMission.vision.body}</p>
+              <p>{visionMission.vision.body}</p>
             </article>
-            <article className="glass-panel text-center">
+            <article className="glass-panel">
               <p className="section-label">{visionMission.mission.eyebrow}</p>
               <h3>{visionMission.mission.title}</h3>
-              <p className="mx-auto">{visionMission.mission.body}</p>
+              <p>{visionMission.mission.body}</p>
             </article>
           </div>
-          <div className="values-grid mt-6">
-            {visionMission.values.map((val) => (
-              <article className="glass-card text-center" key={val.id}>
-                <span>{val.code}</span>
-                <h3>{val.name}</h3>
-                <p>{val.detail}</p>
-              </article>
-            ))}
+          <div className="values-band">
+            <div className="center-heading">
+              <p className="section-label">{pageCopy.coreValues.eyebrow}</p>
+              <h2>{pageCopy.coreValues.title}</h2>
+              <p>{pageCopy.coreValues.subtitle}</p>
+            </div>
+            <div className="values-grid">
+              {visionMission.values.map((val) => (
+                <article className="glass-card" key={val.id}>
+                  <span>{val.code}</span>
+                  <h3>{val.name}</h3>
+                  <p>{val.detail}</p>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>

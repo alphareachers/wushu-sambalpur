@@ -196,6 +196,7 @@ export type AboutPageContentData = {
   about: {
     banner: SectionHeadingCopy;
     visionMission: SectionHeadingCopy;
+    coreValues: SectionHeadingCopy;
     timeline: SectionHeadingCopy;
     pillars: SectionHeadingCopy;
     pathway: SectionHeadingCopy;
