@@ -5,6 +5,7 @@ import { getNewsSorted } from "../../../services/newsService";
 import { getHomeContent } from "../../../services/siteContentService";
 import type { NewsItem } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { formatDate, formatDateRange } from "../../utils/dates";
 import { href } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 
@@ -26,16 +27,19 @@ export function TopTicker() {
   const tickerEntries: { id: string; text: string; news?: NewsItem; to?: string }[] = [
     ...newsItems.map((item) => ({
       id: `ticker-news-${item.id}`,
-      text: item.date ? `${item.date}: ${item.title}` : item.title,
+      text: item.date ? `${formatDate(item.date)}: ${item.title}` : item.title,
       news: item,
     })),
     ...events
       .filter((event) => event.registration)
-      .map((event) => ({
-        id: `ticker-event-${event.id}`,
-        text: `Registration Open: ${event.title}${event.date ? ` (${event.date})` : ""}`,
-        to: "events",
-      })),
+      .map((event) => {
+        const displayDate = formatDateRange(event.startDate, event.endDate);
+        return {
+          id: `ticker-event-${event.id}`,
+          text: `Registration Open: ${event.title}${displayDate ? ` (${displayDate})` : ""}`,
+          to: "events",
+        };
+      }),
     ...tickerSettings.extraItems.map((text, idx) => ({
       id: `ticker-extra-${idx}`,
       text,

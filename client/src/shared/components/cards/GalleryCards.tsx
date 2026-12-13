@@ -1,5 +1,6 @@
 import type { GalleryAlbum } from "../../../types";
 import { gridCount, href } from "../../utils/routing";
+import { formatDate } from "../../utils/dates";
 import { MediaImage } from "../ui/MediaHelpers";
 
 export function GalleryCards({ items }: { items: GalleryAlbum[] }) {
@@ -16,7 +17,7 @@ export function GalleryCards({ items }: { items: GalleryAlbum[] }) {
               </span>
             </div>
             <h3 className="one-line">{item.title}</h3>
-            {item.date && <p className="gallery-date">{item.date} · Open Album ↗</p>}
+            {item.date && <p className="gallery-date">{formatDate(item.date)} · Open Album ↗</p>}
           </div>
         </a>
       ))}

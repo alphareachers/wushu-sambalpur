@@ -1,20 +1,29 @@
-import { campsEvents } from "../events/camps";
-import { camp, training } from "../media";
 import type { GalleryAlbum, Media } from "../../types";
+import { camp, training } from "../media";
 
 const campsMediaSet: Media[] = [camp, training];
-const campsAlbumTitles = [["Winter Conditioning Camp", "Group Drill & Stance Camp"]];
 
-export const campsGallery: GalleryAlbum[] = campsEvents.flatMap((event, i) =>
-  campsAlbumTitles[i].map((title, j) => ({
-    id: `${event.id}-${j + 1}`,
-    title,
-    category: event.category,
+export const campsGallery: GalleryAlbum[] = [
+  {
+    id: "winter-camp-1",
+    title: "Winter Conditioning Camp",
+    category: "Camps",
     type: "photos",
-    eventId: event.id,
-    date: event.date,
-    image: j ? campsMediaSet[1] : (event.image ?? campsMediaSet[0]),
+    eventId: "winter-camp",
+    date: "2027-01-12",
+    image: camp,
     media: campsMediaSet,
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
-  })),
-);
+  },
+  {
+    id: "winter-camp-2",
+    title: "Group Drill & Stance Camp",
+    category: "Camps",
+    type: "photos",
+    eventId: "winter-camp",
+    date: "2027-01-12",
+    image: training,
+    media: campsMediaSet,
+    summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
+  },
+];

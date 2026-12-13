@@ -33,9 +33,7 @@ describe("async content services", () => {
     const sorted = await getNewsSorted();
     expect(sorted.length).toBe(allNews.length);
     for (let i = 1; i < sorted.length; i += 1) {
-      const prevTime = Date.parse(sorted[i - 1].date ?? "");
-      const currTime = Date.parse(sorted[i].date ?? "");
-      expect(prevTime).toBeGreaterThanOrEqual(currTime);
+      expect(sorted[i - 1].date >= sorted[i].date).toBe(true);
     }
 
     const limited = await getNewsSorted(2);

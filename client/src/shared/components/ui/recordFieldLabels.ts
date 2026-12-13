@@ -4,7 +4,7 @@ export const fields: Record<ContentArea | "affiliations" | "documents", [string,
   events: [
     ["Camp / Event name", "title"],
     ["Category", "category"],
-    ["Date", "date"],
+    ["Date", "startDate"],
     ["Venue", "venue"],
     ["Status", "status"],
   ],

@@ -1,5 +1,6 @@
 import { news } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
+import { sortByDateDesc } from "../shared/utils/dates";
 import type { NewsItem } from "../types";
 
 export async function getNews(): Promise<NewsItem[]> {
@@ -15,6 +16,6 @@ export async function getNewsById(id?: string): Promise<NewsItem | undefined> {
 
 export async function getNewsSorted(limit?: number): Promise<NewsItem[]> {
   const items = await getNews();
-  const sorted = [...items].sort((a, b) => Date.parse(b.date ?? "") - Date.parse(a.date ?? ""));
+  const sorted = sortByDateDesc(items);
   return typeof limit === "number" ? sorted.slice(0, Math.max(0, limit)) : sorted;
 }

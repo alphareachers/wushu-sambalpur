@@ -14,7 +14,7 @@ export const medalWinners: MedalWinner[] = news.flatMap((article) =>
     event: record.event || article.title,
     trainingCentre: record.trainingCentre || "Sambalpur District Unit",
     coach: record.coach || "Association Coaching Panel",
-    year: record.year || article.date?.match(/\b(20\d{2})\b/)?.[1] || "2026",
+    year: record.year || article.date.slice(0, 4) || "2026",
   })),
 );
 

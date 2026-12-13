@@ -6,7 +6,7 @@ export const workshopsEvents: EventItem[] = [
     id: "referee-workshop",
     title: "District Wushu Referee & Taolu Scoring Workshop",
     category: "Workshops",
-    date: "Feb 02, 2027",
+    startDate: "2027-02-02",
     venue: "Sambalpur Sports Complex",
     status: "upcoming",
     summary: "Technical certification workshop on IWUF Taolu scoring and Sanda judging rules.",

@@ -1,6 +1,7 @@
 import { getEvents } from "../../../services/eventsService";
 import type { ContentRecord, EventItem, Media } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { formatDate, formatDateRange } from "../../utils/dates";
 import { fieldsFor } from "./recordFieldLabels";
 
 function readField(item: ContentRecord | undefined, key: string): string | Media[] | undefined {
@@ -38,16 +39,21 @@ export function RecordFields({
       {fieldsFor(group).map(([label, key]) => {
         const raw = readField(item, key);
         const registration = item && "registration" in item ? item.registration : false;
+        const endDate = item && "endDate" in item ? item.endDate : undefined;
         const value =
           key === "status" && registration
             ? "Registration Open"
-            : key === "eventId" && typeof raw === "string"
-              ? allEvents.find((event) => event.id === raw)?.title
-              : key === "media" && Array.isArray(raw)
-                ? String(raw.filter((media) => media.kind === "photo").length)
-                : typeof raw === "string"
-                  ? raw
-                  : undefined;
+            : key === "startDate" && typeof raw === "string"
+              ? formatDateRange(raw, endDate)
+              : key === "date" && typeof raw === "string"
+                ? formatDate(raw)
+                : key === "eventId" && typeof raw === "string"
+                  ? allEvents.find((event) => event.id === raw)?.title
+                  : key === "media" && Array.isArray(raw)
+                    ? String(raw.filter((media) => media.kind === "photo").length)
+                    : typeof raw === "string"
+                      ? raw
+                      : undefined;
         return (
           <div key={label}>
             <dt>{label}</dt>

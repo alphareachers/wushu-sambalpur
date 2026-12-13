@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { EventItem } from "../../../types";
 import { gridCount } from "../../utils/routing";
+import { formatDateRange } from "../../utils/dates";
 import { ItemModal } from "../modals/ItemModal";
 import { MediaImage } from "../ui/MediaHelpers";
 
@@ -15,7 +16,11 @@ export function EventCards({ items, list = false }: { items: EventItem[]; list?:
             {item.image && (
               <div className="event-visual">
                 <MediaImage media={item.image} className="event-image" />
-                {item.date && <span className="event-date-chip">{item.date}</span>}
+                {item.startDate && (
+                  <span className="event-date-chip">
+                    {formatDateRange(item.startDate, item.endDate)}
+                  </span>
+                )}
               </div>
             )}
             <div className="event-body">

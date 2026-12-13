@@ -6,7 +6,7 @@ export const otherActivitiesEvents: EventItem[] = [
     id: "sports-day",
     title: "National Sports Day Wushu Demonstration & Awareness Drive",
     category: "Other Activities",
-    date: "Aug 29, 2026",
+    startDate: "2026-08-29",
     venue: "Nelson Mandela Chowk, Sambalpur",
     status: "past",
     summary: "Public weapon forms showcase, group Wushu drill, and youth awareness drive.",

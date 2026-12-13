@@ -41,7 +41,8 @@ export type NewsItem = {
 export type SubEventItem = {
   id: string;
   title: string;
-  date?: string;
+  startDate?: string;
+  endDate?: string;
   venue?: string;
   summary?: string;
   body?: string;
@@ -54,7 +55,8 @@ export type EventItem = {
   category: string;
   status: "upcoming" | "past";
   registration?: boolean;
-  date: string;
+  startDate: string;
+  endDate?: string;
   venue: string;
   location?: string;
   summary: string;

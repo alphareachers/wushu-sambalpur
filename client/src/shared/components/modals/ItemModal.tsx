@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { ContentArea, ContentRecord } from "../../../types";
+import { formatRecordDate } from "../../utils/dates";
 import { OutlineIcon } from "../ui/Icon";
 import { MediaImage } from "../ui/MediaHelpers";
 import { RecordFields } from "../ui/RecordFields";
@@ -36,7 +37,13 @@ export function ItemModal({
   }, [onClose]);
 
   const category = item && "category" in item ? item.category : undefined;
-  const date = item && "date" in item ? item.date : undefined;
+  const formattedDate = item
+    ? formatRecordDate({
+        date: "date" in item ? item.date : undefined,
+        startDate: "startDate" in item ? item.startDate : undefined,
+        endDate: "endDate" in item ? item.endDate : undefined,
+      })
+    : "";
   const status = item && "status" in item ? item.status : undefined;
   const registration = item && "registration" in item ? item.registration : undefined;
   const venue = item && "venue" in item ? item.venue : undefined;
@@ -57,7 +64,7 @@ export function ItemModal({
           <div className="item-modal-head">
             <div className="card-badges">
               {group !== "news" && category && <span className="category-pill">{category}</span>}
-              {date && <span className="status-pill">{date}</span>}
+              {formattedDate && <span className="status-pill">{formattedDate}</span>}
               {status && (
                 <span className="status-pill">
                   {registration ? "Registration Open" : status === "past" ? "Past" : "Upcoming"}

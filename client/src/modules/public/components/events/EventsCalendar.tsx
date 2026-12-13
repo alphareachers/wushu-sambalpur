@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import type { EventItem } from "../../../../types";
 import { ItemModal } from "../../../../shared/components/modals/ItemModal";
+import { formatDateRange } from "../../../../shared/utils/dates";
+import type { EventItem } from "../../../../types";
 import {
   MONTH_NAMES,
   WEEKDAYS,
@@ -15,7 +16,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
   const parsedEvents = useMemo<ParsedEvent[]>(() => {
     const list: ParsedEvent[] = [];
     for (const event of events) {
-      const range = parseEventDateRange(event.date);
+      const range = parseEventDateRange(event.startDate, event.endDate);
       if (!range) continue;
       list.push({
         event,
@@ -205,7 +206,9 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                     )}
                   </div>
                   <h5>{event.title}</h5>
-                  {event.date && <p className="cal-event-meta">{event.date}</p>}
+                  <p className="cal-event-meta">
+                    {formatDateRange(event.startDate, event.endDate)}
+                  </p>
                   {event.venue && <p className="cal-event-meta">{event.venue}</p>}
                   {event.summary && <p className="cal-event-summary">{event.summary}</p>}
                   <button type="button" className="text-link" onClick={() => setModalEvent(event)}>
@@ -227,7 +230,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                       className="cal-quick-link"
                       onClick={() => setSelectedDate(start)}
                     >
-                      <span>{event.date}</span>
+                      <span>{formatDateRange(event.startDate, event.endDate)}</span>
                       <strong>{event.title}</strong>
                     </button>
                   ))}

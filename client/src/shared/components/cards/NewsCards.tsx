@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { NewsItem } from "../../../types";
 import { gridCount } from "../../utils/routing";
+import { formatDate } from "../../utils/dates";
 import { ItemModal } from "../modals/ItemModal";
 import { MediaImage } from "../ui/MediaHelpers";
 
@@ -24,7 +25,7 @@ export function NewsCards({ items }: { items: NewsItem[] }) {
             )}
             <div className="news-row-main">
               <div className="news-row-top">
-                {item.date && <span className="record-date">{item.date}</span>}
+                {item.date && <span className="record-date">{formatDate(item.date)}</span>}
               </div>
               <h3>{item.title}</h3>
               {item.summary && <p className="one-line">{item.summary}</p>}

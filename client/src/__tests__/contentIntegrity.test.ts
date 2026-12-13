@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { parseIsoDate } from "../shared/utils/dates";
 import {
   associationPathway,
   associationPillars,
@@ -59,6 +60,21 @@ describe("domain content integrity", () => {
       if (album.eventId) {
         expect(eventIds.has(album.eventId)).toBe(true);
       }
+    }
+  });
+
+  it("stores ISO YYYY-MM-DD dates across news, events, and gallery albums", () => {
+    for (const item of news) {
+      expect(parseIsoDate(item.date), `invalid news ISO date: ${item.id}`).not.toBeNull();
+    }
+    for (const event of events) {
+      expect(parseIsoDate(event.startDate), `invalid event startDate: ${event.id}`).not.toBeNull();
+      if (event.endDate) {
+        expect(parseIsoDate(event.endDate), `invalid event endDate: ${event.id}`).not.toBeNull();
+      }
+    }
+    for (const album of gallery) {
+      expect(parseIsoDate(album.date), `invalid gallery ISO date: ${album.id}`).not.toBeNull();
     }
   });
 });
