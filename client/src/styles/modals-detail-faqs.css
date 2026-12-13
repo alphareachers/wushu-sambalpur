@@ -8,14 +8,14 @@
   border-radius: 20px;
   background: var(--modal-bg);
   color: var(--glass-ink);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 30px 70px rgba(20, 45, 78, 0.28);
   backdrop-filter: blur(22px) saturate(160%);
   -webkit-backdrop-filter: blur(22px) saturate(160%);
   overflow: auto;
 }
 
 .item-modal::backdrop {
-  background: rgba(12, 8, 10, 0.7);
+  background: rgba(20, 45, 78, 0.56);
   backdrop-filter: blur(6px);
 }
 
@@ -135,9 +135,9 @@
 }
 
 .filter-links a[aria-current] {
-  background: #a61c3c;
-  border-color: #a61c3c;
-  color: #fff;
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
 }
 
 .filter-panel {
@@ -187,9 +187,9 @@
 }
 
 .view-controls button[aria-pressed="true"] {
-  background: #a61c3c;
-  border-color: #a61c3c;
-  color: #fff;
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
 }
 
 .accordion {

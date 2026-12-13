@@ -172,6 +172,12 @@
   height: 28px;
 }
 
+.site:not(.dark-site) .member-avatar {
+  background: linear-gradient(145deg, #dcebff, #a9c9f5);
+  color: #142d4e;
+  border: 1.5px solid rgba(182, 138, 69, 0.55);
+}
+
 /* Achievements Spotlight & 3 Tier Cards (International, National, State) */
 .championship-spotlight {
   display: grid;
@@ -179,6 +185,11 @@
   gap: 24px;
   align-items: center;
   padding: 20px;
+}
+
+.site:not(.dark-site) .championship-spotlight {
+  background: linear-gradient(135deg, #fffdf7 0%, #fff8e8 54%, #f5e5c2 100%);
+  border-color: rgba(182, 138, 69, 0.48);
 }
 
 .spotlight-image {
@@ -268,7 +279,7 @@ button.tier-card:hover {
 .tier-card.tier-selected {
   border: 2px solid var(--glass-accent);
   box-shadow:
-    0 0 0 3px rgba(166, 28, 60, 0.22),
+    0 0 0 3px var(--selected-ring),
     var(--glass-shadow);
 }
 

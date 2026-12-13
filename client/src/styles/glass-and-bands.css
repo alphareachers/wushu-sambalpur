@@ -47,9 +47,9 @@
   z-index: 1;
 }
 
-/* Light Mode: replace all section background photos via opaque ::before gradients so every band looks distinct */
+/* Light Mode: Royal Blue + Ice Blue alternating bands with selective Champagne Gold accents */
 .site:not(.dark-site) .hero {
-  background: linear-gradient(135deg, #ffd8b4 0%, #fff9f2 48%, #c7eed5 100%);
+  background: linear-gradient(120deg, #dcebff 0%, #a9c9f5 48%, #7199d8 100%);
 }
 
 .site:not(.dark-site) .hero-image,
@@ -61,7 +61,7 @@
 .site:not(.dark-site) .backdrop-section,
 .site:not(.dark-site) .home-portal,
 .site:not(.dark-site) .scenic-band {
-  --light-bg: linear-gradient(135deg, #fde8d6 0%, #ffffff 50%, #d8f3e2 100%);
+  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
 }
 
 .site:not(.dark-site) .backdrop-section::before,
@@ -70,49 +70,34 @@
   background: var(--light-bg);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(6n + 1):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #ffe4c9 0%, #fffaf5 50%, #fad8e2 100%);
+.site:not(.dark-site) main > section:nth-of-type(odd):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(6n + 2):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #d7e8ff 0%, #f8fbff 50%, #cdeee8 100%);
+.site:not(.dark-site) main > section:nth-of-type(even):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #edf3fc 0%, #f5f8ff 52%, #e4eefc 100%);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(6n + 3):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #faecc8 0%, #fffdf6 50%, #dcf2d2 100%);
+.site:not(.dark-site) main > section#home-achievements,
+.site:not(.dark-site) main > section#home-testimonials {
+  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #fff8e8 52%, #dcebff 100%);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(6n + 4):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #fbdbe5 0%, #fff9fb 50%, #ffe6cc 100%);
+.site:not(.dark-site) .home-portal {
+  --light-bg: linear-gradient(135deg, #edf3fc 0%, #fff8e8 55%, #dcebff 100%);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(6n + 5):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #d2f0de 0%, #f7fcf9 50%, #dbe8ff 100%);
-}
-
-.site:not(.dark-site) main > section:nth-of-type(6n + 6):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #e9ddff 0%, #faf8ff 50%, #ffe3ca 100%);
-}
-
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 1),
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(odd),
 .site:not(.dark-site) .story-wrapper .story-hero-band {
-  --light-bg: linear-gradient(135deg, #ffe2c6 0%, #fffaf5 50%, #d5f2df 100%);
+  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
 }
 
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 2) {
-  --light-bg: linear-gradient(135deg, #d9e9ff 0%, #f9fbff 50%, #fadce6 100%);
-}
-
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 3) {
-  --light-bg: linear-gradient(135deg, #d3f1df 0%, #f8fcf9 50%, #fbedc9 100%);
-}
-
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 4) {
-  --light-bg: linear-gradient(135deg, #eadfff 0%, #fbf9ff 50%, #ffe0c4 100%);
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(even) {
+  --light-bg: linear-gradient(135deg, #edf3fc 0%, #f5f8ff 52%, #e4eefc 100%);
 }
 
 .site:not(.dark-site) .inner-content.backdrop-section {
-  --light-bg: linear-gradient(135deg, #dcebff 0%, #fbfdff 48%, #d6f3e2 100%);
+  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
 }
 
 .backdrop-section {
@@ -192,7 +177,7 @@
   font:
     800 26px/1 "Barlow Condensed",
     sans-serif;
-  color: var(--glass-accent);
+  color: var(--glass-sub-accent);
 }
 
 .glass-card p {

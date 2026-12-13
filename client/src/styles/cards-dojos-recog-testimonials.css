@@ -152,6 +152,12 @@
   margin-bottom: 10px;
 }
 
+.site:not(.dark-site) .recognition-badge {
+  background: linear-gradient(120deg, #fff8e8 0%, #f5e5c2 100%);
+  border-color: rgba(182, 138, 69, 0.45);
+  color: #8a5a18;
+}
+
 .recognition-card p {
   font-size: 13.5px;
   color: var(--glass-muted);
@@ -252,8 +258,8 @@
 }
 
 .category-pill {
-  background: #a61c3c;
-  color: #fff;
+  background: var(--badge-category-bg);
+  color: var(--badge-category-ink);
 }
 
 .status-pill {
@@ -273,9 +279,9 @@
 }
 
 .medal-pill.gold {
-  background: rgba(212, 175, 55, 0.22);
-  color: #7a5805;
-  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(232, 201, 142, 0.34);
+  color: #49351c;
+  border-color: rgba(182, 138, 69, 0.55);
 }
 
 .dark-site .medal-pill.gold {

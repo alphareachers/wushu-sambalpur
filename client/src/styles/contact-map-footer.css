@@ -212,6 +212,30 @@ footer {
   color: var(--accent);
 }
 
+.site:not(.dark-site) footer .brand strong,
+.site:not(.dark-site) footer .contact-details a {
+  color: #ffffff;
+}
+
+.site:not(.dark-site) footer .brand small {
+  color: var(--footer-muted);
+}
+
+.site:not(.dark-site) footer .contact-details dt,
+.site:not(.dark-site) footer .footer-grid > div:not(:first-child) a:hover {
+  color: #e8c98e;
+}
+
+.site:not(.dark-site) footer .icon {
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.site:not(.dark-site) footer .icon:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #e8c98e;
+}
+
 footer .contact-details {
   gap: 4px;
   margin-top: 4px;
@@ -305,7 +329,8 @@ section[id^="home-"] {
 }
 
 .site:not(.dark-site) .scroll-dot-btn.active .scroll-dot-pip {
-  box-shadow: 0 0 8px rgba(158, 25, 54, 0.35);
+  background: #173b70;
+  box-shadow: 0 0 8px rgba(23, 59, 112, 0.35);
 }
 
 .scroll-dot-label {

@@ -125,7 +125,7 @@
   place-items: center;
   background: var(--marker-bg);
   border: 2px solid var(--connector-dot);
-  box-shadow: 0 0 0 5px rgba(166, 28, 60, 0.14);
+  box-shadow: 0 0 0 5px var(--marker-halo);
   backdrop-filter: blur(10px);
   z-index: 1;
 }
@@ -227,6 +227,12 @@
   border-radius: 8px;
   padding: 5px 10px;
   backdrop-filter: blur(8px);
+}
+
+.site:not(.dark-site) .type-badge {
+  color: #e8c98e;
+  background: rgba(20, 45, 78, 0.88);
+  border-color: rgba(232, 201, 142, 0.55);
 }
 
 .type-body {
