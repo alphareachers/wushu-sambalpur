@@ -60,7 +60,7 @@
 }
 
 .item-modal-body h3 {
-  font-size: clamp(21px, 2.2vw, 26px);
+  font-size: clamp(19px, 1.8vw, 22px);
   margin-bottom: 8px;
 }
 

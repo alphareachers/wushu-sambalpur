@@ -22,7 +22,7 @@
 }
 
 .cal-title-group h3 {
-  font-size: clamp(20px, 2vw, 25px);
+  font-size: clamp(18px, 1.6vw, 21px);
   margin: 0;
 }
 
@@ -159,7 +159,7 @@
 
 .cal-details-head h4 {
   font-family: "Barlow Condensed", Impact, sans-serif;
-  font-size: 22px;
+  font-size: 19px;
   font-weight: 800;
   margin: 0;
   color: var(--glass-ink);
@@ -182,7 +182,7 @@
 
 .cal-event-card h5 {
   font-family: "Barlow Condensed", Impact, sans-serif;
-  font-size: 20px;
+  font-size: 17.5px;
   font-weight: 800;
   line-height: 1.08;
   margin: 2px 0;

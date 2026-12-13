@@ -294,7 +294,7 @@
 }
 
 .chronicle-card h3 {
-  font-size: clamp(19px, 1.7vw, 23px);
+  font-size: clamp(17px, 1.4vw, 19.5px);
   margin: 2px 0 8px;
 }
 
