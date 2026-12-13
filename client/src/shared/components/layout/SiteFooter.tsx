@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom";
 import { getHomeContent } from "../../../services/siteContentService";
 import { navLinks, pageTitles, siteName } from "../../constants/navigation";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { href } from "../../utils/routing";
+import { routePath } from "../../utils/routing";
 import { Brand } from "./Brand";
 import { ContactDetails } from "./ContactDetails";
 
@@ -36,17 +37,17 @@ export function SiteFooter() {
           <div>
             <strong>{footerCopy?.quickLinksTitle ?? "Quick Links"}</strong>
             {primaryFooterLinks.map((item) => (
-              <a key={item.key} href={href(item.key)}>
+              <Link key={item.key} to={routePath(item.key)}>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </div>
           <div>
             <strong>{footerCopy?.exploreTitle ?? "Explore"}</strong>
             {secondaryFooterLinks.map((item) => (
-              <a key={item.key} href={href(item.key)}>
+              <Link key={item.key} to={routePath(item.key)}>
                 {item.label}
-              </a>
+              </Link>
             ))}
           </div>
           <div>

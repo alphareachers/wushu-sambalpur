@@ -1,9 +1,10 @@
+import { Link } from "react-router-dom";
 import { getImageUrl } from "../../../services/mediaService";
-import { href } from "../../utils/routing";
+import { routePath } from "../../utils/routing";
 
 export function Brand() {
   return (
-    <a className="brand" href={href("home")}>
+    <Link className="brand" to={routePath("home")}>
       <img
         className="brand-logo"
         src={getImageUrl("brand/logo.webp")}
@@ -15,6 +16,6 @@ export function Brand() {
         <strong>SAMBALPUR WUSHU</strong>
         <small>DISTRICT ASSOCIATION</small>
       </span>
-    </a>
+    </Link>
   );
 }

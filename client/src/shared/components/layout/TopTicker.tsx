@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { tickerSettings } from "../../../config/siteSettings";
 import { getEvents } from "../../../services/eventsService";
 import { getNewsSorted } from "../../../services/newsService";
@@ -6,7 +7,7 @@ import { getHomeContent } from "../../../services/siteContentService";
 import type { NewsItem } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatDate, formatDateRange } from "../../utils/dates";
-import { href } from "../../utils/routing";
+import { routePath } from "../../utils/routing";
 import { ItemModal } from "../modals/ItemModal";
 
 export function TopTicker() {
@@ -69,14 +70,14 @@ export function TopTicker() {
                           {entryItem.text}
                         </button>
                       ) : (
-                        <a
+                        <Link
                           key={`${copy}-${entryItem.id}`}
                           className="ticker-link"
                           tabIndex={copy === 1 ? -1 : undefined}
-                          href={href(entryItem.to ?? "news")}
+                          to={routePath(entryItem.to ?? "news")}
                         >
                           {entryItem.text}
-                        </a>
+                        </Link>
                       ),
                     )}
                   </div>

@@ -1,5 +1,6 @@
+import { Link } from "react-router-dom";
 import type { GalleryAlbum } from "../../../types";
-import { gridCount, href } from "../../utils/routing";
+import { gridCount, routePath } from "../../utils/routing";
 import { formatDate } from "../../utils/dates";
 import { MediaImage } from "../ui/MediaHelpers";
 
@@ -7,7 +8,7 @@ export function GalleryCards({ items }: { items: GalleryAlbum[] }) {
   return (
     <div className="gallery-grid" data-count={gridCount(items.length)}>
       {items.map((item) => (
-        <a className="gallery-card" key={item.id} href={href(`gallery/${item.id}`)}>
+        <Link className="gallery-card" key={item.id} to={routePath(`gallery/${item.id}`)}>
           {item.image && <MediaImage media={item.image} className="gallery-card-img" />}
           <div className="gallery-overlay">
             <div className="card-badges">
@@ -19,7 +20,7 @@ export function GalleryCards({ items }: { items: GalleryAlbum[] }) {
             <h3 className="one-line">{item.title}</h3>
             {item.date && <p className="gallery-date">{formatDate(item.date)} · Open Album ↗</p>}
           </div>
-        </a>
+        </Link>
       ))}
     </div>
   );

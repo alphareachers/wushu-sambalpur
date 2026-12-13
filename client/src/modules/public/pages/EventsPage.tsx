@@ -1,21 +1,12 @@
-import { categories } from "../../../shared/constants/categories";
+import { useSearchParams } from "react-router-dom";
 import { getEvents } from "../../../services/eventsService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { categories } from "../../../shared/constants/categories";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { nextFilterSearchParams } from "../../../shared/utils/routing";
 import { ActivitySections, activityType } from "../components/events/ActivitySections";
 import { EventsCalendar } from "../components/events/EventsCalendar";
 import { FilterBar } from "../components/events/FilterBar";
-
-type EventsPageProps = {
-  view?: string;
-  search: string;
-  category: string;
-  list: boolean;
-  onSearchChange: (value: string) => void;
-  onCategoryChange: (value: string) => void;
-  onListChange: (value: boolean) => void;
-  onClearFilters: () => void;
-};
 
 const eventTabs = [
   ["All Camps & Events", ""],
@@ -23,26 +14,25 @@ const eventTabs = [
   ["Past", "past"],
 ];
 
-export function EventsPage({
-  view,
-  search,
-  category,
-  list,
-  onSearchChange,
-  onCategoryChange,
-  onListChange,
-  onClearFilters,
-}: EventsPageProps) {
+export function EventsPage({ view }: { view?: string }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: records, loading, error, retry } = useAsyncData(getEvents);
+
   if (loading || error || !records) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
+
+  const search = searchParams.get("q") ?? "";
+  const category = searchParams.get("category") ?? "";
+  const list = searchParams.get("view") === "list";
+
   const options = [
     ...new Set([
       ...(categories.events ?? []),
       ...records.map((item) => activityType(item, "events")),
     ]),
   ];
+
   const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
@@ -72,10 +62,21 @@ export function EventsPage({
         category={category}
         list={list}
         showLayoutToggle
-        onSearchChange={onSearchChange}
-        onCategoryChange={onCategoryChange}
-        onListChange={onListChange}
-        onClearFilters={onClearFilters}
+        onSearchChange={(value) =>
+          setSearchParams(nextFilterSearchParams(searchParams, { q: value }), { replace: true })
+        }
+        onCategoryChange={(value) =>
+          setSearchParams(nextFilterSearchParams(searchParams, { category: value }))
+        }
+        onListChange={(nextList) =>
+          setSearchParams(
+            nextFilterSearchParams(searchParams, { view: nextList ? "list" : null }),
+            { replace: true },
+          )
+        }
+        onClearFilters={() =>
+          setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
+        }
       />
       <div className="mb-8">
         <EventsCalendar events={items} />

@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
 import { Cards } from "../../../../shared/components/cards/Cards";
 import { Empty } from "../../../../shared/components/ui/MediaHelpers";
-import { href } from "../../../../shared/utils/routing";
+import { routePath } from "../../../../shared/utils/routing";
 import type { EventItem, GalleryAlbum } from "../../../../types";
 
 export function linkedEvent(item: GalleryAlbum | EventItem, events: EventItem[] = []) {
@@ -127,9 +128,9 @@ export function ActivitySections(props: ActivitySectionsProps) {
       })}
       {props.video && !props.items.length && (
         <div className="center-cta">
-          <a className="text-link" href={href("gallery")}>
+          <Link className="text-link" to={routePath("gallery")}>
             Browse photo albums ↗
-          </a>
+          </Link>
         </div>
       )}
     </>

@@ -1,5 +1,6 @@
+import { Link } from "react-router-dom";
 import { pageTitles } from "../../../../shared/constants/navigation";
-import { href } from "../../../../shared/utils/routing";
+import { routePath } from "../../../../shared/utils/routing";
 
 type FilterBarProps = {
   page: string;
@@ -35,13 +36,13 @@ export function FilterBar({
       {tabs && (
         <nav className="filter-links justify-center" aria-label={`${pageTitles[page]} filters`}>
           {tabs.map(([label, key]) => (
-            <a
+            <Link
               key={label}
-              href={href(key ? `${page}/${key}` : page)}
+              to={routePath(key ? `${page}/${key}` : page)}
               aria-current={(view || "") === key ? "page" : undefined}
             >
               {label}
-            </a>
+            </Link>
           ))}
         </nav>
       )}

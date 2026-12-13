@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { href } from "../../utils/routing";
+import { Link } from "react-router-dom";
+import { routePath } from "../../utils/routing";
 
 export function ActionLink({
   to,
@@ -11,9 +12,9 @@ export function ActionLink({
   secondary?: boolean;
 }) {
   return (
-    <a className={`btn ${secondary ? "outline" : "primary"}`} href={href(to)}>
+    <Link className={`btn ${secondary ? "outline" : "primary"}`} to={routePath(to)}>
       {children}
       <span aria-hidden="true">→</span>
-    </a>
+    </Link>
   );
 }

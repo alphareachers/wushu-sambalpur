@@ -1,19 +1,12 @@
-import { categories } from "../../../shared/constants/categories";
+import { useSearchParams } from "react-router-dom";
 import { getEvents } from "../../../services/eventsService";
 import { getGalleryAlbums } from "../../../services/galleryService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { categories } from "../../../shared/constants/categories";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { nextFilterSearchParams } from "../../../shared/utils/routing";
 import { ActivitySections, activityType, linkedEvent } from "../components/events/ActivitySections";
 import { FilterBar } from "../components/events/FilterBar";
-
-type GalleryPageProps = {
-  view?: string;
-  search: string;
-  category: string;
-  onSearchChange: (value: string) => void;
-  onCategoryChange: (value: string) => void;
-  onClearFilters: () => void;
-};
 
 const galleryTabs = [
   ["All Media", ""],
@@ -22,28 +15,28 @@ const galleryTabs = [
   ["Albums", "albums"],
 ];
 
-export function GalleryPage({
-  view,
-  search,
-  category,
-  onSearchChange,
-  onCategoryChange,
-  onClearFilters,
-}: GalleryPageProps) {
+export function GalleryPage({ view }: { view?: string }) {
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [records, events] = await Promise.all([getGalleryAlbums(), getEvents()]);
     return { records, events };
   });
+
   if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
+
   const { records, events } = data;
+  const search = searchParams.get("q") ?? "";
+  const category = searchParams.get("category") ?? "";
+
   const options = [
     ...new Set([
       ...(categories.gallery ?? []),
       ...records.map((item) => activityType(item, "gallery", events)),
     ]),
   ];
+
   const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
@@ -70,9 +63,15 @@ export function GalleryPage({
         options={options}
         search={search}
         category={category}
-        onSearchChange={onSearchChange}
-        onCategoryChange={onCategoryChange}
-        onClearFilters={onClearFilters}
+        onSearchChange={(value) =>
+          setSearchParams(nextFilterSearchParams(searchParams, { q: value }), { replace: true })
+        }
+        onCategoryChange={(value) =>
+          setSearchParams(nextFilterSearchParams(searchParams, { category: value }))
+        }
+        onClearFilters={() =>
+          setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
+        }
       />
       <ActivitySections
         group="gallery"

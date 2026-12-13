@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import type { RefObject } from "react";
+import { Link } from "react-router-dom";
 import { navLinks, pageTitles } from "../../constants/navigation";
-import { href } from "../../utils/routing";
+import { routePath } from "../../utils/routing";
 import { Icon } from "../ui/Icon";
 import { Brand } from "./Brand";
 
@@ -79,25 +80,25 @@ export function SiteHeader({
                     {children.map((child) => {
                       const [label, path] = child.split("|");
                       return (
-                        <a
+                        <Link
                           key={path}
-                          href={href(path)}
+                          to={routePath(path)}
                           onClick={() => {
                             onSetDropdown("");
                             onSetMenu(false);
                           }}
-                          aria-current={route === path ? "page" : undefined}
+                          aria-current={route === routePath(path) ? "page" : undefined}
                         >
                           {label}
-                        </a>
+                        </Link>
                       );
                     })}
                   </div>
                 </div>
               ) : (
-                <a
+                <Link
                   key={key}
-                  href={href(key)}
+                  to={routePath(key)}
                   aria-current={page === key ? "page" : undefined}
                   onClick={() => {
                     onSetDropdown("");
@@ -105,7 +106,7 @@ export function SiteHeader({
                   }}
                 >
                   {pageTitles[key]}
-                </a>
+                </Link>
               ),
             )}
           </nav>

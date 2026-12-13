@@ -1,0 +1,165 @@
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Outlet, useLocation, useParams } from "react-router-dom";
+import { getPageMedia } from "../../../services/mediaService";
+import { getEntryById } from "../../../services/siteContentService";
+import { pageTitles, siteName } from "../../constants/navigation";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { pageKeyFromPathname } from "../../utils/routing";
+import { AsyncStatus } from "../ui/AsyncStatus";
+import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { SectionBackdrop } from "../ui/SectionBackdrop";
+import { SiteFooter } from "./SiteFooter";
+import { SiteHeader } from "./SiteHeader";
+import { TopTicker } from "./TopTicker";
+
+export function PageLayout() {
+  const { pathname } = useLocation();
+  const { id, subId } = useParams();
+  const [dark, setDark] = useState(true);
+  const [menuState, setMenuState] = useState({ open: false, path: pathname });
+  const [dropdownState, setDropdownState] = useState({ key: "", path: pathname });
+  const [shareState, setShareState] = useState({ message: "", path: pathname });
+  const previousPath = useRef(pathname);
+
+  const menu = menuState.open && menuState.path === pathname;
+  const dropdown = dropdownState.path === pathname ? dropdownState.key : "";
+  const shareStatus = shareState.path === pathname ? shareState.message : "";
+
+  const setMenu = (open: boolean) => setMenuState({ open, path: pathname });
+  const setDropdown = (key: string) => setDropdownState({ key, path: pathname });
+  const setShareStatus = (message: string) => setShareState({ message, path: pathname });
+
+  const main = useRef<HTMLElement>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const hamburger = useRef<HTMLButtonElement>(null);
+  const header = useRef<HTMLElement>(null);
+
+  const rawKey = pageKeyFromPathname(pathname);
+  const isKnownPage = Object.prototype.hasOwnProperty.call(pageTitles, rawKey);
+  const page = isKnownPage ? rawKey : "not-found";
+
+  const entryState = useAsyncData(
+    () => (id && isKnownPage ? getEntryById(page, id) : Promise.resolve(undefined)),
+    [page, id, isKnownPage],
+  );
+  const pageMediaState = useAsyncData(
+    () => getPageMedia(isKnownPage ? page : "about"),
+    [page, isKnownPage],
+  );
+
+  const parent = entryState.data;
+  const subEvents = parent && "subEvents" in parent ? parent.subEvents : undefined;
+  const activeEntry = subId ? subEvents?.find((item) => item.id === subId) : parent;
+  const isDetail = !!id;
+  const heading = activeEntry?.title || (isKnownPage ? pageTitles[page] : "Page Not Found");
+
+  useEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    window.scrollTo({ top: 0, behavior: "instant" });
+    main.current?.focus({ preventScroll: true });
+  }, [pathname]);
+
+  useEffect(() => {
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !header.current?.contains(e.target)) {
+        setDropdownState({ key: "", path: "" });
+        setMenuState({ open: false, path: "" });
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+
+  useEffect(() => {
+    document.title = page === "home" ? siteName : `${heading} | ${siteName}`;
+  }, [page, heading]);
+
+  async function share() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: document.title, url: location.href });
+        return;
+      }
+      await navigator.clipboard.writeText(location.href);
+      setShareStatus("Page link copied.");
+    } catch (e) {
+      if (!(e instanceof Error && e.name === "AbortError")) {
+        setShareStatus(`Share this link: ${location.href}`);
+      }
+    }
+  }
+
+  const meta = pageMediaState.data ?? { banner: "", backdrop: "", subtitle: "" };
+
+  return (
+    <div className={`site ${dark ? "dark-site" : ""}`}>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+          main.current?.scrollIntoView();
+        }}
+      >
+        Skip to content
+      </a>
+
+      <TopTicker />
+
+      <SiteHeader
+        headerRef={header}
+        triggerRef={trigger}
+        hamburgerRef={hamburger}
+        route={pathname}
+        page={page}
+        dark={dark}
+        menu={menu}
+        dropdown={dropdown}
+        shareStatus={shareStatus}
+        onToggleDark={() => setDark(!dark)}
+        onShare={share}
+        onToggleMenu={() => {
+          setMenu(!menu);
+          setDropdown("");
+        }}
+        onSetMenu={setMenu}
+        onSetDropdown={setDropdown}
+      />
+
+      <main ref={main} id="main-content" tabIndex={-1}>
+        <ErrorBoundary>
+          <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
+            {page === "home" ? (
+              <Outlet />
+            ) : page === "about" || page === "wushu" ? (
+              <section className="story-wrapper">
+                <Outlet />
+              </section>
+            ) : (
+              <section className="inner-content backdrop-section">
+                <SectionBackdrop src={meta.banner} />
+                <div className="page-banner image-banner">
+                  <div className="wrap">
+                    <div className="banner-glass">
+                      <h1>{heading}</h1>
+                      {!isDetail && isKnownPage && (
+                        <p className="banner-subtitle">{meta.subtitle}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="wrap">
+                  <Outlet />
+                </div>
+              </section>
+            )}
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+
+      <SiteFooter />
+    </div>
+  );
+}

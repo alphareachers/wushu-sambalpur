@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { getEvents } from "../../../../services/eventsService";
 import { getGalleryAlbums } from "../../../../services/galleryService";
 import { getNews } from "../../../../services/newsService";
@@ -5,7 +6,7 @@ import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { RecordFields } from "../../../../shared/components/ui/RecordFields";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
-import { gridCount, href } from "../../../../shared/utils/routing";
+import { gridCount, routePath } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
 import type { ContentRecord } from "../../../../types";
 import { AlbumMedia } from "../gallery/AlbumMedia";
@@ -124,9 +125,9 @@ export function DetailView({
           ) : null;
         })()}
       {group === "events" && !sub && !item && (
-        <a className="text-link" href={href("events/template/sub/template")}>
+        <Link className="text-link" to={routePath("events/template/sub/template")}>
           Preview sub-event layout ↗
-        </a>
+        </Link>
       )}
       {group === "gallery" && (
         <AlbumMedia media={albumMedia ?? []} video={video || mediaType === "videos"} />
@@ -157,9 +158,12 @@ export function DetailView({
             </div>
           ) : null;
         })()}
-      <a className="text-link mt-6" href={href(sub ? `events/${parent?.id ?? "template"}` : group)}>
+      <Link
+        className="text-link mt-6"
+        to={routePath(sub ? `events/${parent?.id ?? "template"}` : group)}
+      >
         ← Back to {sub ? "event" : "listing"}
-      </a>
+      </Link>
     </>
   );
 }
