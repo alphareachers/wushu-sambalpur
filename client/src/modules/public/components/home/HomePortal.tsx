@@ -1,4 +1,5 @@
 import { ActionLink } from "../../../../shared/components/ui/ActionLink";
+import { SectionBackdrop } from "../../../../shared/components/ui/SectionBackdrop";
 
 export function HomePortal({
   id,
@@ -18,7 +19,8 @@ export function HomePortal({
   image: string;
 }) {
   return (
-    <section id={id} className="home-portal centered" style={{ backgroundImage: `url(${image})` }}>
+    <section id={id} className="home-portal centered">
+      <SectionBackdrop src={image} />
       <div className="wrap">
         <div className="glass-panel">
           <p className="section-label">{eyebrow}</p>

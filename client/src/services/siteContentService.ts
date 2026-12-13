@@ -32,6 +32,7 @@ import { getAchievementById } from "./achievementsService";
 import { getDojoById } from "./dojosService";
 import { getEventById } from "./eventsService";
 import { getGalleryAlbumById } from "./galleryService";
+import { getImageUrl, resolveMedia } from "./mediaService";
 import { getMemberById } from "./membersService";
 import { getNewsById } from "./newsService";
 import { getRecognitionById } from "./recognitionsService";
@@ -84,7 +85,10 @@ export async function getWushuContent(): Promise<WushuContentData> {
   }
   return {
     origins: wushuOriginTimeline,
-    disciplines: wushuDisciplines,
+    disciplines: wushuDisciplines.map((disc) => ({
+      ...disc,
+      image: resolveMedia(disc.image),
+    })),
     indiaOdisha: wushuIndiaOdisha,
   };
 }
@@ -98,7 +102,10 @@ export async function getAboutPageContent(): Promise<AboutPageContentData> {
 }
 
 export async function getSponsors(): Promise<SponsorData> {
-  return sponsorsData;
+  return {
+    ...sponsorsData,
+    image: getImageUrl(sponsorsData.image),
+  };
 }
 
 export async function getSiteContact(): Promise<SiteContactData> {

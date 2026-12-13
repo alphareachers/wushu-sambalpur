@@ -2,8 +2,6 @@ import { arena, sparring, taolu } from "./media";
 import { news } from "./news";
 import type { AchievementItem, MedalTier, MedalWinner } from "../types";
 
-const base = import.meta.env.BASE_URL;
-
 /** Medals are derived automatically whenever news dispatches include medal results. */
 export const medalWinners: MedalWinner[] = news.flatMap((article) =>
   (article.medals ?? []).map((record, index) => ({
@@ -42,7 +40,7 @@ const tierDefinitions: {
     tier: "International",
     subtitle: "IWUF & Continental Arena",
     theme: "intl",
-    image: `${base}tier-intl.jpg`,
+    image: "tiers/tier-intl.webp",
     imageAlt: "Glowing global network globe representing International Wushu",
   },
   {
@@ -50,7 +48,7 @@ const tierDefinitions: {
     tier: "National",
     subtitle: "WAI Nationals & Khelo India",
     theme: "nat",
-    image: `${base}tier-nat.jpg`,
+    image: "tiers/tier-nat.webp",
     imageAlt: "Waving Indian tricolour flag representing National Wushu",
   },
   {
@@ -58,7 +56,7 @@ const tierDefinitions: {
     tier: "State",
     subtitle: "Odisha State Championships",
     theme: "state",
-    image: `${base}tier-state.jpg`,
+    image: "tiers/tier-state.webp",
     imageAlt: "Historic Odisha temple representing State Wushu Championships",
   },
 ];

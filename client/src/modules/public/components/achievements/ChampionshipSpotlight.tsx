@@ -18,6 +18,8 @@ export function ChampionshipSpotlight() {
         src={achievementHighlight.image.src}
         alt={achievementHighlight.image.alt}
         className="spotlight-image"
+        loading="lazy"
+        decoding="async"
       />
       <div className="spotlight-body">
         <p className="section-label">{achievementHighlight.eyebrow}</p>

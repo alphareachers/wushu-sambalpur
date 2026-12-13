@@ -1,5 +1,6 @@
 export const env = {
   appName: import.meta.env.VITE_APP_NAME || "Sambalpur Wushu District Association",
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || "/api",
+  mediaBaseUrl: import.meta.env.VITE_MEDIA_BASE_URL || `${import.meta.env.BASE_URL}images`,
   baseUrl: import.meta.env.BASE_URL,
 } as const;

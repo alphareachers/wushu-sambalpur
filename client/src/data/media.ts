@@ -1,16 +1,14 @@
 import type { Media } from "../types";
 
-const base = import.meta.env.BASE_URL;
-
 export const siteImages = {
-  sanda: `${base}wushu.png`,
-  training: `${base}wushu-training.webp`,
-  taolu: `${base}taolu-forms.jpg`,
-  traditional: `${base}traditional-wushu.jpg`,
-  dojo: `${base}dojo-hall.jpg`,
-  arena: `${base}championship-arena.jpg`,
-  judges: `${base}judges-seminar.jpg`,
-  camp: `${base}wushu-camp.jpg`,
+  sanda: "hero/sanda.webp",
+  training: "sections/training.webp",
+  taolu: "sections/taolu.webp",
+  traditional: "sections/traditional.webp",
+  dojo: "sections/dojo.webp",
+  arena: "sections/arena.webp",
+  judges: "sections/judges.webp",
+  camp: "sections/camp.webp",
 };
 
 export const sparring: Media = {

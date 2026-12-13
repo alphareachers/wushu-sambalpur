@@ -8,7 +8,7 @@ import {
 import { getDojoById, getDojos } from "../services/dojosService";
 import { getEventById, getEvents, getUpcomingEvents } from "../services/eventsService";
 import { getGalleryAlbumById, getGalleryAlbums } from "../services/galleryService";
-import { getPageMedia, getSiteImages } from "../services/mediaService";
+import { getImageUrl, getPageMedia, getSiteImages } from "../services/mediaService";
 import { getMemberById, getMembers } from "../services/membersService";
 import { getNews, getNewsById, getNewsSorted } from "../services/newsService";
 import { getRecognitionById, getRecognitions } from "../services/recognitionsService";
@@ -97,9 +97,14 @@ describe("async content services", () => {
   });
 
   it("loads site images and page banner media asynchronously", async () => {
+    expect(getImageUrl("hero/sanda.webp")).toBe("/images/hero/sanda.webp");
+    expect(getImageUrl("https://cdn.example.com/photo.webp")).toBe(
+      "https://cdn.example.com/photo.webp",
+    );
+
     const images = await getSiteImages();
-    expect(images.sanda).toBeTruthy();
-    expect(images.dojo).toBeTruthy();
+    expect(images.sanda).toBe("/images/hero/sanda.webp");
+    expect(images.dojo).toBe("/images/sections/dojo.webp");
 
     const newsMedia = await getPageMedia("news");
     expect(newsMedia.banner).toBe(images.arena);

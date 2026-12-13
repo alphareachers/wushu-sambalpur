@@ -20,6 +20,7 @@ import { SiteHeader } from "./shared/components/layout/SiteHeader";
 import { TopTicker } from "./shared/components/layout/TopTicker";
 import { AsyncStatus } from "./shared/components/ui/AsyncStatus";
 import { ErrorBoundary } from "./shared/components/ui/ErrorBoundary";
+import { SectionBackdrop } from "./shared/components/ui/SectionBackdrop";
 import { pageTitles, siteName } from "./shared/constants/navigation";
 import { useAsyncData } from "./shared/hooks/useAsyncData";
 import { getHashRoute } from "./shared/utils/routing";
@@ -223,10 +224,8 @@ export default function App() {
               {page === "about" ? <AboutPage /> : <AboutWushuPage />}
             </section>
           ) : (
-            <section
-              className="inner-content backdrop-section"
-              style={meta.banner ? { backgroundImage: `url(${meta.banner})` } : undefined}
-            >
+            <section className="inner-content backdrop-section">
+              <SectionBackdrop src={meta.banner} />
               <div className="page-banner image-banner">
                 <div className="wrap">
                   <div className="banner-glass">

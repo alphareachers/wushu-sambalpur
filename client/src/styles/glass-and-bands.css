@@ -29,9 +29,20 @@
   background: var(--scrim-portal);
 }
 
-.backdrop-section > *,
-.scenic-band > *,
-.home-portal > * {
+.section-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.backdrop-section > :not(.section-backdrop),
+.scenic-band > :not(.section-backdrop),
+.home-portal > :not(.section-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -42,7 +53,8 @@
 }
 
 .site:not(.dark-site) .hero-image,
-.site:not(.dark-site) .hero-shade {
+.site:not(.dark-site) .hero-shade,
+.site:not(.dark-site) .section-backdrop {
   display: none;
 }
 

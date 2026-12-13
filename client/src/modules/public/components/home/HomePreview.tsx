@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Cards } from "../../../../shared/components/cards/Cards";
 import { ActionLink } from "../../../../shared/components/ui/ActionLink";
+import { SectionBackdrop } from "../../../../shared/components/ui/SectionBackdrop";
 import { pageTitles } from "../../../../shared/constants/navigation";
 import type { Dojo, EventItem, GalleryAlbum, NewsItem } from "../../../../types";
 
@@ -36,11 +37,8 @@ export function HomePreview(
   }
 
   return (
-    <section
-      id={props.id}
-      className="home-block backdrop-section"
-      style={{ backgroundImage: `url(${props.image})` }}
-    >
+    <section id={props.id} className="home-block backdrop-section">
+      <SectionBackdrop src={props.image} />
       <div className="wrap">
         <div className="center-heading">
           <p className="section-label">{props.eyebrow}</p>

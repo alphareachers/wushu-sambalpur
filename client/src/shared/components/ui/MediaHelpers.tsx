@@ -42,6 +42,7 @@ export function MediaImage({ media, className = "" }: { media: Media; className?
       src={media.src}
       alt={media.alt}
       loading="lazy"
+      decoding="async"
       onError={() => setFailed(true)}
     />
   );

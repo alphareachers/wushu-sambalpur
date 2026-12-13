@@ -12,6 +12,7 @@ import { Cards } from "../../../shared/components/cards/Cards";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { SectionBackdrop } from "../../../shared/components/ui/SectionBackdrop";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { FaqList } from "../components/about/FaqList";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
@@ -96,6 +97,7 @@ export function HomePage() {
             src={siteImages.sanda}
             alt={hero.imageAlt}
             fetchPriority="high"
+            decoding="async"
             onError={() => setHeroUnavailable(true)}
           />
         )}
@@ -158,11 +160,8 @@ export function HomePage() {
       />
 
       {/* Association Members Tree placed in the middle of Home */}
-      <section
-        id="home-members"
-        className="home-block backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.traditional})` }}
-      >
+      <section id="home-members" className="home-block backdrop-section">
+        <SectionBackdrop src={siteImages.traditional} />
         <div className="wrap">
           <MemberTree heading={sections.members} />
           <div className="center-cta">
@@ -217,11 +216,8 @@ export function HomePage() {
       />
 
       {achievementTierData.some((item) => item.gold + item.silver + item.bronze > 0) && (
-        <section
-          id="home-achievements"
-          className="home-block backdrop-section"
-          style={{ backgroundImage: `url(${siteImages.arena})` }}
-        >
+        <section id="home-achievements" className="home-block backdrop-section">
+          <SectionBackdrop src={siteImages.arena} />
           <div className="wrap">
             <AchievementTiers heading={sections.achievements} />
             <div className="center-cta">
@@ -231,11 +227,8 @@ export function HomePage() {
         </section>
       )}
 
-      <section
-        id="home-recognitions"
-        className="home-block backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.judges})` }}
-      >
+      <section id="home-recognitions" className="home-block backdrop-section">
+        <SectionBackdrop src={siteImages.judges} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{sections.recognitions.eyebrow}</p>
@@ -249,11 +242,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section
-        id="home-testimonials"
-        className="home-block backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.training})` }}
-      >
+      <section id="home-testimonials" className="home-block backdrop-section">
+        <SectionBackdrop src={siteImages.training} />
         <div className="wrap">
           <TestimonialsSection heading={sections.testimonials} />
           <div className="center-cta">
@@ -262,11 +252,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section
-        id="home-faqs"
-        className="home-block backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.dojo})` }}
-      >
+      <section id="home-faqs" className="home-block backdrop-section">
+        <SectionBackdrop src={siteImages.dojo} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{sections.faqs.eyebrow}</p>

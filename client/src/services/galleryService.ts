@@ -1,10 +1,11 @@
 import { gallery } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { GalleryAlbum } from "../types";
+import { resolveRecordMedia } from "./mediaService";
 
 export async function getGalleryAlbums(): Promise<GalleryAlbum[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return gallery;
+  return gallery.map(resolveRecordMedia);
 }
 
 export async function getGalleryAlbumById(id?: string): Promise<GalleryAlbum | undefined> {

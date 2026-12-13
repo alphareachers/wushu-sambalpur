@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { SectionBackdrop } from "./SectionBackdrop";
 
 export function ScenicBand({
   id,
@@ -14,7 +15,8 @@ export function ScenicBand({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="scenic-band centered" style={{ backgroundImage: `url(${image})` }}>
+    <section id={id} className="scenic-band centered">
+      <SectionBackdrop src={image} />
       <div className="wrap">
         <div className="glass-panel">
           <p className="section-label">{eyebrow}</p>

@@ -71,7 +71,13 @@ export function AchievementTiers({
               className={`tier-card tier-${item.theme} ${isSelected ? "tier-selected" : ""}`}
             >
               <div className="tier-head">
-                <img className="tier-thumb" src={item.image} alt={item.imageAlt} />
+                <img
+                  className="tier-thumb"
+                  src={item.image}
+                  alt={item.imageAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <div>
                   <h3>{item.tier}</h3>
                   <p>{item.subtitle}</p>

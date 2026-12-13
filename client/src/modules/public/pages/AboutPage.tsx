@@ -3,6 +3,7 @@ import { getAboutContent, getAboutPageContent } from "../../../services/siteCont
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { SectionBackdrop } from "../../../shared/components/ui/SectionBackdrop";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
 
@@ -28,10 +29,8 @@ export function AboutPage() {
 
   return (
     <div className="story-page">
-      <div
-        className="story-hero-band backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.dojo})` }}
-      >
+      <div className="story-hero-band backdrop-section">
+        <SectionBackdrop src={siteImages.dojo} />
         <ScenicBand
           image={siteImages.dojo}
           eyebrow={pageCopy.banner.eyebrow}
@@ -51,7 +50,8 @@ export function AboutPage() {
         </section>
       </div>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.taolu})` }}>
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.taolu} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.visionMission.eyebrow}</p>
@@ -82,10 +82,8 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section
-        className="backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.traditional})` }}
-      >
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.traditional} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.timeline.eyebrow}</p>
@@ -112,7 +110,8 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.camp})` }}>
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.camp} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.pillars.eyebrow}</p>
@@ -130,16 +129,15 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section
-        className="backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.training})` }}
-      >
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.training} />
         <div className="wrap">
           <TestimonialsSection />
         </div>
       </section>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.arena})` }}>
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.arena} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.pathway.eyebrow}</p>

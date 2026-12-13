@@ -1,4 +1,4 @@
-import { env } from "../../../config/env";
+import { getImageUrl } from "../../../services/mediaService";
 import { href } from "../../utils/routing";
 
 export function Brand() {
@@ -6,7 +6,7 @@ export function Brand() {
     <a className="brand" href={href("home")}>
       <img
         className="brand-logo"
-        src={`${env.baseUrl}wushu-sambalpur-logo.jpg`}
+        src={getImageUrl("brand/logo.webp")}
         alt="Sambalpur Wushu District Association crest"
         width="68"
         height="68"

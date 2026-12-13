@@ -6,10 +6,11 @@ import type {
   AchievementTierSummary,
   MedalWinner,
 } from "../types";
+import { getImageUrl, resolveMedia, resolveRecordMedia } from "./mediaService";
 
 export async function getAchievements(): Promise<AchievementItem[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return achievements;
+  return achievements.map(resolveRecordMedia);
 }
 
 export async function getAchievementById(id?: string): Promise<AchievementItem | undefined> {
@@ -25,9 +26,15 @@ export async function getMedalWinners(): Promise<MedalWinner[]> {
 
 export async function getAchievementTiers(): Promise<AchievementTierSummary[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return achievementTierData;
+  return achievementTierData.map((tier) => ({
+    ...tier,
+    image: getImageUrl(tier.image),
+  }));
 }
 
 export async function getAchievementHighlight(): Promise<AchievementHighlight> {
-  return achievementHighlight;
+  return {
+    ...achievementHighlight,
+    image: resolveMedia(achievementHighlight.image),
+  };
 }

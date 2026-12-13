@@ -1,10 +1,11 @@
 import { events } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { EventItem } from "../types";
+import { resolveRecordMedia } from "./mediaService";
 
 export async function getEvents(): Promise<EventItem[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return events;
+  return events.map(resolveRecordMedia);
 }
 
 export async function getEventById(id?: string): Promise<EventItem | undefined> {

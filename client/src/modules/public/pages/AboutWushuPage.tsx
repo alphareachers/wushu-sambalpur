@@ -3,6 +3,7 @@ import { getAboutPageContent, getWushuContent } from "../../../services/siteCont
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { SectionBackdrop } from "../../../shared/components/ui/SectionBackdrop";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 export function AboutWushuPage() {
@@ -27,10 +28,8 @@ export function AboutWushuPage() {
 
   return (
     <div className="story-page">
-      <div
-        className="story-hero-band backdrop-section"
-        style={{ backgroundImage: `url(${siteImages.taolu})` }}
-      >
+      <div className="story-hero-band backdrop-section">
+        <SectionBackdrop src={siteImages.taolu} />
         <ScenicBand
           image={siteImages.taolu}
           eyebrow={pageCopy.banner.eyebrow}
@@ -57,7 +56,8 @@ export function AboutWushuPage() {
         </section>
       </div>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.dojo})` }}>
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.dojo} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.disciplines.eyebrow}</p>
@@ -67,12 +67,14 @@ export function AboutWushuPage() {
           <div className="type-grid">
             {disciplines.map((disc) => (
               <article className="type-card" key={disc.id}>
-                <div
-                  className="type-image"
-                  style={{
-                    backgroundImage: `linear-gradient(180deg,rgba(0,0,0,.04),rgba(0,0,0,.35)),url(${disc.image.src})`,
-                  }}
-                >
+                <div className="type-image">
+                  <img
+                    className="type-image-img"
+                    src={disc.image.src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className="type-badge">{disc.number}</span>
                 </div>
                 <div className="type-body text-center">
@@ -86,7 +88,8 @@ export function AboutWushuPage() {
         </div>
       </section>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.arena})` }}>
+      <section className="backdrop-section">
+        <SectionBackdrop src={siteImages.arena} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.indiaOdisha.eyebrow}</p>
