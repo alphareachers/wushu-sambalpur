@@ -1,0 +1,322 @@
+/* About Wushu — Dual-Wing Interactive Heritage Chronicle */
+.wushu-chronicle {
+  display: grid;
+  gap: 28px;
+}
+
+.chronicle-ribbon {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+
+.chronicle-step {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  color: var(--glass-ink);
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.chronicle-step:hover {
+  transform: translateY(-2px);
+  border-color: var(--glass-border);
+  background: var(--glass-card-bg);
+}
+
+.chronicle-step-num {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--glass-sub-accent);
+}
+
+.chronicle-step strong {
+  font:
+    800 18px/1 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+
+.chronicle-step small {
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--glass-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chronicle-step.is-active {
+  background: var(--pill-active-bg);
+  border-color: var(--connector-dot);
+  color: var(--pill-active-ink);
+  box-shadow: 0 10px 22px rgba(20, 45, 78, 0.2);
+}
+
+.chronicle-step.is-active .chronicle-step-num {
+  color: #e8c98e;
+}
+
+.chronicle-step.is-active small {
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.chronicle-spine {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 8px 0;
+  display: grid;
+  gap: 30px;
+}
+
+.chronicle-spine::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  bottom: 24px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    180deg,
+    var(--connector-dot) 0%,
+    var(--glass-accent) 50%,
+    var(--connector-dot) 100%
+  );
+  opacity: 0.72;
+}
+
+.chronicle-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr);
+  align-items: center;
+}
+
+.chronicle-axis {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+
+.chronicle-axis::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 2px;
+  background: var(--connector-dot);
+  opacity: 0.65;
+  z-index: 0;
+}
+
+.chronicle-row.is-left .chronicle-body-wrap {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.chronicle-row.is-left .chronicle-crest {
+  grid-column: 3;
+  grid-row: 1;
+  justify-items: start;
+  text-align: left;
+  padding-left: 14px;
+}
+
+.chronicle-row.is-left .chronicle-axis::before {
+  left: 0;
+}
+
+.chronicle-row.is-right .chronicle-crest {
+  grid-column: 1;
+  grid-row: 1;
+  justify-items: end;
+  text-align: right;
+  padding-right: 14px;
+}
+
+.chronicle-row.is-right .chronicle-body-wrap {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.chronicle-row.is-right .chronicle-axis::before {
+  right: 0;
+}
+
+.chronicle-diamond {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  transform: rotate(45deg);
+  background: var(--marker-bg);
+  border: 2px solid var(--connector-dot);
+  box-shadow: 0 0 0 5px var(--marker-halo);
+  color: var(--glass-ink);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.chronicle-diamond span {
+  display: block;
+  transform: rotate(-45deg);
+  font:
+    800 15px/1 "Barlow Condensed",
+    sans-serif;
+}
+
+.chronicle-row.is-active .chronicle-diamond,
+.chronicle-row:hover .chronicle-diamond {
+  transform: rotate(45deg) scale(1.1);
+  background: var(--pill-active-bg);
+  border-color: var(--connector-dot);
+  color: var(--pill-active-ink);
+  box-shadow: 0 0 0 7px var(--marker-halo);
+}
+
+.chronicle-crest {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+}
+
+.chronicle-era-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  color: var(--glass-accent);
+}
+
+.chronicle-year-display {
+  font:
+    800 clamp(36px, 3.8vw, 52px) / 0.94 "Barlow Condensed",
+    sans-serif;
+  letter-spacing: 0.02em;
+  color: var(--glass-accent);
+  transition: color 0.22s ease;
+}
+
+.chronicle-row.is-active .chronicle-year-display,
+.chronicle-row:hover .chronicle-year-display {
+  color: var(--glass-sub-accent);
+}
+
+.chronicle-location {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--glass-muted);
+}
+
+.chronicle-seal {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-border);
+  color: var(--glass-ink);
+}
+
+.site:not(.dark-site) .chronicle-seal {
+  background: linear-gradient(120deg, #fff8e8 0%, #f5e5c2 100%);
+  border-color: rgba(182, 138, 69, 0.45);
+  color: #49351c;
+}
+
+.chronicle-card {
+  padding: 20px 22px;
+  border-top: 3px solid var(--glass-accent);
+}
+
+.chronicle-row.is-active .chronicle-card,
+.chronicle-row:hover .chronicle-card {
+  border-color: var(--connector-dot);
+  box-shadow: var(--card-hover-shadow);
+}
+
+.chronicle-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.chronicle-chapter {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glass-sub-accent);
+}
+
+.chronicle-inline-year {
+  display: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--glass-accent);
+}
+
+.chronicle-card h3 {
+  font-size: clamp(19px, 1.7vw, 23px);
+  margin: 2px 0 8px;
+}
+
+.chronicle-card p {
+  line-height: 1.58;
+}
+
+.chronicle-card-foot {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--table-row-border);
+  font-size: 12px;
+}
+
+.chronicle-card-foot span {
+  color: var(--glass-muted);
+}
+
+.chronicle-card-foot strong {
+  color: var(--glass-sub-accent);
+}

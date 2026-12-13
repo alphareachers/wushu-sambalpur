@@ -8,22 +8,6 @@
   z-index: 2;
 }
 
-.timeline {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-
-.timeline-era {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--glass-accent);
-  margin-bottom: 6px;
-}
-
 .pathway-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -55,8 +39,7 @@
 .pillars-grid .glass-card,
 .story-grid .glass-card,
 .values-grid .glass-card,
-.pathway-grid .glass-card,
-.timeline .glass-card {
+.pathway-grid .glass-card {
   text-align: center;
 }
 

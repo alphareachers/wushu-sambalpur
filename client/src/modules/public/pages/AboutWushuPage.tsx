@@ -5,6 +5,7 @@ import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
 import { SectionBackdrop } from "../../../shared/components/ui/SectionBackdrop";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { WushuChronicle } from "../components/wushu/WushuChronicle";
 
 export function AboutWushuPage() {
   const { data, loading, error, retry } = useAsyncData(async () => {
@@ -44,15 +45,7 @@ export function AboutWushuPage() {
             <h2>{pageCopy.origins.title}</h2>
             <p>{pageCopy.origins.subtitle}</p>
           </div>
-          <div className="timeline">
-            {origins.map((item) => (
-              <article className="glass-card text-center" key={item.id}>
-                <span className="timeline-era">{item.era}</span>
-                <h3>{item.title}</h3>
-                <p>{item.body}</p>
-              </article>
-            ))}
-          </div>
+          <WushuChronicle items={origins} />
         </section>
       </div>
 

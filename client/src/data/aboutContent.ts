@@ -50,10 +50,10 @@ export const aboutPageContent: AboutPageContentData = {
         "Where ancient Chinese martial tradition ignites modern competitive motion across Taolu, Sanda, Traditional Kung Fu, and Group synchronized forms.",
     },
     origins: {
-      eyebrow: "When & Where It Started",
-      title: "Origins & History",
+      eyebrow: "Centuries in Motion",
+      title: "Wushu Heritage Timeline",
       subtitle:
-        "Centuries of martial heritage in China evolving into IWUF’s global sporting arena.",
+        "Trace Wushu from ancient Chinese river-basin lineages to IWUF standardization, India & Odisha mats, and the Youth Olympic stage.",
     },
     disciplines: {
       eyebrow: "Disciplines",

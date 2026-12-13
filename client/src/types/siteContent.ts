@@ -74,7 +74,11 @@ export type AboutContentData = {
 export type WushuOriginItem = {
   id: string;
   era: string;
+  yearBadge: string;
+  chapterLabel: string;
+  location: string;
   title: string;
+  milestoneNote: string;
   body: string;
 };
 
