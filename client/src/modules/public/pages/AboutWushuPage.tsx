@@ -30,9 +30,10 @@ export function AboutWushuPage() {
   return (
     <div className="story-page">
       <div className="story-hero-band backdrop-section">
-        <SectionBackdrop src={siteImages.taolu} />
+        <SectionBackdrop src={siteImages.taolu} lightSrc={siteImages.lightEnso} />
         <ScenicBand
           image={siteImages.taolu}
+          lightImage={siteImages.lightEnso}
           eyebrow={pageCopy.banner.eyebrow}
           title={pageCopy.banner.title}
         >
@@ -50,7 +51,7 @@ export function AboutWushuPage() {
       </div>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.dojo} />
+        <SectionBackdrop src={siteImages.dojo} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.disciplines.eyebrow}</p>
@@ -82,7 +83,7 @@ export function AboutWushuPage() {
       </section>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.arena} />
+        <SectionBackdrop src={siteImages.arena} lightSrc={siteImages.lightHero} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.indiaOdisha.eyebrow}</p>

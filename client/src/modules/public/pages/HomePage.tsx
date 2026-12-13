@@ -92,14 +92,23 @@ export function HomePage() {
         {heroUnavailable ? (
           <div className="empty-hero-pattern" aria-hidden="true" />
         ) : (
-          <img
-            className="hero-image"
-            src={siteImages.sanda}
-            alt={hero.imageAlt}
-            fetchPriority="high"
-            decoding="async"
-            onError={() => setHeroUnavailable(true)}
-          />
+          <>
+            <img
+              className="hero-image hero-image-dark"
+              src={siteImages.sanda}
+              alt={hero.imageAlt}
+              fetchPriority="high"
+              decoding="async"
+              onError={() => setHeroUnavailable(true)}
+            />
+            <img
+              className="hero-image hero-image-light"
+              src={siteImages.lightHero}
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+            />
+          </>
         )}
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-content">
@@ -147,6 +156,7 @@ export function HomePage() {
         text={portals.wushu.text}
         ctaLabel={portals.wushu.ctaLabel}
         image={siteImages.taolu}
+        lightImage={siteImages.lightEnso}
       />
 
       <HomePortal
@@ -157,11 +167,12 @@ export function HomePage() {
         text={portals.about.text}
         ctaLabel={portals.about.ctaLabel}
         image={siteImages.dojo}
+        lightImage={siteImages.lightWave}
       />
 
       {/* Association Members Tree placed in the middle of Home */}
       <section id="home-members" className="home-block backdrop-section">
-        <SectionBackdrop src={siteImages.traditional} />
+        <SectionBackdrop src={siteImages.traditional} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <MemberTree heading={sections.members} />
           <div className="center-cta">
@@ -178,6 +189,7 @@ export function HomePage() {
         subtitle={sections.news.subtitle}
         items={latestNews}
         image={siteImages.judges}
+        lightImage={siteImages.lightHero}
       />
 
       <HomePreview
@@ -188,6 +200,7 @@ export function HomePage() {
         subtitle={sections.events.subtitle}
         items={upcomingEvents}
         image={siteImages.camp}
+        lightImage={siteImages.lightWave}
         afterCards={
           <div className="mt-7">
             <EventsCalendar events={events} />
@@ -203,6 +216,7 @@ export function HomePage() {
         subtitle={sections.gallery.subtitle}
         items={gallery.slice(0, Math.max(0, homeDisplaySettings.galleryCount))}
         image={siteImages.taolu}
+        lightImage={siteImages.lightEnso}
       />
 
       <HomePreview
@@ -213,11 +227,12 @@ export function HomePage() {
         subtitle={sections.dojos.subtitle}
         items={dojos}
         image={siteImages.dojo}
+        lightImage={siteImages.lightWave}
       />
 
       {achievementTierData.some((item) => item.gold + item.silver + item.bronze > 0) && (
         <section id="home-achievements" className="home-block backdrop-section">
-          <SectionBackdrop src={siteImages.arena} />
+          <SectionBackdrop src={siteImages.arena} lightSrc={siteImages.lightHero} />
           <div className="wrap">
             <AchievementTiers heading={sections.achievements} />
             <div className="center-cta">
@@ -228,7 +243,7 @@ export function HomePage() {
       )}
 
       <section id="home-recognitions" className="home-block backdrop-section">
-        <SectionBackdrop src={siteImages.judges} />
+        <SectionBackdrop src={siteImages.judges} lightSrc={siteImages.lightEnso} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{sections.recognitions.eyebrow}</p>
@@ -243,7 +258,7 @@ export function HomePage() {
       </section>
 
       <section id="home-testimonials" className="home-block backdrop-section">
-        <SectionBackdrop src={siteImages.training} />
+        <SectionBackdrop src={siteImages.training} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <TestimonialsSection heading={sections.testimonials} />
           <div className="center-cta">
@@ -253,7 +268,7 @@ export function HomePage() {
       </section>
 
       <section id="home-faqs" className="home-block backdrop-section">
-        <SectionBackdrop src={siteImages.dojo} />
+        <SectionBackdrop src={siteImages.dojo} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{sections.faqs.eyebrow}</p>
@@ -272,6 +287,7 @@ export function HomePage() {
       <ScenicBand
         id="home-contact"
         image={siteImages.taolu}
+        lightImage={siteImages.lightEnso}
         eyebrow={sections.contact.eyebrow}
         title={sections.contact.title}
       >

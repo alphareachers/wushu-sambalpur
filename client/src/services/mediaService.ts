@@ -42,6 +42,9 @@ export async function getSiteImages(): Promise<SiteImagesMap> {
     arena: getImageUrl(siteImages.arena),
     judges: getImageUrl(siteImages.judges),
     camp: getImageUrl(siteImages.camp),
+    lightHero: getImageUrl(siteImages.lightHero),
+    lightWave: getImageUrl(siteImages.lightWave),
+    lightEnso: getImageUrl(siteImages.lightEnso),
   };
 }
 
@@ -49,6 +52,7 @@ export async function getPageMedia(page = "about"): Promise<PageMediaItem> {
   if (!hasPermission(visitorSubject, "public.view")) {
     return {
       banner: getImageUrl(siteImages.dojo),
+      lightBanner: getImageUrl(siteImages.lightWave),
       backdrop: getImageUrl(siteImages.training),
       subtitle: "",
     };
@@ -56,6 +60,7 @@ export async function getPageMedia(page = "about"): Promise<PageMediaItem> {
   const spec = pageMediaSpecs[page] ?? pageMediaSpecs.about;
   return {
     banner: getImageUrl(siteImages[spec.bannerKey]),
+    lightBanner: getImageUrl(siteImages[spec.lightBannerKey]),
     backdrop: getImageUrl(siteImages[spec.backdropKey]),
     subtitle: spec.subtitle,
   };

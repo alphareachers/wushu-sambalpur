@@ -18,6 +18,7 @@ export function HomePreview(
     title: string;
     subtitle?: string;
     image: string;
+    lightImage?: string;
     afterCards?: ReactNode;
   },
 ) {
@@ -38,7 +39,7 @@ export function HomePreview(
 
   return (
     <section id={props.id} className="home-block backdrop-section">
-      <SectionBackdrop src={props.image} />
+      <SectionBackdrop src={props.image} lightSrc={props.lightImage} />
       <div className="wrap">
         <div className="center-heading">
           <p className="section-label">{props.eyebrow}</p>

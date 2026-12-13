@@ -30,9 +30,10 @@ export function AboutPage() {
   return (
     <div className="story-page">
       <div className="story-hero-band backdrop-section">
-        <SectionBackdrop src={siteImages.dojo} />
+        <SectionBackdrop src={siteImages.dojo} lightSrc={siteImages.lightHero} />
         <ScenicBand
           image={siteImages.dojo}
+          lightImage={siteImages.lightHero}
           eyebrow={pageCopy.banner.eyebrow}
           title={pageCopy.banner.title}
         >
@@ -51,7 +52,7 @@ export function AboutPage() {
       </div>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.taolu} />
+        <SectionBackdrop src={siteImages.taolu} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.visionMission.eyebrow}</p>
@@ -90,7 +91,7 @@ export function AboutPage() {
       </section>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.traditional} />
+        <SectionBackdrop src={siteImages.traditional} lightSrc={siteImages.lightEnso} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.timeline.eyebrow}</p>
@@ -118,7 +119,7 @@ export function AboutPage() {
       </section>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.camp} />
+        <SectionBackdrop src={siteImages.camp} lightSrc={siteImages.lightWave} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.pillars.eyebrow}</p>
@@ -137,14 +138,14 @@ export function AboutPage() {
       </section>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.training} />
+        <SectionBackdrop src={siteImages.training} lightSrc={siteImages.lightHero} />
         <div className="wrap">
           <TestimonialsSection />
         </div>
       </section>
 
       <section className="backdrop-section">
-        <SectionBackdrop src={siteImages.arena} />
+        <SectionBackdrop src={siteImages.arena} lightSrc={siteImages.lightEnso} />
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">{pageCopy.pathway.eyebrow}</p>

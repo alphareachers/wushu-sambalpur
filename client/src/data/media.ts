@@ -9,6 +9,9 @@ export const siteImages = {
   arena: "sections/arena.webp",
   judges: "sections/judges.webp",
   camp: "sections/camp.webp",
+  lightHero: "sections/light-hero.webp",
+  lightWave: "sections/light-wave.webp",
+  lightEnso: "sections/light-enso.webp",
 };
 
 export const sparring: Media = {

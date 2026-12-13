@@ -113,10 +113,14 @@ export type SiteImagesMap = {
   arena: string;
   judges: string;
   camp: string;
+  lightHero: string;
+  lightWave: string;
+  lightEnso: string;
 };
 
 export type PageMediaItem = {
   banner: string;
+  lightBanner?: string;
   backdrop: string;
   subtitle: string;
 };

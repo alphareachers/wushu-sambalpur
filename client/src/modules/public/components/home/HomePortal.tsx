@@ -9,6 +9,7 @@ export function HomePortal({
   text,
   ctaLabel = "Discover More",
   image,
+  lightImage,
 }: {
   id?: string;
   to: string;
@@ -17,10 +18,11 @@ export function HomePortal({
   text: string;
   ctaLabel?: string;
   image: string;
+  lightImage?: string;
 }) {
   return (
     <section id={id} className="home-portal centered">
-      <SectionBackdrop src={image} />
+      <SectionBackdrop src={image} lightSrc={lightImage} />
       <div className="wrap">
         <div className="glass-panel">
           <p className="section-label">{eyebrow}</p>

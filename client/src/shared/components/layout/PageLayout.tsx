@@ -164,7 +164,7 @@ export function PageLayout() {
               </section>
             ) : (
               <section className="inner-content backdrop-section">
-                <SectionBackdrop src={meta.banner} />
+                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
                 <div className="page-banner image-banner">
                   <div className="wrap">
                     <div className="banner-glass">

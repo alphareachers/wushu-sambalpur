@@ -47,21 +47,41 @@
   z-index: 1;
 }
 
-/* Light Mode: Royal Blue + Ice Blue alternating bands with selective Champagne Gold accents */
+/* Light Mode: show Royal Blue + Champagne Gold silk/mountain/Enso backdrops with soft readable frost */
 .site:not(.dark-site) .hero {
   background: linear-gradient(120deg, #dcebff 0%, #a9c9f5 48%, #7199d8 100%);
 }
 
-.site:not(.dark-site) .hero-image,
-.site:not(.dark-site) .hero-shade,
-.site:not(.dark-site) .section-backdrop {
+.site:not(.dark-site) .hero-image-dark,
+.site:not(.dark-site) .section-backdrop-dark,
+.site.dark-site .hero-image-light,
+.site.dark-site .section-backdrop-light {
   display: none;
+}
+
+.site:not(.dark-site) .hero-image-light {
+  object-position: center center;
+}
+
+.site:not(.dark-site) .hero-shade {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 248, 255, 0.84) 0%,
+    rgba(245, 248, 255, 0.56) 44%,
+    rgba(245, 248, 255, 0.14) 76%,
+    rgba(220, 235, 255, 0.04) 100%
+  );
 }
 
 .site:not(.dark-site) .backdrop-section,
 .site:not(.dark-site) .home-portal,
 .site:not(.dark-site) .scenic-band {
-  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
+  --light-bg: linear-gradient(
+    135deg,
+    rgba(245, 248, 255, 0.5) 0%,
+    rgba(237, 243, 252, 0.34) 55%,
+    rgba(220, 235, 255, 0.24) 100%
+  );
 }
 
 .site:not(.dark-site) .backdrop-section::before,
@@ -70,34 +90,24 @@
   background: var(--light-bg);
 }
 
-.site:not(.dark-site) main > section:nth-of-type(odd):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
-}
-
-.site:not(.dark-site) main > section:nth-of-type(even):not(.hero):not(.sponsor-band) {
-  --light-bg: linear-gradient(135deg, #edf3fc 0%, #f5f8ff 52%, #e4eefc 100%);
-}
-
 .site:not(.dark-site) main > section#home-achievements,
-.site:not(.dark-site) main > section#home-testimonials {
-  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #fff8e8 52%, #dcebff 100%);
-}
-
+.site:not(.dark-site) main > section#home-testimonials,
 .site:not(.dark-site) .home-portal {
-  --light-bg: linear-gradient(135deg, #edf3fc 0%, #fff8e8 55%, #dcebff 100%);
-}
-
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(odd),
-.site:not(.dark-site) .story-wrapper .story-hero-band {
-  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
-}
-
-.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(even) {
-  --light-bg: linear-gradient(135deg, #edf3fc 0%, #f5f8ff 52%, #e4eefc 100%);
+  --light-bg: linear-gradient(
+    135deg,
+    rgba(245, 248, 255, 0.44) 0%,
+    rgba(255, 248, 232, 0.34) 55%,
+    rgba(220, 235, 255, 0.22) 100%
+  );
 }
 
 .site:not(.dark-site) .inner-content.backdrop-section {
-  --light-bg: linear-gradient(135deg, #f5f8ff 0%, #e7f0ff 55%, #dcebff 100%);
+  --light-bg: linear-gradient(
+    180deg,
+    rgba(245, 248, 255, 0.42) 0%,
+    rgba(237, 243, 252, 0.48) 55%,
+    rgba(245, 248, 255, 0.62) 100%
+  );
 }
 
 .backdrop-section {

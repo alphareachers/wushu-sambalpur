@@ -59,11 +59,11 @@
   --scrim-banner: none;
   --hero-scrim: none;
 
-  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(237, 243, 252, 0.88) 100%);
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(237, 243, 252, 0.76) 100%);
   --glass-card-bg: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(245, 248, 255, 0.9) 100%
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(245, 248, 255, 0.8) 100%
   );
   --glass-blur: blur(18px) saturate(150%);
   --glass-border: rgba(113, 153, 216, 0.34);
