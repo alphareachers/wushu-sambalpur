@@ -12,10 +12,27 @@ import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { TopTicker } from "./TopTicker";
 
+const THEME_STORAGE_KEY = "wushu-sambalpur-theme";
+
+function getInitialDarkMode(): boolean {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "dark") return true;
+    if (saved === "light") return false;
+  } catch {
+    // Ignore storage access errors in restricted privacy contexts
+  }
+  try {
+    return window.matchMedia?.("(prefers-color-scheme: dark)")?.matches ?? true;
+  } catch {
+    return true;
+  }
+}
+
 export function PageLayout() {
   const { pathname } = useLocation();
   const { id, subId } = useParams();
-  const [dark, setDark] = useState(true);
+  const [dark, setDark] = useState(getInitialDarkMode);
   const [menuState, setMenuState] = useState({ open: false, path: pathname });
   const [dropdownState, setDropdownState] = useState({ key: "", path: pathname });
   const [shareState, setShareState] = useState({ message: "", path: pathname });
@@ -118,7 +135,15 @@ export function PageLayout() {
         menu={menu}
         dropdown={dropdown}
         shareStatus={shareStatus}
-        onToggleDark={() => setDark(!dark)}
+        onToggleDark={() => {
+          const next = !dark;
+          setDark(next);
+          try {
+            window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+          } catch {
+            // Ignore storage access errors in restricted privacy contexts
+          }
+        }}
         onShare={share}
         onToggleMenu={() => {
           setMenu(!menu);

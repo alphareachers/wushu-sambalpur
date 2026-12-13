@@ -28,7 +28,7 @@ export function AssociationMap() {
           title={contact.mapSection.iframeTitle}
           src={safeEmbedUrl}
           loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
+          referrerPolicy="strict-origin-when-cross-origin"
           sandbox="allow-scripts allow-popups"
         />
       </div>
