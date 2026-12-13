@@ -1,25 +1,25 @@
-import { categories } from '../../../config/siteSettings'
-import { contentService } from '../../../services/contentService'
-import { ActivitySections, activityType } from '../components/events/ActivitySections'
-import { EventsCalendar } from '../components/events/EventsCalendar'
-import { FilterBar } from '../components/events/FilterBar'
+import { categories } from "../../../config/siteSettings";
+import { contentService } from "../../../services/contentService";
+import { ActivitySections, activityType } from "../components/events/ActivitySections";
+import { EventsCalendar } from "../components/events/EventsCalendar";
+import { FilterBar } from "../components/events/FilterBar";
 
 type EventsPageProps = {
-  view?: string
-  search: string
-  category: string
-  list: boolean
-  onSearchChange: (value: string) => void
-  onCategoryChange: (value: string) => void
-  onListChange: (value: boolean) => void
-  onClearFilters: () => void
-}
+  view?: string;
+  search: string;
+  category: string;
+  list: boolean;
+  onSearchChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onListChange: (value: boolean) => void;
+  onClearFilters: () => void;
+};
 
 const eventTabs = [
-  ['All Camps & Events', ''],
-  ['Upcoming', 'upcoming'],
-  ['Past', 'past'],
-]
+  ["All Camps & Events", ""],
+  ["Upcoming", "upcoming"],
+  ["Past", "past"],
+];
 
 export function EventsPage({
   view,
@@ -31,23 +31,30 @@ export function EventsPage({
   onListChange,
   onClearFilters,
 }: EventsPageProps) {
-  const records = contentService.getListings('events')
+  const records = contentService.getListings("events");
   const options = [
     ...new Set([
       ...(categories.events ?? []),
-      ...records.map((item) => activityType(item, 'events')),
+      ...records.map((item) => activityType(item, "events")),
     ]),
-  ]
-  const query = search.trim().toLowerCase()
+  ];
+  const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
       (!view || item.status === view) &&
-      (!category || activityType(item, 'events') === category) &&
-      [item.title, item.summary, item.location, item.venue, item.category, activityType(item, 'events')]
-        .join(' ')
+      (!category || activityType(item, "events") === category) &&
+      [
+        item.title,
+        item.summary,
+        item.location,
+        item.venue,
+        item.category,
+        activityType(item, "events"),
+      ]
+        .join(" ")
         .toLowerCase()
         .includes(query),
-  )
+  );
 
   return (
     <>
@@ -76,5 +83,5 @@ export function EventsPage({
         video={false}
       />
     </>
-  )
+  );
 }

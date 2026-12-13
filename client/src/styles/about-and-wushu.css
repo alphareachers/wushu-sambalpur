@@ -67,13 +67,18 @@
 }
 
 .milestone-timeline::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 19px;
   top: 16px;
   bottom: 16px;
   width: 2px;
-  background: linear-gradient(180deg, var(--connector-dot), var(--glass-sub-accent), var(--connector-dot));
+  background: linear-gradient(
+    180deg,
+    var(--connector-dot),
+    var(--glass-sub-accent),
+    var(--connector-dot)
+  );
 }
 
 .milestone-row {
@@ -99,7 +104,9 @@
 }
 
 .milestone-marker span {
-  font: 800 14px/1 'Barlow Condensed', sans-serif;
+  font:
+    800 14px/1 "Barlow Condensed",
+    sans-serif;
   color: var(--glass-accent);
 }
 
@@ -117,7 +124,9 @@
 }
 
 .milestone-year {
-  font: 800 13px/1 Inter, sans-serif;
+  font:
+    800 13px/1 Inter,
+    sans-serif;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--glass-accent);
@@ -139,7 +148,9 @@
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   color: var(--glass-ink);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .type-card:hover {
@@ -160,7 +171,9 @@
 }
 
 .type-badge {
-  font: 800 22px/1 'Barlow Condensed', sans-serif;
+  font:
+    800 22px/1 "Barlow Condensed",
+    sans-serif;
   color: #f4c17a;
   background: rgba(18, 12, 15, 0.72);
   border: 1px solid rgba(244, 193, 122, 0.45);

@@ -186,7 +186,7 @@
   font-weight: 700;
 }
 
-.view-controls button[aria-pressed='true'] {
+.view-controls button[aria-pressed="true"] {
   background: #a61c3c;
   border-color: #a61c3c;
   color: #fff;
@@ -225,11 +225,11 @@
 }
 
 .faq-item summary span::before {
-  content: '+';
+  content: "+";
 }
 
 .faq-item[open] summary span::before {
-  content: '−';
+  content: "−";
 }
 
 .accordion p {

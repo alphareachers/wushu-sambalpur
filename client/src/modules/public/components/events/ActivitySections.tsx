@@ -1,16 +1,20 @@
-import type { Entry } from '../../../../data'
-import { contentService } from '../../../../services/contentService'
-import { Cards } from '../../../../shared/components/cards/Cards'
-import { Empty } from '../../../../shared/components/ui/MediaHelpers'
-import { href } from '../../../../shared/utils/routing'
+import type { Entry } from "../../../../data";
+import { contentService } from "../../../../services/contentService";
+import { Cards } from "../../../../shared/components/cards/Cards";
+import { Empty } from "../../../../shared/components/ui/MediaHelpers";
+import { href } from "../../../../shared/utils/routing";
 
 export function linkedEvent(item: Entry) {
-  return contentService.getListings('events').find((event) => event.id === item.eventId)
+  return contentService.getListings("events").find((event) => event.id === item.eventId);
 }
 
 export function activityType(item: Entry, group: string) {
-  const category = (group === 'gallery' ? linkedEvent(item)?.category : undefined) || item.category
-  return category === 'Matches' ? 'Tournaments' : category === 'Training' ? 'Camps' : category || 'Other Activities'
+  const category = (group === "gallery" ? linkedEvent(item)?.category : undefined) || item.category;
+  return category === "Matches"
+    ? "Tournaments"
+    : category === "Training"
+      ? "Camps"
+      : category || "Other Activities";
 }
 
 export function ActivitySections({
@@ -20,13 +24,15 @@ export function ActivitySections({
   list,
   video,
 }: {
-  group: string
-  items: Entry[]
-  types: string[]
-  list: boolean
-  video: boolean
+  group: string;
+  items: Entry[];
+  types: string[];
+  list: boolean;
+  video: boolean;
 }) {
-  const populatedTypes = types.filter((type) => items.some((item) => activityType(item, group) === type))
+  const populatedTypes = types.filter((type) =>
+    items.some((item) => activityType(item, group) === type),
+  );
   return (
     <>
       {populatedTypes.length > 1 && (
@@ -45,9 +51,9 @@ export function ActivitySections({
               type="button"
               className="glass-card compact-jump text-center font-bold"
               onClick={() => {
-                const heading = document.getElementById(`activity-${type}`)
-                heading?.focus({ preventScroll: true })
-                heading?.scrollIntoView({ block: 'start' })
+                const heading = document.getElementById(`activity-${type}`);
+                heading?.focus({ preventScroll: true });
+                heading?.scrollIntoView({ block: "start" });
               }}
             >
               {type} <span aria-hidden="true">→</span>
@@ -57,22 +63,29 @@ export function ActivitySections({
       )}
       {!items.length && <Empty>No results match this view. Try another category or filter.</Empty>}
       {populatedTypes.map((type) => {
-        const matches = items.filter((item) => activityType(item, group) === type)
-        const eventGroups = new Map<string, { title: string; items: Entry[] }>()
-        if (group === 'gallery')
+        const matches = items.filter((item) => activityType(item, group) === type);
+        const eventGroups = new Map<string, { title: string; items: Entry[] }>();
+        if (group === "gallery")
           for (const item of matches) {
-            const event = linkedEvent(item)
-            const key = event?.id ?? ''
-            const bucket = eventGroups.get(key) ?? { title: event?.title ?? 'Albums without a linked camp', items: [] }
-            bucket.items.push(item)
-            eventGroups.set(key, bucket)
+            const event = linkedEvent(item);
+            const key = event?.id ?? "";
+            const bucket = eventGroups.get(key) ?? {
+              title: event?.title ?? "Albums without a linked camp",
+              items: [],
+            };
+            bucket.items.push(item);
+            eventGroups.set(key, bucket);
           }
         return (
           <section key={type} className="mb-10" aria-labelledby={`activity-${type}`}>
-            <h2 id={`activity-${type}`} tabIndex={-1} className="section-subhead text-center mb-5 scroll-mt-28">
+            <h2
+              id={`activity-${type}`}
+              tabIndex={-1}
+              className="section-subhead text-center mb-5 scroll-mt-28"
+            >
               {type}
             </h2>
-            {group === 'gallery' ? (
+            {group === "gallery" ? (
               [...eventGroups].map(([key, event]) => (
                 <section key={key} className="mb-6">
                   <h3 className="text-center mb-4">{event.title}</h3>
@@ -83,15 +96,15 @@ export function ActivitySections({
               <Cards group={group} items={matches} list={list} />
             )}
           </section>
-        )
+        );
       })}
       {video && !items.length && (
         <div className="center-cta">
-          <a className="text-link" href={href('gallery')}>
+          <a className="text-link" href={href("gallery")}>
             Browse photo albums ↗
           </a>
         </div>
       )}
     </>
-  )
+  );
 }

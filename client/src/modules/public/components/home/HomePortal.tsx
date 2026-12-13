@@ -1,4 +1,4 @@
-import { ActionLink } from '../../../../shared/components/ui/ActionLink'
+import { ActionLink } from "../../../../shared/components/ui/ActionLink";
 
 export function HomePortal({
   id,
@@ -8,12 +8,12 @@ export function HomePortal({
   text,
   image,
 }: {
-  id?: string
-  to: string
-  eyebrow: string
-  title: string
-  text: string
-  image: string
+  id?: string;
+  to: string;
+  eyebrow: string;
+  title: string;
+  text: string;
+  image: string;
 }) {
   return (
     <section id={id} className="home-portal centered" style={{ backgroundImage: `url(${image})` }}>
@@ -26,5 +26,5 @@ export function HomePortal({
         </div>
       </div>
     </section>
-  )
+  );
 }

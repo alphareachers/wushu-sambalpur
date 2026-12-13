@@ -12,7 +12,9 @@
   }
 
   body {
-    font: 14.5px/1.48 Inter, sans-serif;
+    font:
+      14.5px/1.48 Inter,
+      sans-serif;
   }
 
   button,
@@ -28,7 +30,7 @@
   h1,
   h2,
   h3 {
-    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-family: "Barlow Condensed", Impact, sans-serif;
     font-weight: 800;
     line-height: 1.05;
   }
@@ -53,15 +55,24 @@
   --hero-scrim: none;
 
   --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 253, 250, 0.54) 100%);
-  --glass-card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(252, 250, 248, 0.52) 100%);
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(252, 250, 248, 0.52) 100%
+  );
   --glass-blur: blur(20px) saturate(165%);
   --glass-border: rgba(255, 255, 255, 0.72);
-  --glass-shadow: 0 14px 36px rgba(29, 59, 120, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 14px 36px rgba(29, 59, 120, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
   --glass-ink: #160e12;
   --glass-muted: #32262c;
   --glass-accent: #8f112c;
   --glass-sub-accent: #1d3b78;
-  --glass-pill-bg: linear-gradient(90deg, rgba(255, 232, 208, 0.72), rgba(255, 255, 255, 0.85), rgba(218, 244, 226, 0.72));
+  --glass-pill-bg: linear-gradient(
+    90deg,
+    rgba(255, 232, 208, 0.72),
+    rgba(255, 255, 255, 0.85),
+    rgba(218, 244, 226, 0.72)
+  );
   --glass-pill-border: rgba(29, 59, 120, 0.22);
 
   --outline-bg: rgba(255, 255, 255, 0.85);
@@ -75,7 +86,12 @@
 
   --input-bg: rgba(255, 255, 255, 0.92);
   --input-border: rgba(29, 59, 120, 0.22);
-  --table-head-bg: linear-gradient(90deg, rgba(255, 228, 200, 0.52), rgba(255, 255, 255, 0.7), rgba(216, 244, 224, 0.52));
+  --table-head-bg: linear-gradient(
+    90deg,
+    rgba(255, 228, 200, 0.52),
+    rgba(255, 255, 255, 0.7),
+    rgba(216, 244, 224, 0.52)
+  );
   --table-row-border: rgba(29, 59, 120, 0.1);
 
   --tier-head-intl: linear-gradient(135deg, #fce5be 0%, #fffaf0 100%);
@@ -113,10 +129,24 @@
   --scrim-section: linear-gradient(180deg, rgba(16, 11, 13, 0.58), rgba(22, 12, 16, 0.66));
   --scrim-portal: linear-gradient(180deg, rgba(16, 11, 13, 0.56), rgba(20, 11, 15, 0.64));
   --scrim-banner: linear-gradient(105deg, rgba(18, 12, 15, 0.38), rgba(42, 12, 22, 0.26));
-  --hero-scrim: linear-gradient(90deg, rgba(14, 9, 12, 0.72) 0%, rgba(14, 9, 12, 0.46) 48%, rgba(14, 9, 12, 0.14) 100%);
+  --hero-scrim: linear-gradient(
+    90deg,
+    rgba(14, 9, 12, 0.72) 0%,
+    rgba(14, 9, 12, 0.46) 48%,
+    rgba(14, 9, 12, 0.14) 100%
+  );
 
-  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(26, 15, 20, 0.46) 55%, rgba(18, 11, 14, 0.56) 100%);
-  --glass-card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(24, 15, 19, 0.46) 100%);
+  --glass-bg: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(26, 15, 20, 0.46) 55%,
+    rgba(18, 11, 14, 0.56) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.13) 0%,
+    rgba(24, 15, 19, 0.46) 100%
+  );
   --glass-blur: blur(22px) saturate(170%);
   --glass-border: rgba(255, 255, 255, 0.28);
   --glass-shadow: 0 18px 44px rgba(4, 2, 3, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.24);
@@ -131,7 +161,12 @@
   --outline-ink: #ffffff;
   --outline-border: rgba(255, 255, 255, 0.34);
 
-  --impact-bg: linear-gradient(90deg, rgba(42, 14, 23, 0.78), rgba(62, 18, 32, 0.72), rgba(42, 14, 23, 0.78));
+  --impact-bg: linear-gradient(
+    90deg,
+    rgba(42, 14, 23, 0.78),
+    rgba(62, 18, 32, 0.72),
+    rgba(42, 14, 23, 0.78)
+  );
   --impact-border: rgba(240, 185, 99, 0.28);
   --impact-value: #f4c17a;
   --impact-label: #ead7dd;
@@ -141,9 +176,9 @@
   --table-head-bg: rgba(166, 28, 60, 0.28);
   --table-row-border: rgba(255, 255, 255, 0.12);
 
-  --tier-head-intl: linear-gradient(135deg, rgba(168, 114, 24, 0.48), rgba(26, 17, 15, 0.50));
-  --tier-head-nat: linear-gradient(135deg, rgba(25, 84, 146, 0.50), rgba(20, 17, 25, 0.50));
-  --tier-head-state: linear-gradient(135deg, rgba(154, 28, 56, 0.50), rgba(25, 14, 18, 0.50));
+  --tier-head-intl: linear-gradient(135deg, rgba(168, 114, 24, 0.48), rgba(26, 17, 15, 0.5));
+  --tier-head-nat: linear-gradient(135deg, rgba(25, 84, 146, 0.5), rgba(20, 17, 25, 0.5));
+  --tier-head-state: linear-gradient(135deg, rgba(154, 28, 56, 0.5), rgba(25, 14, 18, 0.5));
 
   --connector-color: rgba(240, 185, 99, 0.78);
   --connector-dot: #f0b963;
@@ -164,7 +199,9 @@
 .site.dark-site .banner-glass,
 .site.dark-site .home-portal.centered .glass-panel,
 .site.dark-site .scenic-band.centered .glass-panel {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 1px 4px rgba(0, 0, 0, 0.85);
+  text-shadow:
+    0 2px 16px rgba(0, 0, 0, 0.92),
+    0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 /* Keep card text crisp over near-transparent dark-mode cards */

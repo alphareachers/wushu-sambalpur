@@ -1,4 +1,4 @@
-import { href } from '../../../../shared/utils/routing'
+import { href } from "../../../../shared/utils/routing";
 
 export function RelatedLinks({ label, links }: { label: string; links: [string, string][] }) {
   return (
@@ -14,5 +14,5 @@ export function RelatedLinks({ label, links }: { label: string; links: [string, 
         <p>Nothing linked yet.</p>
       )}
     </section>
-  )
+  );
 }

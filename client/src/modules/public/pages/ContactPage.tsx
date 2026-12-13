@@ -1,6 +1,6 @@
-import { ContactDetails } from '../../../shared/components/layout/ContactDetails'
-import { AssociationMap } from '../components/contact/AssociationMap'
-import { EnquiryForm } from '../components/contact/EnquiryForm'
+import { ContactDetails } from "../../../shared/components/layout/ContactDetails";
+import { AssociationMap } from "../components/contact/AssociationMap";
+import { EnquiryForm } from "../components/contact/EnquiryForm";
 
 export function ContactPage() {
   return (
@@ -25,5 +25,5 @@ export function ContactPage() {
         <EnquiryForm />
       </div>
     </div>
-  )
+  );
 }

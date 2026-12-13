@@ -1,5 +1,5 @@
-import type { Entry } from '../../../data'
-import { DetailView } from '../components/detail/DetailView'
+import type { Entry } from "../../../data";
+import { DetailView } from "../components/detail/DetailView";
 
 export function DetailPage({
   route,
@@ -8,11 +8,11 @@ export function DetailPage({
   subEvent,
   parent,
 }: {
-  route: string
-  page: string
-  entry?: Entry
-  subEvent: boolean
-  parent?: Entry
+  route: string;
+  page: string;
+  entry?: Entry;
+  subEvent: boolean;
+  parent?: Entry;
 }) {
-  return <DetailView key={route} group={page} item={entry} sub={subEvent} parent={parent} />
+  return <DetailView key={route} group={page} item={entry} sub={subEvent} parent={parent} />;
 }

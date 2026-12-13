@@ -51,7 +51,10 @@
   border: 1px solid var(--glass-pill-border);
   background: var(--glass-pill-bg);
   color: var(--glass-ink);
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .cal-pill-btn:hover {
@@ -101,7 +104,10 @@
   color: var(--glass-ink);
   font-size: 13px;
   font-weight: 600;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .cal-day:hover {
@@ -152,7 +158,7 @@
 }
 
 .cal-details-head h4 {
-  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-family: "Barlow Condensed", Impact, sans-serif;
   font-size: 22px;
   font-weight: 800;
   margin: 0;
@@ -175,7 +181,7 @@
 }
 
 .cal-event-card h5 {
-  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-family: "Barlow Condensed", Impact, sans-serif;
   font-size: 20px;
   font-weight: 800;
   line-height: 1.08;

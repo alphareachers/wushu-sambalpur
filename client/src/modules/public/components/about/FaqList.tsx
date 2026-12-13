@@ -1,7 +1,7 @@
-import { contentService } from '../../../../services/contentService'
+import { contentService } from "../../../../services/contentService";
 
 export function FaqList() {
-  const { faqs } = contentService.getAboutContent()
+  const { faqs } = contentService.getAboutContent();
   return (
     <div className="faq-list">
       {faqs.map(([question, answer]) => (
@@ -14,5 +14,5 @@ export function FaqList() {
         </details>
       ))}
     </div>
-  )
+  );
 }

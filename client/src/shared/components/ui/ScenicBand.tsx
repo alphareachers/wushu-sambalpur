@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
 export function ScenicBand({
   id,
@@ -7,11 +7,11 @@ export function ScenicBand({
   title,
   children,
 }: {
-  id?: string
-  image: string
-  eyebrow: string
-  title: string
-  children: ReactNode
+  id?: string;
+  image: string;
+  eyebrow: string;
+  title: string;
+  children: ReactNode;
 }) {
   return (
     <section id={id} className="scenic-band centered" style={{ backgroundImage: `url(${image})` }}>
@@ -23,5 +23,5 @@ export function ScenicBand({
         </div>
       </div>
     </section>
-  )
+  );
 }

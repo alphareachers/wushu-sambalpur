@@ -241,7 +241,7 @@ footer .icon {
 }
 
 /* Home Floating Section Scroll-Spy Dots */
-section[id^='home-'] {
+section[id^="home-"] {
   scroll-margin-top: 84px;
 }
 
@@ -281,7 +281,11 @@ section[id^='home-'] {
   border-radius: 999px;
   background: var(--glass-muted);
   opacity: 0.48;
-  transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s ease, background 0.25s ease, opacity 0.25s ease,
+  transition:
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.25s ease,
+    background 0.25s ease,
+    opacity 0.25s ease,
     box-shadow 0.25s ease;
 }
 
@@ -320,7 +324,9 @@ section[id^='home-'] {
   background: var(--modal-bg);
   border: 1px solid var(--glass-border);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .scroll-dot-btn:hover .scroll-dot-label,

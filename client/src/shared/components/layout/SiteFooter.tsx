@@ -1,7 +1,7 @@
-import { pageTitles, siteName } from '../../constants/navigation'
-import { href } from '../../utils/routing'
-import { Brand } from './Brand'
-import { ContactDetails } from './ContactDetails'
+import { pageTitles, siteName } from "../../constants/navigation";
+import { href } from "../../utils/routing";
+import { Brand } from "./Brand";
+import { ContactDetails } from "./ContactDetails";
 
 export function SiteFooter() {
   return (
@@ -10,11 +10,13 @@ export function SiteFooter() {
         <div className="footer-grid">
           <div>
             <Brand />
-            <p>Official district governing body for Taolu &amp; Sanda Wushu in Sambalpur, Odisha.</p>
+            <p>
+              Official district governing body for Taolu &amp; Sanda Wushu in Sambalpur, Odisha.
+            </p>
           </div>
           <div>
             <strong>Quick Links</strong>
-            {['home', 'about', 'wushu', 'news', 'events', 'gallery', 'contact'].map((key) => (
+            {["home", "about", "wushu", "news", "events", "gallery", "contact"].map((key) => (
               <a key={key} href={href(key)}>
                 {pageTitles[key]}
               </a>
@@ -22,11 +24,13 @@ export function SiteFooter() {
           </div>
           <div>
             <strong>Explore</strong>
-            {['achievements', 'dojos', 'members', 'recognitions', 'testimonials', 'faqs'].map((key) => (
-              <a key={key} href={href(key)}>
-                {pageTitles[key]}
-              </a>
-            ))}
+            {["achievements", "dojos", "members", "recognitions", "testimonials", "faqs"].map(
+              (key) => (
+                <a key={key} href={href(key)}>
+                  {pageTitles[key]}
+                </a>
+              ),
+            )}
           </div>
           <div>
             <strong>Contact</strong>
@@ -38,5 +42,5 @@ export function SiteFooter() {
         </div>
       </div>
     </footer>
-  )
+  );
 }

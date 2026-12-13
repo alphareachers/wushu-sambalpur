@@ -1,5 +1,5 @@
-import { ActionLink } from '../../../shared/components/ui/ActionLink'
-import { TestimonialsSection } from '../components/about/TestimonialsSection'
+import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { TestimonialsSection } from "../components/about/TestimonialsSection";
 
 export function TestimonialsPage() {
   return (
@@ -12,5 +12,5 @@ export function TestimonialsPage() {
         </ActionLink>
       </div>
     </>
-  )
+  );
 }

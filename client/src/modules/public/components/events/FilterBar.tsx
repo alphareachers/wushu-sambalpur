@@ -1,20 +1,20 @@
-import { pageTitles } from '../../../../shared/constants/navigation'
-import { href } from '../../../../shared/utils/routing'
+import { pageTitles } from "../../../../shared/constants/navigation";
+import { href } from "../../../../shared/utils/routing";
 
 type FilterBarProps = {
-  page: string
-  view?: string
-  tabs?: string[][] | null
-  options: string[]
-  search: string
-  category: string
-  list?: boolean
-  showLayoutToggle?: boolean
-  onSearchChange: (value: string) => void
-  onCategoryChange: (value: string) => void
-  onListChange?: (value: boolean) => void
-  onClearFilters: () => void
-}
+  page: string;
+  view?: string;
+  tabs?: string[][] | null;
+  options: string[];
+  search: string;
+  category: string;
+  list?: boolean;
+  showLayoutToggle?: boolean;
+  onSearchChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onListChange?: (value: boolean) => void;
+  onClearFilters: () => void;
+};
 
 export function FilterBar({
   page,
@@ -38,7 +38,7 @@ export function FilterBar({
             <a
               key={label}
               href={href(key ? `${page}/${key}` : page)}
-              aria-current={(view || '') === key ? 'page' : undefined}
+              aria-current={(view || "") === key ? "page" : undefined}
             >
               {label}
             </a>
@@ -56,9 +56,9 @@ export function FilterBar({
           />
         </label>
         <label>
-          {page === 'dojos' ? 'Location' : 'Category'}
+          {page === "dojos" ? "Location" : "Category"}
           <select value={category} onChange={(e) => onCategoryChange(e.target.value)}>
-            <option value="">{page === 'dojos' ? 'All locations' : 'All categories'}</option>
+            <option value="">{page === "dojos" ? "All locations" : "All categories"}</option>
             {options.map((option) => (
               <option key={option}>{option}</option>
             ))}
@@ -81,5 +81,5 @@ export function FilterBar({
         )}
       </div>
     </>
-  )
+  );
 }

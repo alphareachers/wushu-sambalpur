@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ReactNode } from "react";
 
 export function Icon({ kind }: { kind: string }) {
   const paths: Record<string, ReactNode> = {
@@ -45,7 +45,7 @@ export function Icon({ kind }: { kind: string }) {
         <path d="M5 20v-1.5a7 7 0 0 1 14 0V20" />
       </>
     ),
-  }
+  };
   return (
     <svg
       aria-hidden="true"
@@ -60,10 +60,10 @@ export function Icon({ kind }: { kind: string }) {
     >
       {paths[kind]}
     </svg>
-  )
+  );
 }
 
-export function OutlineIcon({ kind = 'media' }: { kind?: string }) {
+export function OutlineIcon({ kind = "media" }: { kind?: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -76,23 +76,23 @@ export function OutlineIcon({ kind = 'media' }: { kind?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {kind === 'media' ? (
+      {kind === "media" ? (
         <>
           <rect x="3" y="4" width="18" height="16" rx="2" />
           <circle cx="8" cy="9" r="1.3" />
           <path d="m4 17 5-5 3 3 3-4 5 6" />
         </>
-      ) : kind === 'map' ? (
+      ) : kind === "map" ? (
         <>
           <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 0 1 16 0Z" />
           <circle cx="12" cy="10" r="2.5" />
         </>
-      ) : kind === 'award' ? (
+      ) : kind === "award" ? (
         <>
           <circle cx="12" cy="9" r="5" />
           <path d="m8 13-2 8 6-3 6 3-2-8" />
         </>
-      ) : kind === 'calendar' ? (
+      ) : kind === "calendar" ? (
         <>
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path d="M16 3v4M8 3v4M3 10h18" />
@@ -104,5 +104,5 @@ export function OutlineIcon({ kind = 'media' }: { kind?: string }) {
         </>
       )}
     </svg>
-  )
+  );
 }

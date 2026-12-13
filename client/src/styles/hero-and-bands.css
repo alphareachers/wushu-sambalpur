@@ -88,7 +88,10 @@
   border-radius: 8px;
   font-size: 13.5px;
   font-weight: 700;
-  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    background 0.22s ease;
 }
 
 .primary {
@@ -106,7 +109,9 @@
 
 .btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2), inset 0 0 0 1px var(--glass-accent);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.2),
+    inset 0 0 0 1px var(--glass-accent);
 }
 
 .impact-strip {
@@ -132,7 +137,9 @@
 }
 
 .stat-grid dd {
-  font: 800 clamp(26px, 2.6vw, 34px) / 1 'Barlow Condensed', sans-serif;
+  font:
+    800 clamp(26px, 2.6vw, 34px) / 1 "Barlow Condensed",
+    sans-serif;
   color: var(--impact-value);
 }
 
@@ -195,4 +202,3 @@ h3 {
 .text-link:hover {
   text-decoration: underline;
 }
-

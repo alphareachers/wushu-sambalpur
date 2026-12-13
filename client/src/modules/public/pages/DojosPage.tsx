@@ -1,15 +1,15 @@
-import { categories } from '../../../config/siteSettings'
-import { contentService } from '../../../services/contentService'
-import { Cards } from '../../../shared/components/cards/Cards'
-import { FilterBar } from '../components/events/FilterBar'
+import { categories } from "../../../config/siteSettings";
+import { contentService } from "../../../services/contentService";
+import { Cards } from "../../../shared/components/cards/Cards";
+import { FilterBar } from "../components/events/FilterBar";
 
 type DojosPageProps = {
-  search: string
-  category: string
-  onSearchChange: (value: string) => void
-  onCategoryChange: (value: string) => void
-  onClearFilters: () => void
-}
+  search: string;
+  category: string;
+  onSearchChange: (value: string) => void;
+  onCategoryChange: (value: string) => void;
+  onClearFilters: () => void;
+};
 
 export function DojosPage({
   search,
@@ -18,16 +18,16 @@ export function DojosPage({
   onCategoryChange,
   onClearFilters,
 }: DojosPageProps) {
-  const records = contentService.getListings('dojos')
-  const query = search.trim().toLowerCase()
+  const records = contentService.getListings("dojos");
+  const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
       (!category || item.locality === category) &&
       [item.title, item.summary, item.location, item.locality, item.instructor]
-        .join(' ')
+        .join(" ")
         .toLowerCase()
         .includes(query),
-  )
+  );
 
   return (
     <>
@@ -42,5 +42,5 @@ export function DojosPage({
       />
       <Cards group="dojos" items={items} filtered={!!(query || category)} />
     </>
-  )
+  );
 }

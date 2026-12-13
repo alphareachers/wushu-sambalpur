@@ -1,17 +1,17 @@
-import type { MedalTier } from '../../../../data'
-import { contentService } from '../../../../services/contentService'
-import { Empty } from '../../../../shared/components/ui/MediaHelpers'
-import { MedalBadge } from './MedalBadge'
+import type { MedalTier } from "../../../../data";
+import { contentService } from "../../../../services/contentService";
+import { Empty } from "../../../../shared/components/ui/MediaHelpers";
+import { MedalBadge } from "./MedalBadge";
 
 export function MedalWinners({
   selectedTier,
   onClearTier,
 }: {
-  selectedTier?: MedalTier | null
-  onClearTier?: () => void
+  selectedTier?: MedalTier | null;
+  onClearTier?: () => void;
 }) {
-  const medalWinners = contentService.getMedalWinners()
-  const rows = selectedTier ? medalWinners.filter((w) => w.tier === selectedTier) : medalWinners
+  const medalWinners = contentService.getMedalWinners();
+  const rows = selectedTier ? medalWinners.filter((w) => w.tier === selectedTier) : medalWinners;
   return (
     <section className="mt-8" aria-labelledby="medal-winners">
       <div className="center-heading mb-6">
@@ -32,7 +32,14 @@ export function MedalWinners({
           <table className="w-full min-w-[640px] text-left" aria-labelledby="medal-winners">
             <thead>
               <tr>
-                {['Athlete', 'Level', 'Medal', 'Championship / Event', 'Training Centre', 'Coach'].map((label) => (
+                {[
+                  "Athlete",
+                  "Level",
+                  "Medal",
+                  "Championship / Event",
+                  "Training Centre",
+                  "Coach",
+                ].map((label) => (
                   <th key={label} scope="col" className="px-4 py-3">
                     {label}
                   </th>
@@ -57,9 +64,9 @@ export function MedalWinners({
             </tbody>
           </table>
         ) : (
-          <Empty>{`No ${selectedTier ?? ''} medals recorded yet.`}</Empty>
+          <Empty>{`No ${selectedTier ?? ""} medals recorded yet.`}</Empty>
         )}
       </section>
     </section>
-  )
+  );
 }

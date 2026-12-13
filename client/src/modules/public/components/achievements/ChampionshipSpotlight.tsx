@@ -1,7 +1,7 @@
-import { contentService } from '../../../../services/contentService'
+import { contentService } from "../../../../services/contentService";
 
 export function ChampionshipSpotlight() {
-  const achievementHighlight = contentService.getAchievementHighlight()
+  const achievementHighlight = contentService.getAchievementHighlight();
   return (
     <article className="championship-spotlight glass-panel mb-10">
       <img
@@ -33,5 +33,5 @@ export function ChampionshipSpotlight() {
         </dl>
       </div>
     </article>
-  )
+  );
 }

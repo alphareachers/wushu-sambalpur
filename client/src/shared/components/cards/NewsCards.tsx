@@ -1,11 +1,11 @@
-import { useState } from 'react'
-import type { Entry } from '../../../data'
-import { gridCount } from '../../utils/routing'
-import { ItemModal } from '../modals/ItemModal'
-import { MediaImage } from '../ui/MediaHelpers'
+import { useState } from "react";
+import type { Entry } from "../../../data";
+import { gridCount } from "../../utils/routing";
+import { ItemModal } from "../modals/ItemModal";
+import { MediaImage } from "../ui/MediaHelpers";
 
 export function NewsCards({ items }: { items: Entry[] }) {
-  const [activeItem, setActiveItem] = useState<Entry | null>(null)
+  const [activeItem, setActiveItem] = useState<Entry | null>(null);
 
   return (
     <>
@@ -37,5 +37,5 @@ export function NewsCards({ items }: { items: Entry[] }) {
       </div>
       <ItemModal group="news" item={activeItem} onClose={() => setActiveItem(null)} />
     </>
-  )
+  );
 }

@@ -1,15 +1,15 @@
-import { useState } from 'react'
-import type { Entry } from '../../../data'
-import { gridCount } from '../../utils/routing'
-import { ItemModal } from '../modals/ItemModal'
-import { MediaImage } from '../ui/MediaHelpers'
+import { useState } from "react";
+import type { Entry } from "../../../data";
+import { gridCount } from "../../utils/routing";
+import { ItemModal } from "../modals/ItemModal";
+import { MediaImage } from "../ui/MediaHelpers";
 
 export function EventCards({ items, list = false }: { items: Entry[]; list?: boolean }) {
-  const [activeItem, setActiveItem] = useState<Entry | null>(null)
+  const [activeItem, setActiveItem] = useState<Entry | null>(null);
 
   return (
     <>
-      <div className={`event-grid ${list ? 'list-mode' : ''}`} data-count={gridCount(items.length)}>
+      <div className={`event-grid ${list ? "list-mode" : ""}`} data-count={gridCount(items.length)}>
         {items.map((item) => (
           <article className="event-card" key={item.id}>
             {item.image && (
@@ -23,14 +23,22 @@ export function EventCards({ items, list = false }: { items: Entry[]; list?: boo
                 {item.category && <span className="category-pill">{item.category}</span>}
                 {item.status && (
                   <span className="status-pill">
-                    {item.registration ? 'Registration Open' : item.status === 'past' ? 'Past' : 'Upcoming'}
+                    {item.registration
+                      ? "Registration Open"
+                      : item.status === "past"
+                        ? "Past"
+                        : "Upcoming"}
                   </span>
                 )}
               </div>
               <h3 className="one-line">{item.title}</h3>
               {item.venue && <p className="record-venue one-line">{item.venue}</p>}
               {item.summary && <p className="one-line">{item.summary}</p>}
-              <button type="button" className="text-link mt-auto" onClick={() => setActiveItem(item)}>
+              <button
+                type="button"
+                className="text-link mt-auto"
+                onClick={() => setActiveItem(item)}
+              >
                 Camp &amp; Event Details ↗
               </button>
             </div>
@@ -39,5 +47,5 @@ export function EventCards({ items, list = false }: { items: Entry[]; list?: boo
       </div>
       <ItemModal group="events" item={activeItem} onClose={() => setActiveItem(null)} />
     </>
-  )
+  );
 }

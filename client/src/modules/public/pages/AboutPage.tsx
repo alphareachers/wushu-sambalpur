@@ -1,23 +1,22 @@
-import { siteImages } from '../../../data'
-import { contentService } from '../../../services/contentService'
-import { ActionLink } from '../../../shared/components/ui/ActionLink'
-import { ScenicBand } from '../../../shared/components/ui/ScenicBand'
-import { TestimonialsSection } from '../components/about/TestimonialsSection'
+import { siteImages } from "../../../data";
+import { contentService } from "../../../services/contentService";
+import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { TestimonialsSection } from "../components/about/TestimonialsSection";
 
 export function AboutPage() {
-  const { pillars, visionMission, timeline, programs, pathway } = contentService.getAboutContent()
+  const { pillars, visionMission, timeline, programs, pathway } = contentService.getAboutContent();
 
   return (
     <div className="story-page">
-      <div className="story-hero-band backdrop-section" style={{ backgroundImage: `url(${siteImages.dojo})` }}>
-        <ScenicBand
-          image={siteImages.dojo}
-          eyebrow="District Body"
-          title="About Our Association"
-        >
+      <div
+        className="story-hero-band backdrop-section"
+        style={{ backgroundImage: `url(${siteImages.dojo})` }}
+      >
+        <ScenicBand image={siteImages.dojo} eyebrow="District Body" title="About Our Association">
           <p>
-            Rooted in Sambalpur and built for the next champion across Sanda, Taolu, seasonal camps, and state-to-national
-            selection pathways.
+            Rooted in Sambalpur and built for the next champion across Sanda, Taolu, seasonal camps,
+            and state-to-national selection pathways.
           </p>
         </ScenicBand>
 
@@ -37,7 +36,10 @@ export function AboutPage() {
           <div className="center-heading">
             <p className="section-label">Purpose &amp; Direction</p>
             <h2>Vision, Mission &amp; Values</h2>
-            <p>The guiding principles shaping every training camp, referee decision, and championship bout.</p>
+            <p>
+              The guiding principles shaping every training camp, referee decision, and championship
+              bout.
+            </p>
           </div>
           <div className="vmv-grid">
             <article className="glass-panel text-center">
@@ -63,12 +65,18 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.traditional})` }}>
+      <section
+        className="backdrop-section"
+        style={{ backgroundImage: `url(${siteImages.traditional})` }}
+      >
         <div className="wrap">
           <div className="center-heading">
             <p className="section-label">Our Evolution</p>
             <h2>Our Timeline</h2>
-            <p>How Sambalpur Wushu started, evolved over the years, and grew into today’s 450+ athlete network.</p>
+            <p>
+              How Sambalpur Wushu started, evolved over the years, and grew into today’s 450+
+              athlete network.
+            </p>
           </div>
           <div className="milestone-timeline">
             {timeline.map((step, idx) => (
@@ -95,7 +103,9 @@ export function AboutPage() {
           <div className="center-heading">
             <p className="section-label">How We Train</p>
             <h2>Operating Pillars</h2>
-            <p>Train with purpose and compete with integrity across grassroots and technical camps.</p>
+            <p>
+              Train with purpose and compete with integrity across grassroots and technical camps.
+            </p>
           </div>
           <div className="pillars-grid">
             {programs.map((prog) => (
@@ -108,7 +118,10 @@ export function AboutPage() {
         </div>
       </section>
 
-      <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.training})` }}>
+      <section
+        className="backdrop-section"
+        style={{ backgroundImage: `url(${siteImages.training})` }}
+      >
         <div className="wrap">
           <TestimonialsSection />
         </div>
@@ -119,7 +132,10 @@ export function AboutPage() {
           <div className="center-heading">
             <p className="section-label">Athlete Progression</p>
             <h2>Athlete Pathway</h2>
-            <p>A transparent progression from neighborhood dojos to Odisha State and Indian national arenas.</p>
+            <p>
+              A transparent progression from neighborhood dojos to Odisha State and Indian national
+              arenas.
+            </p>
           </div>
           <div className="pathway-grid">
             {pathway.map(([step, heading, detail]) => (
@@ -139,5 +155,5 @@ export function AboutPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }

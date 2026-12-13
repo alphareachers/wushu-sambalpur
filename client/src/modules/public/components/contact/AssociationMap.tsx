@@ -1,9 +1,13 @@
-import { contactSettings } from '../../../../config/siteSettings'
-import { isSafeUrl } from '../../../../shared/utils/security'
+import { contactSettings } from "../../../../config/siteSettings";
+import { isSafeUrl } from "../../../../shared/utils/security";
 
 export function AssociationMap() {
-  const safeExternalUrl = isSafeUrl(contactSettings.mapExternalUrl) ? contactSettings.mapExternalUrl : '#'
-  const safeEmbedUrl = isSafeUrl(contactSettings.mapEmbedUrl) ? contactSettings.mapEmbedUrl : 'about:blank'
+  const safeExternalUrl = isSafeUrl(contactSettings.mapExternalUrl)
+    ? contactSettings.mapExternalUrl
+    : "#";
+  const safeEmbedUrl = isSafeUrl(contactSettings.mapEmbedUrl)
+    ? contactSettings.mapEmbedUrl
+    : "about:blank";
 
   return (
     <section className="glass-panel map-card" aria-labelledby="association-map-heading">
@@ -12,12 +16,7 @@ export function AssociationMap() {
           <p className="section-label">Directions</p>
           <h3 id="association-map-heading">Location Map</h3>
         </div>
-        <a
-          className="text-link"
-          href={safeExternalUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a className="text-link" href={safeExternalUrl} target="_blank" rel="noopener noreferrer">
           Open Maps ↗
         </a>
       </div>
@@ -31,5 +30,5 @@ export function AssociationMap() {
         />
       </div>
     </section>
-  )
+  );
 }

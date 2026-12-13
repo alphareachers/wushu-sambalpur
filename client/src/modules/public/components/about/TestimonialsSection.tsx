@@ -1,17 +1,20 @@
-import { contentService } from '../../../../services/contentService'
-import { Icon } from '../../../../shared/components/ui/Icon'
-import { gridCount } from '../../../../shared/utils/routing'
+import { contentService } from "../../../../services/contentService";
+import { Icon } from "../../../../shared/components/ui/Icon";
+import { gridCount } from "../../../../shared/utils/routing";
 
 export function TestimonialsSection({ showHeading = true }: { showHeading?: boolean }) {
-  const { testimonials } = contentService.getAboutContent()
-  if (!testimonials.length) return null
+  const { testimonials } = contentService.getAboutContent();
+  if (!testimonials.length) return null;
   return (
     <div className="testimonials-block">
       {showHeading && (
         <div className="center-heading">
           <p className="section-label">Voices from the Mat</p>
           <h2>Our Testimonials</h2>
-          <p>Forged in sweat, spoken with pride. Stories from Sambalpur athletes, parents, and coaches.</p>
+          <p>
+            Forged in sweat, spoken with pride. Stories from Sambalpur athletes, parents, and
+            coaches.
+          </p>
         </div>
       )}
       <div className="testimonials-grid" data-count={gridCount(testimonials.length)}>
@@ -37,5 +40,5 @@ export function TestimonialsSection({ showHeading = true }: { showHeading?: bool
         ))}
       </div>
     </div>
-  )
+  );
 }

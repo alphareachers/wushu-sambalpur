@@ -13,7 +13,7 @@
 .backdrop-section::before,
 .scenic-band::before,
 .home-portal::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -165,7 +165,10 @@
 .glass-card {
   padding: 16px 18px;
   background: var(--glass-card-bg);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .glass-card:hover {
@@ -174,7 +177,9 @@
 }
 
 .glass-card > span {
-  font: 800 26px/1 'Barlow Condensed', sans-serif;
+  font:
+    800 26px/1 "Barlow Condensed",
+    sans-serif;
   color: var(--glass-accent);
 }
 

@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { tickerSettings } from '../../../config/siteSettings'
-import type { Entry } from '../../../data'
-import { contentService } from '../../../services/contentService'
-import { href } from '../../utils/routing'
-import { ItemModal } from '../modals/ItemModal'
+import { useState } from "react";
+import { tickerSettings } from "../../../config/siteSettings";
+import type { Entry } from "../../../data";
+import { contentService } from "../../../services/contentService";
+import { href } from "../../utils/routing";
+import { ItemModal } from "../modals/ItemModal";
 
 export function TopTicker() {
-  const [tickerNews, setTickerNews] = useState<Entry | null>(null)
+  const [tickerNews, setTickerNews] = useState<Entry | null>(null);
 
   const tickerEntries: { id: string; text: string; news?: Entry; to?: string }[] = [
     ...contentService.getNewsSorted().map((item) => ({
@@ -15,19 +15,19 @@ export function TopTicker() {
       news: item,
     })),
     ...contentService
-      .getListings('events')
+      .getListings("events")
       .filter((event) => event.registration)
       .map((event) => ({
         id: `ticker-event-${event.id}`,
-        text: `Registration Open: ${event.title}${event.date ? ` (${event.date})` : ''}`,
-        to: 'events',
+        text: `Registration Open: ${event.title}${event.date ? ` (${event.date})` : ""}`,
+        to: "events",
       })),
     ...tickerSettings.extraItems.map((text, idx) => ({
       id: `ticker-extra-${idx}`,
       text,
-      to: 'news',
+      to: "news",
     })),
-  ]
+  ];
 
   return (
     <>
@@ -55,7 +55,7 @@ export function TopTicker() {
                           key={`${copy}-${entryItem.id}`}
                           className="ticker-link"
                           tabIndex={copy === 1 ? -1 : undefined}
-                          href={href(entryItem.to ?? 'news')}
+                          href={href(entryItem.to ?? "news")}
                         >
                           {entryItem.text}
                         </a>
@@ -76,5 +76,5 @@ export function TopTicker() {
 
       <ItemModal group="news" item={tickerNews} onClose={() => setTickerNews(null)} />
     </>
-  )
+  );
 }

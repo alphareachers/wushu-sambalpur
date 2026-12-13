@@ -1,5 +1,5 @@
-import { MemberTree } from '../components/members/MemberTree'
+import { MemberTree } from "../components/members/MemberTree";
 
 export function MembersPage() {
-  return <MemberTree showHeading={false} />
+  return <MemberTree showHeading={false} />;
 }

@@ -5,7 +5,7 @@
   .ticker-viewport {
     overflow-x: auto;
   }
-  .ticker-group[aria-hidden='true'] {
+  .ticker-group[aria-hidden="true"] {
     display: none;
   }
 }
@@ -77,16 +77,16 @@
   .listing-grid > * {
     flex: 0 1 calc((100% - var(--grid-gap)) / 2);
   }
-  .news-list[data-count='1'] > *,
-  .event-grid[data-count='1'] > *,
-  .gallery-grid[data-count='1'] > *,
-  .recognition-grid[data-count='1'] > *,
-  .testimonials-grid[data-count='1'] > *,
-  .listing-grid[data-count='1'] > *,
-  .dojo-grid[data-count='1'] > * {
+  .news-list[data-count="1"] > *,
+  .event-grid[data-count="1"] > *,
+  .gallery-grid[data-count="1"] > *,
+  .recognition-grid[data-count="1"] > *,
+  .testimonials-grid[data-count="1"] > *,
+  .listing-grid[data-count="1"] > *,
+  .dojo-grid[data-count="1"] > * {
     flex: 0 1 min(540px, 100%);
   }
-  .tier-grid[data-count='1'] {
+  .tier-grid[data-count="1"] {
     grid-template-columns: minmax(0, 380px);
     justify-content: center;
   }

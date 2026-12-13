@@ -1,39 +1,39 @@
-import { useEffect, useRef } from 'react'
-import type { Entry } from '../../../data'
-import { OutlineIcon } from '../ui/Icon'
-import { MediaImage } from '../ui/MediaHelpers'
-import { RecordFields } from '../ui/RecordFields'
+import { useEffect, useRef } from "react";
+import type { Entry } from "../../../data";
+import { OutlineIcon } from "../ui/Icon";
+import { MediaImage } from "../ui/MediaHelpers";
+import { RecordFields } from "../ui/RecordFields";
 
 export function ItemModal({
   group,
   item,
   onClose,
 }: {
-  group: string
-  item: Entry | null
-  onClose: () => void
+  group: string;
+  item: Entry | null;
+  onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     if (item && !dialog.open) {
-      dialog.showModal()
+      dialog.showModal();
     } else if (!item && dialog.open) {
-      dialog.close()
+      dialog.close();
     }
-  }, [item])
+  }, [item]);
 
   useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
+    const dialog = dialogRef.current;
+    if (!dialog) return;
     const handleBackdropClick = (e: MouseEvent) => {
-      if (e.target === dialog) onClose()
-    }
-    dialog.addEventListener('click', handleBackdropClick)
-    return () => dialog.removeEventListener('click', handleBackdropClick)
-  }, [onClose])
+      if (e.target === dialog) onClose();
+    };
+    dialog.addEventListener("click", handleBackdropClick);
+    return () => dialog.removeEventListener("click", handleBackdropClick);
+  }, [onClose]);
 
   return (
     <dialog
@@ -46,15 +46,26 @@ export function ItemModal({
         <div className="item-modal-shell">
           <div className="item-modal-head">
             <div className="card-badges">
-              {group !== 'news' && item.category && <span className="category-pill">{item.category}</span>}
+              {group !== "news" && item.category && (
+                <span className="category-pill">{item.category}</span>
+              )}
               {item.date && <span className="status-pill">{item.date}</span>}
               {item.status && (
                 <span className="status-pill">
-                  {item.registration ? 'Registration Open' : item.status === 'past' ? 'Past' : 'Upcoming'}
+                  {item.registration
+                    ? "Registration Open"
+                    : item.status === "past"
+                      ? "Past"
+                      : "Upcoming"}
                 </span>
               )}
             </div>
-            <button type="button" className="icon modal-close" onClick={onClose} aria-label="Close popup">
+            <button
+              type="button"
+              className="icon modal-close"
+              onClick={onClose}
+              aria-label="Close popup"
+            >
               ×
             </button>
           </div>
@@ -84,14 +95,14 @@ export function ItemModal({
                       <span className={`medal-pill ${m.medal.toLowerCase()}`}>{m.medal}</span>
                       <span>
                         <strong>{m.athlete}</strong> · {m.tier}
-                        {m.event ? ` (${m.event})` : ''}
+                        {m.event ? ` (${m.event})` : ""}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
             )}
-            {group === 'dojos' && <RecordFields group={group} item={item} />}
+            {group === "dojos" && <RecordFields group={group} item={item} />}
             <div className="item-modal-actions">
               <button type="button" className="btn primary" onClick={onClose}>
                 Close
@@ -101,5 +112,5 @@ export function ItemModal({
         </div>
       )}
     </dialog>
-  )
+  );
 }

@@ -17,11 +17,11 @@
   flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
 }
 
-.news-list[data-count='1'] > * {
+.news-list[data-count="1"] > * {
   flex: 0 1 min(620px, 100%);
 }
 
-.news-list[data-count='2'] > * {
+.news-list[data-count="2"] > * {
   flex: 0 1 calc((100% - var(--grid-gap)) / 2);
 }
 
@@ -41,13 +41,18 @@
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   color: var(--glass-ink);
-  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
 .news-row-card:hover {
   transform: translateY(-2px) scale(1.008);
   border-color: var(--glass-accent);
-  box-shadow: 0 12px 30px rgba(166, 28, 60, 0.22), inset 0 0 0 1px var(--glass-accent);
+  box-shadow:
+    0 12px 30px rgba(166, 28, 60, 0.22),
+    inset 0 0 0 1px var(--glass-accent);
 }
 
 .news-row-thumb {
@@ -115,7 +120,9 @@
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
   white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
 }
 
 .news-row-card:hover .news-row-cta {
@@ -137,11 +144,11 @@
   flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
 }
 
-.event-grid[data-count='1'] > * {
+.event-grid[data-count="1"] > * {
   flex: 0 1 min(520px, 100%);
 }
 
-.event-grid[data-count='2'] > * {
+.event-grid[data-count="2"] > * {
   flex: 0 1 calc((100% - var(--grid-gap)) / 2);
 }
 
@@ -162,7 +169,10 @@
   display: flex;
   flex-direction: column;
   color: var(--glass-ink);
-  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  transition:
+    transform 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease;
 }
 
 .event-card:hover {
@@ -223,11 +233,11 @@
   flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
 }
 
-.gallery-grid[data-count='1'] > * {
+.gallery-grid[data-count="1"] > * {
   flex: 0 1 min(540px, 100%);
 }
 
-.gallery-grid[data-count='2'] > * {
+.gallery-grid[data-count="2"] > * {
   flex: 0 1 calc((100% - var(--grid-gap)) / 2);
 }
 
@@ -239,7 +249,9 @@
   aspect-ratio: 4 / 3;
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .gallery-card:hover {

@@ -1,18 +1,18 @@
-import { env } from '../../../../config/env'
+import { env } from "../../../../config/env";
 
 export type SponsorConfig = {
-  eyebrow: string
-  title: string
-  image: string
-  alt: string
-}
+  eyebrow: string;
+  title: string;
+  image: string;
+  alt: string;
+};
 
 export const sponsorConfig: SponsorConfig = {
-  eyebrow: 'Recognized Sporting Ecosystem',
-  title: 'Affiliations & Institutional Partners',
+  eyebrow: "Recognized Sporting Ecosystem",
+  title: "Affiliations & Institutional Partners",
   image: `${env.baseUrl}sponsors.webp`,
-  alt: 'Odisha Olympic Association, Sports and Youth Services Department Govt. of Odisha, SAI, Ministry of Youth Affairs and Sports, IOA, IOC, Wushu Association of India, and International Wushu Federation',
-}
+  alt: "Odisha Olympic Association, Sports and Youth Services Department Govt. of Odisha, SAI, Ministry of Youth Affairs and Sports, IOA, IOC, Wushu Association of India, and International Wushu Federation",
+};
 
 export function SponsorsSection() {
   return (
@@ -27,5 +27,5 @@ export function SponsorsSection() {
         </div>
       </div>
     </section>
-  )
+  );
 }

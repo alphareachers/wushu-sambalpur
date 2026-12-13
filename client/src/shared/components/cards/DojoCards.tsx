@@ -1,10 +1,10 @@
-import type { Entry } from '../../../data'
-import { MediaImage } from '../ui/MediaHelpers'
-import { RecordFields } from '../ui/RecordFields'
+import type { Entry } from "../../../data";
+import { MediaImage } from "../ui/MediaHelpers";
+import { RecordFields } from "../ui/RecordFields";
 
 export function DojoCards({ items }: { items: Entry[] }) {
   return (
-    <div className="dojo-grid" data-count={items.length <= 1 ? '1' : '2'}>
+    <div className="dojo-grid" data-count={items.length <= 1 ? "1" : "2"}>
       {items.map((item) => (
         <article className="dojo-card" key={item.id}>
           <div className="dojo-card-top">
@@ -27,5 +27,5 @@ export function DojoCards({ items }: { items: Entry[] }) {
         </article>
       ))}
     </div>
-  )
+  );
 }

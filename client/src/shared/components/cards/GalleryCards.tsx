@@ -1,6 +1,6 @@
-import type { Entry } from '../../../data'
-import { gridCount, href } from '../../utils/routing'
-import { MediaImage } from '../ui/MediaHelpers'
+import type { Entry } from "../../../data";
+import { gridCount, href } from "../../utils/routing";
+import { MediaImage } from "../ui/MediaHelpers";
 
 export function GalleryCards({ items }: { items: Entry[] }) {
   return (
@@ -12,7 +12,7 @@ export function GalleryCards({ items }: { items: Entry[] }) {
             <div className="card-badges">
               {item.category && <span className="category-pill">{item.category}</span>}
               <span className="status-pill">
-                {item.media?.filter((m) => m.kind === 'photo').length ?? 0} photos
+                {item.media?.filter((m) => m.kind === "photo").length ?? 0} photos
               </span>
             </div>
             <h3 className="one-line">{item.title}</h3>
@@ -21,5 +21,5 @@ export function GalleryCards({ items }: { items: Entry[] }) {
         </a>
       ))}
     </div>
-  )
+  );
 }

@@ -1,28 +1,28 @@
-import { useState } from 'react'
-import { homeDisplaySettings } from '../../../config/siteSettings'
-import { siteImages } from '../../../data'
-import { contentService } from '../../../services/contentService'
-import { Cards } from '../../../shared/components/cards/Cards'
-import { ActionLink } from '../../../shared/components/ui/ActionLink'
-import { ScenicBand } from '../../../shared/components/ui/ScenicBand'
-import { FaqList } from '../components/about/FaqList'
-import { TestimonialsSection } from '../components/about/TestimonialsSection'
-import { AchievementTiers } from '../components/achievements/AchievementTiers'
-import { EventsCalendar } from '../components/events/EventsCalendar'
-import { HomePortal } from '../components/home/HomePortal'
-import { HomePreview } from '../components/home/HomePreview'
-import { HomeScrollDots } from '../components/home/HomeScrollDots'
-import { MemberTree } from '../components/members/MemberTree'
-import { SponsorsSection } from '../components/sponsors/SponsorsSection'
+import { useState } from "react";
+import { homeDisplaySettings } from "../../../config/siteSettings";
+import { siteImages } from "../../../data";
+import { contentService } from "../../../services/contentService";
+import { Cards } from "../../../shared/components/cards/Cards";
+import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
+import { FaqList } from "../components/about/FaqList";
+import { TestimonialsSection } from "../components/about/TestimonialsSection";
+import { AchievementTiers } from "../components/achievements/AchievementTiers";
+import { EventsCalendar } from "../components/events/EventsCalendar";
+import { HomePortal } from "../components/home/HomePortal";
+import { HomePreview } from "../components/home/HomePreview";
+import { HomeScrollDots } from "../components/home/HomeScrollDots";
+import { MemberTree } from "../components/members/MemberTree";
+import { SponsorsSection } from "../components/sponsors/SponsorsSection";
 
 export function HomePage() {
-  const [heroUnavailable, setHeroUnavailable] = useState(false)
-  const dojos = contentService.getListings('dojos')
-  const events = contentService.getListings('events')
-  const gallery = contentService.getListings('gallery')
-  const recognitions = contentService.getListings('recognitions')
-  const medalWinners = contentService.getMedalWinners()
-  const achievementTierData = contentService.getAchievementTiers()
+  const [heroUnavailable, setHeroUnavailable] = useState(false);
+  const dojos = contentService.getListings("dojos");
+  const events = contentService.getListings("events");
+  const gallery = contentService.getListings("gallery");
+  const recognitions = contentService.getListings("recognitions");
+  const medalWinners = contentService.getMedalWinners();
+  const achievementTierData = contentService.getAchievementTiers();
 
   return (
     <>
@@ -51,8 +51,8 @@ export function HomePage() {
               Fierce in Combat. <em>Unstoppable on the Podium.</em>
             </h1>
             <p className="hero-lead">
-              Where Sambalpur grit meets razor-sharp Taolu forms and fearless Sanda combat, forging fighters built for
-              state and national glory.
+              Where Sambalpur grit meets razor-sharp Taolu forms and fearless Sanda combat, forging
+              fighters built for state and national glory.
             </p>
             <div className="hero-actions">
               <ActionLink to="wushu">About Wushu</ActionLink>
@@ -67,10 +67,10 @@ export function HomePage() {
       <div className="impact-strip">
         <dl className="wrap stat-grid">
           {[
-            [homeDisplaySettings.registeredAthletesStat, 'Registered Athletes'],
-            [`${dojos.length}`, 'Affiliated Dojos'],
-            [`${medalWinners.length}`, 'National & State Medals'],
-            [`${events.length}`, 'Annual Camps & Meets'],
+            [homeDisplaySettings.registeredAthletesStat, "Registered Athletes"],
+            [`${dojos.length}`, "Affiliated Dojos"],
+            [`${medalWinners.length}`, "National & State Medals"],
+            [`${events.length}`, "Annual Camps & Meets"],
           ].map(([value, label]) => (
             <div key={label}>
               <dd>{value}</dd>
@@ -181,7 +181,9 @@ export function HomePage() {
           <div className="center-heading">
             <p className="section-label">Affiliations</p>
             <h2>Recognitions</h2>
-            <p>Connected to official state, national, and Olympic-affiliated Wushu governing bodies.</p>
+            <p>
+              Connected to official state, national, and Olympic-affiliated Wushu governing bodies.
+            </p>
           </div>
           <Cards group="recognitions" items={recognitions} />
           <div className="center-cta">
@@ -212,7 +214,10 @@ export function HomePage() {
           <div className="center-heading">
             <p className="section-label">Common Questions</p>
             <h2>FAQs</h2>
-            <p>Start informed and step onto the mat ready: answers for students, parents, and coaches.</p>
+            <p>
+              Start informed and step onto the mat ready: answers for students, parents, and
+              coaches.
+            </p>
           </div>
           <div className="mx-auto max-w-[900px]">
             <FaqList />
@@ -223,14 +228,20 @@ export function HomePage() {
         </div>
       </section>
 
-      <ScenicBand id="home-contact" image={siteImages.taolu} eyebrow="Get in Touch" title="Contact Us">
+      <ScenicBand
+        id="home-contact"
+        image={siteImages.taolu}
+        eyebrow="Get in Touch"
+        title="Contact Us"
+      >
         <p className="mx-auto">
-          Your Wushu journey begins here. Reach out for dojo admissions, conditioning camps, and championship trials.
+          Your Wushu journey begins here. Reach out for dojo admissions, conditioning camps, and
+          championship trials.
         </p>
         <div className="center-cta">
           <ActionLink to="contact">Contact the Association</ActionLink>
         </div>
       </ScenicBand>
     </>
-  )
+  );
 }

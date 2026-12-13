@@ -1,9 +1,9 @@
-import { useState } from 'react'
-import { contactSettings } from '../../../config/siteSettings'
-import { Icon } from '../ui/Icon'
+import { useState } from "react";
+import { contactSettings } from "../../../config/siteSettings";
+import { Icon } from "../ui/Icon";
 
 export function ContactDetails({ full = false }: { full?: boolean }) {
-  const [social, setSocial] = useState('')
+  const [social, setSocial] = useState("");
   return (
     <>
       <dl className="contact-details">
@@ -52,5 +52,5 @@ export function ContactDetails({ full = false }: { full?: boolean }) {
         {social && `A verified ${social} link hasn’t been provided for this prototype.`}
       </output>
     </>
-  )
+  );
 }

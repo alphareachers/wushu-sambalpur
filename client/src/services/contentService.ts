@@ -13,9 +13,9 @@ import {
   wushuDisciplines,
   wushuIndiaOdisha,
   wushuOriginTimeline,
-} from '../data'
-import type { Entry } from '../data'
-import { hasPermission, visitorSubject } from '../shared/permissions/permissions'
+} from "../data";
+import type { Entry } from "../data";
+import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 
 /**
  * Vendor-independent content service adapter (SOP 5e).
@@ -23,22 +23,22 @@ import { hasPermission, visitorSubject } from '../shared/permissions/permissions
  */
 export const contentService = {
   getListings(group: string): Entry[] {
-    if (!hasPermission(visitorSubject, 'public.view')) return []
-    return listings[group] ?? []
+    if (!hasPermission(visitorSubject, "public.view")) return [];
+    return listings[group] ?? [];
   },
   getEntryById(group: string, id?: string): Entry | undefined {
-    if (!id || !hasPermission(visitorSubject, 'public.view')) return undefined
-    return (listings[group] ?? []).find((item) => item.id === id)
+    if (!id || !hasPermission(visitorSubject, "public.view")) return undefined;
+    return (listings[group] ?? []).find((item) => item.id === id);
   },
   getNewsSorted(limit?: number): Entry[] {
-    const sorted = [...this.getListings('news')].sort(
-      (a, b) => Date.parse(b.date ?? '') - Date.parse(a.date ?? ''),
-    )
-    return typeof limit === 'number' ? sorted.slice(0, Math.max(0, limit)) : sorted
+    const sorted = [...this.getListings("news")].sort(
+      (a, b) => Date.parse(b.date ?? "") - Date.parse(a.date ?? ""),
+    );
+    return typeof limit === "number" ? sorted.slice(0, Math.max(0, limit)) : sorted;
   },
   getUpcomingEvents(limit?: number): Entry[] {
-    const upcoming = this.getListings('events').filter((event) => event.status === 'upcoming')
-    return typeof limit === 'number' ? upcoming.slice(0, Math.max(0, limit)) : upcoming
+    const upcoming = this.getListings("events").filter((event) => event.status === "upcoming");
+    return typeof limit === "number" ? upcoming.slice(0, Math.max(0, limit)) : upcoming;
   },
   getMedalWinners: () => medalWinners,
   getAchievementTiers: () => achievementTierData,
@@ -57,4 +57,4 @@ export const contentService = {
     disciplines: wushuDisciplines,
     indiaOdisha: wushuIndiaOdisha,
   }),
-}
+};

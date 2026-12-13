@@ -1,39 +1,39 @@
-import { useState } from 'react'
-import type { FormEvent } from 'react'
-import { enquiryLimits, enquiryTopics } from '../../../../config/siteSettings'
-import { submitEnquiry } from '../../../../services/enquiryService'
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { enquiryLimits, enquiryTopics } from "../../../../config/siteSettings";
+import { submitEnquiry } from "../../../../services/enquiryService";
 
 export function EnquiryForm() {
-  const [senderName, setSenderName] = useState('')
-  const [contactInfo, setContactInfo] = useState('')
-  const [topic, setTopic] = useState<string>(enquiryTopics[0])
-  const [dojoDetails, setDojoDetails] = useState('')
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-  const [submitted, setSubmitted] = useState('')
+  const [senderName, setSenderName] = useState("");
+  const [contactInfo, setContactInfo] = useState("");
+  const [topic, setTopic] = useState<string>(enquiryTopics[0]);
+  const [dojoDetails, setDojoDetails] = useState("");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState("");
 
   function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+    e.preventDefault();
     const result = submitEnquiry({
       senderName,
       contactInfo,
       topic,
       dojoDetails,
       message,
-    })
+    });
 
     if (!result.ok) {
-      setError(result.message)
-      setSubmitted('')
-      return
+      setError(result.message);
+      setSubmitted("");
+      return;
     }
 
-    setError('')
-    setSubmitted(result.message)
-    setSenderName('')
-    setContactInfo('')
-    setDojoDetails('')
-    setMessage('')
+    setError("");
+    setSubmitted(result.message);
+    setSenderName("");
+    setContactInfo("");
+    setDojoDetails("");
+    setMessage("");
   }
 
   return (
@@ -71,14 +71,14 @@ export function EnquiryForm() {
             </option>
           ))}
         </select>
-        {topic === 'Get your dojo featured' && (
+        {topic === "Get your dojo featured" && (
           <p className="form-hint">
-            Want your Sambalpur training hall listed under <strong>Explore Dojos</strong>? Include your dojo name,
-            locality, head instructor, and class timings below.
+            Want your Sambalpur training hall listed under <strong>Explore Dojos</strong>? Include
+            your dojo name, locality, head instructor, and class timings below.
           </p>
         )}
       </div>
-      {topic === 'Get your dojo featured' && (
+      {topic === "Get your dojo featured" && (
         <div>
           <label htmlFor="enquiry-dojo">Dojo Name &amp; Locality</label>
           <input
@@ -100,9 +100,9 @@ export function EnquiryForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={
-            topic === 'Get your dojo featured'
-              ? 'Share your training disciplines (Taolu/Sanda), camp schedule, coach details, and contact number…'
-              : 'Write your question or enquiry here…'
+            topic === "Get your dojo featured"
+              ? "Share your training disciplines (Taolu/Sanda), camp schedule, coach details, and contact number…"
+              : "Write your question or enquiry here…"
           }
           required
         />
@@ -112,14 +112,10 @@ export function EnquiryForm() {
           {error}
         </p>
       )}
-      {submitted && (
-        <output className="block form-feedback">
-          {submitted}
-        </output>
-      )}
+      {submitted && <output className="block form-feedback">{submitted}</output>}
       <button className="btn primary" type="submit">
         Send Enquiry <span aria-hidden="true">→</span>
       </button>
     </form>
-  )
+  );
 }

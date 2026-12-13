@@ -1,6 +1,6 @@
-import type { MedalTier } from '../../../../data'
-import { contentService } from '../../../../services/contentService'
-import { gridCount } from '../../../../shared/utils/routing'
+import type { MedalTier } from "../../../../data";
+import { contentService } from "../../../../services/contentService";
+import { gridCount } from "../../../../shared/utils/routing";
 
 export function AchievementTiers({
   selectedTier,
@@ -8,20 +8,20 @@ export function AchievementTiers({
   interactive = false,
   showHeading = true,
 }: {
-  selectedTier?: MedalTier | null
-  onSelectTier?: (tier: MedalTier | null) => void
-  interactive?: boolean
-  showHeading?: boolean
+  selectedTier?: MedalTier | null;
+  onSelectTier?: (tier: MedalTier | null) => void;
+  interactive?: boolean;
+  showHeading?: boolean;
 }) {
   const visibleTiers = contentService
     .getAchievementTiers()
-    .filter((item) => item.gold + item.silver + item.bronze > 0)
-  if (!visibleTiers.length) return null
+    .filter((item) => item.gold + item.silver + item.bronze > 0);
+  if (!visibleTiers.length) return null;
 
   const tierSummary = visibleTiers
     .map((item) => item.tier)
-    .join(', ')
-    .replace(/, ([^,]*)$/, ' & $1')
+    .join(", ")
+    .replace(/, ([^,]*)$/, " & $1");
 
   return (
     <section className="achievement-intro">
@@ -39,19 +39,19 @@ export function AchievementTiers({
 
       <div className="tier-grid" data-count={gridCount(visibleTiers.length)}>
         {visibleTiers.map((item) => {
-          const isSelected = selectedTier === item.tier
-          const Tag = interactive ? 'button' : 'article'
+          const isSelected = selectedTier === item.tier;
+          const Tag = interactive ? "button" : "article";
           return (
             <Tag
               key={item.tier}
               {...(interactive
                 ? {
-                    type: 'button' as const,
+                    type: "button" as const,
                     onClick: () => onSelectTier?.(isSelected ? null : item.tier),
-                    'aria-pressed': isSelected,
+                    "aria-pressed": isSelected,
                   }
                 : {})}
-              className={`tier-card tier-${item.theme} ${isSelected ? 'tier-selected' : ''}`}
+              className={`tier-card tier-${item.theme} ${isSelected ? "tier-selected" : ""}`}
             >
               <div className="tier-head">
                 <img className="tier-thumb" src={item.image} alt={item.imageAlt} />
@@ -61,7 +61,7 @@ export function AchievementTiers({
                 </div>
                 {interactive && (
                   <span className="tier-chevron" aria-hidden="true">
-                    {isSelected ? '▲' : '▼'}
+                    {isSelected ? "▲" : "▼"}
                   </span>
                 )}
               </div>
@@ -89,9 +89,9 @@ export function AchievementTiers({
                 </div>
               </dl>
             </Tag>
-          )
+          );
         })}
       </div>
     </section>
-  )
+  );
 }

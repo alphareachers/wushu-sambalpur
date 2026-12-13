@@ -68,7 +68,7 @@
 }
 
 .ticker-link::after {
-  content: '|';
+  content: "|";
   opacity: 0.4;
 }
 
@@ -86,7 +86,12 @@
 }
 
 header {
-  background: linear-gradient(90deg, rgba(255, 241, 226, 0.86) 0%, rgba(255, 255, 255, 0.88) 50%, rgba(230, 247, 236, 0.86) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 241, 226, 0.86) 0%,
+    rgba(255, 255, 255, 0.88) 50%,
+    rgba(230, 247, 236, 0.86) 100%
+  );
   backdrop-filter: blur(20px) saturate(165%);
   -webkit-backdrop-filter: blur(20px) saturate(165%);
   border-bottom: 1px solid rgba(29, 59, 120, 0.15);
@@ -141,7 +146,9 @@ footer .brand-logo {
 
 .brand strong {
   display: block;
-  font: 800 20px/0.95 'Barlow Condensed', sans-serif;
+  font:
+    800 20px/0.95 "Barlow Condensed",
+    sans-serif;
   letter-spacing: 0.03em;
 }
 
@@ -170,7 +177,7 @@ nav a,
 
 nav a[aria-current],
 nav a:hover,
-.nav-trigger[aria-expanded='true'],
+.nav-trigger[aria-expanded="true"],
 .nav-trigger:hover {
   color: var(--accent);
 }

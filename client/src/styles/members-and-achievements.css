@@ -27,7 +27,7 @@
 }
 
 .org-children::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 50%;
@@ -51,7 +51,7 @@
 
 .org-children > .org-tree-item::before,
 .org-children > .org-tree-item::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   width: 50%;
@@ -103,7 +103,9 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   color: var(--glass-ink);
-  transition: transform 0.24s ease, border-color 0.24s ease;
+  transition:
+    transform 0.24s ease,
+    border-color 0.24s ease;
 }
 
 .org-card:hover {
@@ -187,7 +189,9 @@
 }
 
 .spotlight-tally {
-  font: 800 clamp(24px, 2.6vw, 32px) / 1 'Barlow Condensed', sans-serif;
+  font:
+    800 clamp(24px, 2.6vw, 32px) / 1 "Barlow Condensed",
+    sans-serif;
   color: var(--glass-accent);
   text-transform: uppercase;
   margin-top: 2px;
@@ -229,12 +233,12 @@
   margin-inline: auto;
 }
 
-.tier-grid[data-count='1'] {
+.tier-grid[data-count="1"] {
   grid-template-columns: minmax(0, 380px);
   justify-content: center;
 }
 
-.tier-grid[data-count='2'] {
+.tier-grid[data-count="2"] {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: min(740px, 100%);
 }
@@ -250,7 +254,10 @@
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
   color: var(--glass-ink);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 button.tier-card:hover {
@@ -260,7 +267,9 @@ button.tier-card:hover {
 
 .tier-card.tier-selected {
   border: 2px solid var(--glass-accent);
-  box-shadow: 0 0 0 3px rgba(166, 28, 60, 0.22), var(--glass-shadow);
+  box-shadow:
+    0 0 0 3px rgba(166, 28, 60, 0.22),
+    var(--glass-shadow);
 }
 
 .tier-head {
@@ -334,7 +343,9 @@ button.tier-card:hover {
 }
 
 .tier-counts dd {
-  font: 800 24px/1 'Barlow Condensed', sans-serif;
+  font:
+    800 24px/1 "Barlow Condensed",
+    sans-serif;
   margin-top: 5px;
   color: var(--glass-ink);
 }

@@ -1,10 +1,10 @@
-import { contentService } from '../../../../services/contentService'
-import { OrgBranch } from './OrgBranch'
-import { buildOrgForest } from './orgTreeUtils'
+import { contentService } from "../../../../services/contentService";
+import { OrgBranch } from "./OrgBranch";
+import { buildOrgForest } from "./orgTreeUtils";
 
 export function MemberTree({ showHeading = true }: { showHeading?: boolean }) {
-  const forest = buildOrgForest(contentService.getListings('members'))
-  if (!forest.length) return null
+  const forest = buildOrgForest(contentService.getListings("members"));
+  if (!forest.length) return null;
 
   return (
     <section className="member-tree">
@@ -12,7 +12,10 @@ export function MemberTree({ showHeading = true }: { showHeading?: boolean }) {
         <div className="center-heading">
           <p className="section-label">Executive Leadership</p>
           <h2>Association Members</h2>
-          <p>The dedicated leadership guiding training, camps, officiating, and Wushu growth across Sambalpur.</p>
+          <p>
+            The dedicated leadership guiding training, camps, officiating, and Wushu growth across
+            Sambalpur.
+          </p>
         </div>
       )}
 
@@ -24,5 +27,5 @@ export function MemberTree({ showHeading = true }: { showHeading?: boolean }) {
         </ul>
       </div>
     </section>
-  )
+  );
 }

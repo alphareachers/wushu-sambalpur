@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react'
-import type { Entry } from '../../../../data'
-import { Cards } from '../../../../shared/components/cards/Cards'
-import { ActionLink } from '../../../../shared/components/ui/ActionLink'
-import { pageTitles } from '../../../../shared/constants/navigation'
+import type { ReactNode } from "react";
+import type { Entry } from "../../../../data";
+import { Cards } from "../../../../shared/components/cards/Cards";
+import { ActionLink } from "../../../../shared/components/ui/ActionLink";
+import { pageTitles } from "../../../../shared/constants/navigation";
 
 export function HomePreview({
   id,
@@ -14,18 +14,22 @@ export function HomePreview({
   image,
   afterCards,
 }: {
-  id?: string
-  group: string
-  eyebrow: string
-  title: string
-  subtitle?: string
-  items: Entry[]
-  image: string
-  afterCards?: ReactNode
+  id?: string;
+  group: string;
+  eyebrow: string;
+  title: string;
+  subtitle?: string;
+  items: Entry[];
+  image: string;
+  afterCards?: ReactNode;
 }) {
-  if (!items.length) return null
+  if (!items.length) return null;
   return (
-    <section id={id} className="home-block backdrop-section" style={{ backgroundImage: `url(${image})` }}>
+    <section
+      id={id}
+      className="home-block backdrop-section"
+      style={{ backgroundImage: `url(${image})` }}
+    >
       <div className="wrap">
         <div className="center-heading">
           <p className="section-label">{eyebrow}</p>
@@ -39,5 +43,5 @@ export function HomePreview({
         </div>
       </div>
     </section>
-  )
+  );
 }

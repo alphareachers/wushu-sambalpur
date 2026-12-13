@@ -1,11 +1,13 @@
-import { Icon } from '../../../../shared/components/ui/Icon'
-import type { OrgNode } from './orgTreeUtils'
+import { Icon } from "../../../../shared/components/ui/Icon";
+import type { OrgNode } from "./orgTreeUtils";
 
 export function OrgBranch({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
-  const { member, manager, children } = node
+  const { member, manager, children } = node;
   return (
-    <li className={`org-tree-item ${children.length ? 'has-children' : ''}`}>
-      <article className={`org-card ${depth === 0 ? 'org-root' : depth === 1 ? 'org-exec' : 'org-committee'}`}>
+    <li className={`org-tree-item ${children.length ? "has-children" : ""}`}>
+      <article
+        className={`org-card ${depth === 0 ? "org-root" : depth === 1 ? "org-exec" : "org-committee"}`}
+      >
         <div className="member-avatar">
           <Icon kind="person" />
         </div>
@@ -28,5 +30,5 @@ export function OrgBranch({ node, depth = 0 }: { node: OrgNode; depth?: number }
         </ul>
       )}
     </li>
-  )
+  );
 }

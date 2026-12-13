@@ -1,9 +1,9 @@
-import { env } from '../../../config/env'
-import { href } from '../../utils/routing'
+import { env } from "../../../config/env";
+import { href } from "../../utils/routing";
 
 export function Brand() {
   return (
-    <a className="brand" href={href('home')}>
+    <a className="brand" href={href("home")}>
       <img
         className="brand-logo"
         src={`${env.baseUrl}wushu-sambalpur-logo.jpg`}
@@ -16,5 +16,5 @@ export function Brand() {
         <small>DISTRICT ASSOCIATION</small>
       </span>
     </a>
-  )
+  );
 }

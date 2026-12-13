@@ -1,16 +1,16 @@
-import { judges } from '../media'
-import type { Entry } from '../types'
+import { judges } from "../media";
+import type { Entry } from "../types";
 
 export const workshopsEvents: Entry[] = [
   {
-    id: 'referee-workshop',
-    title: 'District Wushu Referee & Taolu Scoring Workshop',
-    category: 'Workshops',
-    date: 'Feb 02, 2027',
-    venue: 'Sambalpur Sports Complex',
-    status: 'upcoming',
-    summary: 'Technical certification workshop on IWUF Taolu scoring and Sanda judging rules.',
-    body: 'Designed for district coaches, senior athletes, and aspiring mat officials, this one-day intensive workshop walks through practical Taolu quality-of-movement deductions, Sanda bout point tallying, and video-assisted scoring reviews.',
+    id: "referee-workshop",
+    title: "District Wushu Referee & Taolu Scoring Workshop",
+    category: "Workshops",
+    date: "Feb 02, 2027",
+    venue: "Sambalpur Sports Complex",
+    status: "upcoming",
+    summary: "Technical certification workshop on IWUF Taolu scoring and Sanda judging rules.",
+    body: "Designed for district coaches, senior athletes, and aspiring mat officials, this one-day intensive workshop walks through practical Taolu quality-of-movement deductions, Sanda bout point tallying, and video-assisted scoring reviews.",
     image: judges,
   },
-]
+];

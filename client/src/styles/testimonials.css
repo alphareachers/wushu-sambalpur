@@ -11,11 +11,11 @@
   flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
 }
 
-.testimonials-grid[data-count='1'] > * {
+.testimonials-grid[data-count="1"] > * {
   flex: 0 1 min(540px, 100%);
 }
 
-.testimonials-grid[data-count='2'] > * {
+.testimonials-grid[data-count="2"] > * {
   flex: 0 1 calc((100% - var(--grid-gap)) / 2);
 }
 
@@ -33,7 +33,10 @@
 }
 
 .testimonial-quote-mark {
-  font: 800 40px/0.7 'Barlow Condensed', Georgia, serif;
+  font:
+    800 40px/0.7 "Barlow Condensed",
+    Georgia,
+    serif;
   color: var(--glass-accent);
   opacity: 0.85;
 }

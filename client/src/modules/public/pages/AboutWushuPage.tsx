@@ -1,22 +1,21 @@
-import { siteImages } from '../../../data'
-import { contentService } from '../../../services/contentService'
-import { ActionLink } from '../../../shared/components/ui/ActionLink'
-import { ScenicBand } from '../../../shared/components/ui/ScenicBand'
+import { siteImages } from "../../../data";
+import { contentService } from "../../../services/contentService";
+import { ActionLink } from "../../../shared/components/ui/ActionLink";
+import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
 
 export function AboutWushuPage() {
-  const { origins, disciplines, indiaOdisha } = contentService.getWushuContent()
+  const { origins, disciplines, indiaOdisha } = contentService.getWushuContent();
 
   return (
     <div className="story-page">
-      <div className="story-hero-band backdrop-section" style={{ backgroundImage: `url(${siteImages.taolu})` }}>
-        <ScenicBand
-          image={siteImages.taolu}
-          eyebrow="Know the Sport"
-          title="About Wushu"
-        >
+      <div
+        className="story-hero-band backdrop-section"
+        style={{ backgroundImage: `url(${siteImages.taolu})` }}
+      >
+        <ScenicBand image={siteImages.taolu} eyebrow="Know the Sport" title="About Wushu">
           <p>
-            Where ancient Chinese martial tradition ignites modern competitive motion across Taolu, Sanda, Traditional
-            Kung Fu, and Group synchronized forms.
+            Where ancient Chinese martial tradition ignites modern competitive motion across Taolu,
+            Sanda, Traditional Kung Fu, and Group synchronized forms.
           </p>
         </ScenicBand>
 
@@ -24,7 +23,9 @@ export function AboutWushuPage() {
           <div className="center-heading">
             <p className="section-label">When &amp; Where It Started</p>
             <h2>Origins &amp; History</h2>
-            <p>Centuries of martial heritage in China evolving into IWUF’s global sporting arena.</p>
+            <p>
+              Centuries of martial heritage in China evolving into IWUF’s global sporting arena.
+            </p>
           </div>
           <div className="timeline">
             {origins.map((item) => (
@@ -43,7 +44,10 @@ export function AboutWushuPage() {
           <div className="center-heading">
             <p className="section-label">Disciplines</p>
             <h2>Types of Wushu</h2>
-            <p>Four expressions, one martial spirit: Taolu forms, Sanda combat, Traditional Kung Fu, and Group Wushu.</p>
+            <p>
+              Four expressions, one martial spirit: Taolu forms, Sanda combat, Traditional Kung Fu,
+              and Group Wushu.
+            </p>
           </div>
           <div className="type-grid">
             {disciplines.map((disc) => (
@@ -72,7 +76,10 @@ export function AboutWushuPage() {
           <div className="center-heading">
             <p className="section-label">National &amp; State Standing</p>
             <h2>India &amp; Odisha in Wushu</h2>
-            <p>A rising force on Asian and national mats with Odisha and Sambalpur athletes on the podium.</p>
+            <p>
+              A rising force on Asian and national mats with Odisha and Sambalpur athletes on the
+              podium.
+            </p>
           </div>
           <div className="pillars-grid">
             {indiaOdisha.map((block) => (
@@ -92,5 +99,5 @@ export function AboutWushuPage() {
         </div>
       </section>
     </div>
-  )
+  );
 }
