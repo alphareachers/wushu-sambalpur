@@ -6,7 +6,7 @@ export const activityTypes = ['Camps', 'Workshops', 'Tournaments', 'Other Activi
 /** Configurable upper navbar news ticker settings (auto-runs from latest news by default). */
 export const tickerSettings = {
   enabled: true,
-  label: 'News Ticker',
+  label: 'Updates',
   extraItems: [] as string[],
 }
 
