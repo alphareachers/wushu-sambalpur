@@ -1,4 +1,5 @@
-import { contactSettings, enquiryLimits } from "../config/siteSettings";
+import { enquiryLimits } from "../config/siteSettings";
+import { siteContact } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import { sanitizeTextInput, validateEnquiryPayload } from "../shared/utils/security";
 import type { EnquiryPayload } from "../shared/utils/security";
@@ -38,6 +39,6 @@ export function submitEnquiry(payload: EnquiryPayload, now = Date.now()): Enquir
 
   return {
     ok: true,
-    message: `Thank you, ${cleanName}! Your "${cleanTopic}" enquiry has been recorded. For immediate assistance, write to ${contactSettings.email} or call ${contactSettings.phoneDisplay}.`,
+    message: `Thank you, ${cleanName}! Your "${cleanTopic}" enquiry has been recorded. For immediate assistance, write to ${siteContact.email} or call ${siteContact.phoneDisplay}.`,
   };
 }

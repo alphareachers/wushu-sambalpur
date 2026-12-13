@@ -179,3 +179,134 @@ export type PageMediaItem = {
   backdrop: string;
   subtitle: string;
 };
+
+export type HomeSectionCopy = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  ctaLabel?: string;
+};
+
+export type HomePortalCopy = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  ctaLabel: string;
+};
+
+export type HomeHeroCopy = {
+  kicker: string;
+  headlineLead: string;
+  headlineEmphasis: string;
+  intro: string;
+  imageAlt: string;
+  primaryCtaLabel: string;
+  secondaryCtaLabel: string;
+};
+
+export type HomeStatsCopy = {
+  registeredAthletesValue: string;
+  registeredAthletesLabel: string;
+  dojosLabel: string;
+  medalsLabel: string;
+  eventsLabel: string;
+};
+
+export type FooterCopy = {
+  tagline: string;
+  quickLinksTitle: string;
+  exploreTitle: string;
+  contactTitle: string;
+};
+
+export type TickerFallbackCopy = {
+  locationText: string;
+  associationText: string;
+};
+
+export type HomeContentData = {
+  id: string;
+  hero: HomeHeroCopy;
+  stats: HomeStatsCopy;
+  portals: {
+    wushu: HomePortalCopy;
+    about: HomePortalCopy;
+  };
+  sections: {
+    members: HomeSectionCopy;
+    news: HomeSectionCopy;
+    events: HomeSectionCopy;
+    gallery: HomeSectionCopy;
+    dojos: HomeSectionCopy;
+    achievements: HomeSectionCopy;
+    recognitions: HomeSectionCopy;
+    testimonials: HomeSectionCopy;
+    faqs: HomeSectionCopy;
+    contact: HomeSectionCopy;
+  };
+  footer: FooterCopy;
+  tickerFallback: TickerFallbackCopy;
+};
+
+export type SectionHeadingCopy = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+};
+
+export type AboutPageContentData = {
+  id: string;
+  about: {
+    banner: SectionHeadingCopy;
+    visionMission: SectionHeadingCopy;
+    timeline: SectionHeadingCopy;
+    pillars: SectionHeadingCopy;
+    pathway: SectionHeadingCopy;
+    dojosCtaLabel: string;
+    membersCtaLabel: string;
+  };
+  wushu: {
+    banner: SectionHeadingCopy;
+    origins: SectionHeadingCopy;
+    disciplines: SectionHeadingCopy;
+    indiaOdisha: SectionHeadingCopy;
+    achievementsCtaLabel: string;
+    dojosCtaLabel: string;
+  };
+};
+
+export type SponsorData = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  image: string;
+  alt: string;
+};
+
+export type SiteContactData = {
+  id: string;
+  shortAddress: string;
+  fullAddressPrefix: string;
+  fullAddressSuffix: string;
+  email: string;
+  phoneDisplay: string;
+  phoneHref: string;
+  officeHours: string;
+  socialPlatforms: string[];
+  mapExternalUrl: string;
+  mapEmbedUrl: string;
+  officeSection: SectionHeadingCopy;
+  formSection: SectionHeadingCopy;
+  mapSection: {
+    eyebrow: string;
+    title: string;
+    linkLabel: string;
+    iframeTitle: string;
+  };
+};
+
+export type EnquiryTopic = {
+  id: string;
+  label: string;
+  isDojoFeature?: boolean;
+};

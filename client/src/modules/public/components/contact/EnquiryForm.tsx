@@ -1,23 +1,34 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { enquiryLimits, enquiryTopics } from "../../../../config/siteSettings";
+import { enquiryLimits } from "../../../../config/siteSettings";
 import { submitEnquiry } from "../../../../services/enquiryService";
+import { getEnquiryTopics } from "../../../../services/siteContentService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 
 export function EnquiryForm() {
+  const { data: topics, loading, error: topicsError, retry } = useAsyncData(getEnquiryTopics);
   const [senderName, setSenderName] = useState("");
   const [contactInfo, setContactInfo] = useState("");
-  const [topic, setTopic] = useState<string>(enquiryTopics[0]);
+  const [selectedTopic, setSelectedTopic] = useState("");
   const [dojoDetails, setDojoDetails] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState("");
+
+  if (loading || topicsError || !topics) {
+    return <AsyncStatus loading={loading} error={topicsError} onRetry={retry} />;
+  }
+
+  const activeTopic = selectedTopic || topics[0]?.label || "";
+  const isDojoFeature = topics.some((t) => t.label === activeTopic && t.isDojoFeature);
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     const result = submitEnquiry({
       senderName,
       contactInfo,
-      topic,
+      topic: activeTopic,
       dojoDetails,
       message,
     });
@@ -64,21 +75,25 @@ export function EnquiryForm() {
       </div>
       <div>
         <label htmlFor="enquiry-topic">Topic *</label>
-        <select id="enquiry-topic" value={topic} onChange={(e) => setTopic(e.target.value)}>
-          {enquiryTopics.map((item) => (
-            <option key={item} value={item}>
-              {item}
+        <select
+          id="enquiry-topic"
+          value={activeTopic}
+          onChange={(e) => setSelectedTopic(e.target.value)}
+        >
+          {topics.map((item) => (
+            <option key={item.id} value={item.label}>
+              {item.label}
             </option>
           ))}
         </select>
-        {topic === "Get your dojo featured" && (
+        {isDojoFeature && (
           <p className="form-hint">
             Want your Sambalpur training hall listed under <strong>Explore Dojos</strong>? Include
             your dojo name, locality, head instructor, and class timings below.
           </p>
         )}
       </div>
-      {topic === "Get your dojo featured" && (
+      {isDojoFeature && (
         <div>
           <label htmlFor="enquiry-dojo">Dojo Name &amp; Locality</label>
           <input
@@ -100,7 +115,7 @@ export function EnquiryForm() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder={
-            topic === "Get your dojo featured"
+            isDojoFeature
               ? "Share your training disciplines (Taolu/Sanda), camp schedule, coach details, and contact number…"
               : "Write your question or enquiry here…"
           }

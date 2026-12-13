@@ -1,25 +1,38 @@
+import { getHomeContent } from "../../../../services/siteContentService";
 import { getTestimonials } from "../../../../services/testimonialsService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount } from "../../../../shared/utils/routing";
+import type { HomeSectionCopy } from "../../../../types";
 
-export function TestimonialsSection({ showHeading = true }: { showHeading?: boolean }) {
-  const { data: testimonials, loading, error, retry } = useAsyncData(getTestimonials);
-  if (loading || error || !testimonials) {
+export function TestimonialsSection({
+  showHeading = true,
+  heading,
+}: {
+  showHeading?: boolean;
+  heading?: HomeSectionCopy;
+}) {
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [testimonials, homeData] = await Promise.all([
+      getTestimonials(),
+      heading ? Promise.resolve(undefined) : getHomeContent(),
+    ]);
+    return { testimonials, sectionHeading: heading ?? homeData?.sections.testimonials };
+  }, [showHeading, !!heading]);
+
+  if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
+  const { testimonials, sectionHeading } = data;
   if (!testimonials.length) return null;
   return (
     <div className="testimonials-block">
-      {showHeading && (
+      {showHeading && sectionHeading && (
         <div className="center-heading">
-          <p className="section-label">Voices from the Mat</p>
-          <h2>Our Testimonials</h2>
-          <p>
-            Forged in sweat, spoken with pride. Stories from Sambalpur athletes, parents, and
-            coaches.
-          </p>
+          <p className="section-label">{sectionHeading.eyebrow}</p>
+          <h2>{sectionHeading.title}</h2>
+          <p>{sectionHeading.subtitle}</p>
         </div>
       )}
       <div className="testimonials-grid" data-count={gridCount(testimonials.length)}>

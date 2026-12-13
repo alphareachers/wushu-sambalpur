@@ -1,42 +1,49 @@
 import { useState } from "react";
-import { contactSettings } from "../../../config/siteSettings";
+import { getSiteContact } from "../../../services/siteContentService";
+import { useAsyncData } from "../../hooks/useAsyncData";
+import { AsyncStatus } from "../ui/AsyncStatus";
 import { Icon } from "../ui/Icon";
 
 export function ContactDetails({ full = false }: { full?: boolean }) {
   const [social, setSocial] = useState("");
+  const { data: contact, loading, error, retry } = useAsyncData(getSiteContact);
+  if (loading || error || !contact) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
   return (
     <>
       <dl className="contact-details">
         <div>
           <dt>Address</dt>
           <dd>
-            {full && contactSettings.fullAddressPrefix}
-            {contactSettings.shortAddress}
-            {full && contactSettings.fullAddressSuffix}
+            {full && contact.fullAddressPrefix}
+            {contact.shortAddress}
+            {full && contact.fullAddressSuffix}
           </dd>
         </div>
         <div>
           <dt>Email</dt>
           <dd>
-            <a href={`mailto:${contactSettings.email}`}>{contactSettings.email}</a>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>
           </dd>
         </div>
         <div>
           <dt>Phone</dt>
           <dd>
-            <a href={`tel:${contactSettings.phoneHref}`}>{contactSettings.phoneDisplay}</a>
+            <a href={`tel:${contact.phoneHref}`}>{contact.phoneDisplay}</a>
           </dd>
         </div>
         {full && (
           <div>
             <dt>Office Hours</dt>
-            <dd>{contactSettings.officeHours}</dd>
+            <dd>{contact.officeHours}</dd>
           </div>
         )}
       </dl>
       {full && <h3 className="mt-5">Official Social Handles</h3>}
       <div className="social-actions" aria-label="Social platforms">
-        {contactSettings.socialPlatforms.map((platform) => (
+        {contact.socialPlatforms.map((platform) => (
           <button
             className="icon"
             type="button"

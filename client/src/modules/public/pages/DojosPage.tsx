@@ -1,4 +1,4 @@
-import { categories } from "../../../config/siteSettings";
+import { categories } from "../../../shared/constants/categories";
 import { getDojos } from "../../../services/dojosService";
 import { Cards } from "../../../shared/components/cards/Cards";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";

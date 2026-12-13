@@ -2,6 +2,7 @@ import { useState } from "react";
 import { tickerSettings } from "../../../config/siteSettings";
 import { getEvents } from "../../../services/eventsService";
 import { getNewsSorted } from "../../../services/newsService";
+import { getHomeContent } from "../../../services/siteContentService";
 import type { Entry } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { href } from "../../utils/routing";
@@ -10,12 +11,17 @@ import { ItemModal } from "../modals/ItemModal";
 export function TopTicker() {
   const [tickerNews, setTickerNews] = useState<Entry | null>(null);
   const { data } = useAsyncData(async () => {
-    const [newsItems, events] = await Promise.all([getNewsSorted(), getEvents()]);
-    return { newsItems, events };
+    const [newsItems, events, homeData] = await Promise.all([
+      getNewsSorted(),
+      getEvents(),
+      getHomeContent(),
+    ]);
+    return { newsItems, events, tickerFallback: homeData.tickerFallback };
   });
 
   const newsItems = data?.newsItems ?? [];
   const events = data?.events ?? [];
+  const fallback = data?.tickerFallback;
 
   const tickerEntries: { id: string; text: string; news?: Entry; to?: string }[] = [
     ...newsItems.map((item) => ({
@@ -76,8 +82,8 @@ export function TopTicker() {
           </div>
         ) : (
           <div className="wrap flex flex-wrap items-center justify-between gap-x-4">
-            <span>Sambalpur District, Odisha, India</span>
-            <span>Official District Association</span>
+            <span>{fallback?.locationText ?? ""}</span>
+            <span>{fallback?.associationText ?? ""}</span>
           </div>
         )}
       </div>

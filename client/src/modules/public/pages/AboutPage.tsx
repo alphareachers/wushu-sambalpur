@@ -1,5 +1,5 @@
 import { getSiteImages } from "../../../services/mediaService";
-import { getAboutContent } from "../../../services/siteContentService";
+import { getAboutContent, getAboutPageContent } from "../../../services/siteContentService";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
@@ -8,8 +8,12 @@ import { TestimonialsSection } from "../components/about/TestimonialsSection";
 
 export function AboutPage() {
   const { data, loading, error, retry } = useAsyncData(async () => {
-    const [aboutContent, siteImages] = await Promise.all([getAboutContent(), getSiteImages()]);
-    return { aboutContent, siteImages };
+    const [aboutContent, pageContent, siteImages] = await Promise.all([
+      getAboutContent(),
+      getAboutPageContent(),
+      getSiteImages(),
+    ]);
+    return { aboutContent, pageCopy: pageContent.about, siteImages };
   });
 
   if (loading || error || !data) {
@@ -18,6 +22,7 @@ export function AboutPage() {
 
   const {
     aboutContent: { pillars, visionMission, timeline, programs, pathway },
+    pageCopy,
     siteImages,
   } = data;
 
@@ -27,11 +32,12 @@ export function AboutPage() {
         className="story-hero-band backdrop-section"
         style={{ backgroundImage: `url(${siteImages.dojo})` }}
       >
-        <ScenicBand image={siteImages.dojo} eyebrow="District Body" title="About Our Association">
-          <p>
-            Rooted in Sambalpur and built for the next champion across Sanda, Taolu, seasonal camps,
-            and state-to-national selection pathways.
-          </p>
+        <ScenicBand
+          image={siteImages.dojo}
+          eyebrow={pageCopy.banner.eyebrow}
+          title={pageCopy.banner.title}
+        >
+          <p>{pageCopy.banner.subtitle}</p>
         </ScenicBand>
 
         <section className="wrap story-grid">
@@ -48,12 +54,9 @@ export function AboutPage() {
       <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.taolu})` }}>
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Purpose &amp; Direction</p>
-            <h2>Vision, Mission &amp; Values</h2>
-            <p>
-              The guiding principles shaping every training camp, referee decision, and championship
-              bout.
-            </p>
+            <p className="section-label">{pageCopy.visionMission.eyebrow}</p>
+            <h2>{pageCopy.visionMission.title}</h2>
+            <p>{pageCopy.visionMission.subtitle}</p>
           </div>
           <div className="vmv-grid">
             <article className="glass-panel text-center">
@@ -85,12 +88,9 @@ export function AboutPage() {
       >
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Our Evolution</p>
-            <h2>Our Timeline</h2>
-            <p>
-              How Sambalpur Wushu started, evolved over the years, and grew into today’s 450+
-              athlete network.
-            </p>
+            <p className="section-label">{pageCopy.timeline.eyebrow}</p>
+            <h2>{pageCopy.timeline.title}</h2>
+            <p>{pageCopy.timeline.subtitle}</p>
           </div>
           <div className="milestone-timeline">
             {timeline.map((step, idx) => (
@@ -115,11 +115,9 @@ export function AboutPage() {
       <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.camp})` }}>
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">How We Train</p>
-            <h2>Operating Pillars</h2>
-            <p>
-              Train with purpose and compete with integrity across grassroots and technical camps.
-            </p>
+            <p className="section-label">{pageCopy.pillars.eyebrow}</p>
+            <h2>{pageCopy.pillars.title}</h2>
+            <p>{pageCopy.pillars.subtitle}</p>
           </div>
           <div className="pillars-grid">
             {programs.map((prog) => (
@@ -144,12 +142,9 @@ export function AboutPage() {
       <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.arena})` }}>
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Athlete Progression</p>
-            <h2>Athlete Pathway</h2>
-            <p>
-              A transparent progression from neighborhood dojos to Odisha State and Indian national
-              arenas.
-            </p>
+            <p className="section-label">{pageCopy.pathway.eyebrow}</p>
+            <h2>{pageCopy.pathway.title}</h2>
+            <p>{pageCopy.pathway.subtitle}</p>
           </div>
           <div className="pathway-grid">
             {pathway.map(([step, heading, detail]) => (
@@ -161,9 +156,9 @@ export function AboutPage() {
             ))}
           </div>
           <div className="center-cta flex-wrap gap-3">
-            <ActionLink to="dojos">Find a Training Dojo</ActionLink>
+            <ActionLink to="dojos">{pageCopy.dojosCtaLabel}</ActionLink>
             <ActionLink to="members" secondary>
-              View Leadership Tree
+              {pageCopy.membersCtaLabel}
             </ActionLink>
           </div>
         </div>

@@ -1,0 +1,67 @@
+import type { AboutPageContentData } from "../types";
+
+export const aboutPageContent: AboutPageContentData = {
+  id: "about-page-content",
+  about: {
+    banner: {
+      eyebrow: "District Body",
+      title: "About Our Association",
+      subtitle:
+        "Rooted in Sambalpur and built for the next champion across Sanda, Taolu, seasonal camps, and state-to-national selection pathways.",
+    },
+    visionMission: {
+      eyebrow: "Purpose & Direction",
+      title: "Vision, Mission & Values",
+      subtitle:
+        "The guiding principles shaping every training camp, referee decision, and championship bout.",
+    },
+    timeline: {
+      eyebrow: "Our Evolution",
+      title: "Our Timeline",
+      subtitle:
+        "How Sambalpur Wushu started, evolved over the years, and grew into today’s 450+ athlete network.",
+    },
+    pillars: {
+      eyebrow: "How We Train",
+      title: "Operating Pillars",
+      subtitle:
+        "Train with purpose and compete with integrity across grassroots and technical camps.",
+    },
+    pathway: {
+      eyebrow: "Athlete Progression",
+      title: "Athlete Pathway",
+      subtitle:
+        "A transparent progression from neighborhood dojos to Odisha State and Indian national arenas.",
+    },
+    dojosCtaLabel: "Find a Training Dojo",
+    membersCtaLabel: "View Leadership Tree",
+  },
+  wushu: {
+    banner: {
+      eyebrow: "Know the Sport",
+      title: "About Wushu",
+      subtitle:
+        "Where ancient Chinese martial tradition ignites modern competitive motion across Taolu, Sanda, Traditional Kung Fu, and Group synchronized forms.",
+    },
+    origins: {
+      eyebrow: "When & Where It Started",
+      title: "Origins & History",
+      subtitle:
+        "Centuries of martial heritage in China evolving into IWUF’s global sporting arena.",
+    },
+    disciplines: {
+      eyebrow: "Disciplines",
+      title: "Types of Wushu",
+      subtitle:
+        "Four expressions, one martial spirit: Taolu forms, Sanda combat, Traditional Kung Fu, and Group Wushu.",
+    },
+    indiaOdisha: {
+      eyebrow: "National & State Standing",
+      title: "India & Odisha in Wushu",
+      subtitle:
+        "A rising force on Asian and national mats with Odisha and Sambalpur athletes on the podium.",
+    },
+    achievementsCtaLabel: "See Sambalpur Podiums",
+    dojosCtaLabel: "Start Training Today",
+  },
+};

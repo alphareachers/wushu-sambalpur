@@ -1,44 +1,63 @@
-import { pageTitles, siteName } from "../../constants/navigation";
+import { getHomeContent } from "../../../services/siteContentService";
+import { navLinks, pageTitles, siteName } from "../../constants/navigation";
+import { useAsyncData } from "../../hooks/useAsyncData";
 import { href } from "../../utils/routing";
 import { Brand } from "./Brand";
 import { ContactDetails } from "./ContactDetails";
 
+const primaryFooterLinks = navLinks
+  .filter(([, ...children]) => children.length === 0)
+  .map(([key]) => ({ key, label: pageTitles[key] }));
+
+const secondaryFooterLinks = [
+  { key: "wushu", label: pageTitles.wushu },
+  ...navLinks.flatMap(([, ...children]) =>
+    children.map((child) => {
+      const [label, key] = child.split("|");
+      return { key, label };
+    }),
+  ),
+];
+
+const currentYear = new Date().getFullYear();
+
 export function SiteFooter() {
+  const { data: homeData } = useAsyncData(getHomeContent);
+  const footerCopy = homeData?.footer;
+
   return (
     <footer>
       <div className="wrap">
         <div className="footer-grid">
           <div>
             <Brand />
-            <p>
-              Official district governing body for Taolu &amp; Sanda Wushu in Sambalpur, Odisha.
-            </p>
+            {footerCopy?.tagline && <p>{footerCopy.tagline}</p>}
           </div>
           <div>
-            <strong>Quick Links</strong>
-            {["home", "about", "wushu", "news", "events", "gallery", "contact"].map((key) => (
-              <a key={key} href={href(key)}>
-                {pageTitles[key]}
+            <strong>{footerCopy?.quickLinksTitle ?? "Quick Links"}</strong>
+            {primaryFooterLinks.map((item) => (
+              <a key={item.key} href={href(item.key)}>
+                {item.label}
               </a>
             ))}
           </div>
           <div>
-            <strong>Explore</strong>
-            {["achievements", "dojos", "members", "recognitions", "testimonials", "faqs"].map(
-              (key) => (
-                <a key={key} href={href(key)}>
-                  {pageTitles[key]}
-                </a>
-              ),
-            )}
+            <strong>{footerCopy?.exploreTitle ?? "Explore"}</strong>
+            {secondaryFooterLinks.map((item) => (
+              <a key={item.key} href={href(item.key)}>
+                {item.label}
+              </a>
+            ))}
           </div>
           <div>
-            <strong>Contact</strong>
+            <strong>{footerCopy?.contactTitle ?? "Contact"}</strong>
             <ContactDetails />
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© 2026 {siteName}. All Rights Reserved.</span>
+          <span>
+            © {currentYear} {siteName}. All Rights Reserved.
+          </span>
         </div>
       </div>
     </footer>

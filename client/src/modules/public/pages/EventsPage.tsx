@@ -1,4 +1,4 @@
-import { categories } from "../../../config/siteSettings";
+import { categories } from "../../../shared/constants/categories";
 import { getEvents } from "../../../services/eventsService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";

@@ -1,7 +1,7 @@
-import { fieldsFor } from "../../../config/siteSettings";
 import { getEvents } from "../../../services/eventsService";
 import type { Entry } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { fieldsFor } from "./recordFieldLabels";
 
 export function RecordFields({
   group,

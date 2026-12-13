@@ -1,27 +1,39 @@
 import { getMembers } from "../../../../services/membersService";
+import { getHomeContent } from "../../../../services/siteContentService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
+import type { HomeSectionCopy } from "../../../../types";
 import { OrgBranch } from "./OrgBranch";
 import { buildOrgForest } from "./orgTreeUtils";
 
-export function MemberTree({ showHeading = true }: { showHeading?: boolean }) {
-  const { data: members, loading, error, retry } = useAsyncData(getMembers);
-  if (loading || error || !members) {
+export function MemberTree({
+  showHeading = true,
+  heading,
+}: {
+  showHeading?: boolean;
+  heading?: HomeSectionCopy;
+}) {
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [members, homeData] = await Promise.all([
+      getMembers(),
+      heading ? Promise.resolve(undefined) : getHomeContent(),
+    ]);
+    return { members, sectionHeading: heading ?? homeData?.sections.members };
+  }, [showHeading, !!heading]);
+
+  if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
-  const forest = buildOrgForest(members);
+  const forest = buildOrgForest(data.members);
   if (!forest.length) return null;
 
   return (
     <section className="member-tree">
-      {showHeading && (
+      {showHeading && data.sectionHeading && (
         <div className="center-heading">
-          <p className="section-label">Executive Leadership</p>
-          <h2>Association Members</h2>
-          <p>
-            The dedicated leadership guiding training, camps, officiating, and Wushu growth across
-            Sambalpur.
-          </p>
+          <p className="section-label">{data.sectionHeading.eyebrow}</p>
+          <h2>{data.sectionHeading.title}</h2>
+          <p>{data.sectionHeading.subtitle}</p>
         </div>
       )}
 

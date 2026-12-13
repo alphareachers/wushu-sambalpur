@@ -1,24 +1,35 @@
 import { getAchievementTiers } from "../../../../services/achievementsService";
+import { getHomeContent } from "../../../../services/siteContentService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount } from "../../../../shared/utils/routing";
-import type { MedalTier } from "../../../../types";
+import type { HomeSectionCopy, MedalTier } from "../../../../types";
 
 export function AchievementTiers({
   selectedTier,
   onSelectTier,
   interactive = false,
   showHeading = true,
+  heading,
 }: {
   selectedTier?: MedalTier | null;
   onSelectTier?: (tier: MedalTier | null) => void;
   interactive?: boolean;
   showHeading?: boolean;
+  heading?: HomeSectionCopy;
 }) {
-  const { data: tiers, loading, error, retry } = useAsyncData(getAchievementTiers);
-  if (loading || error || !tiers) {
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [tiers, homeData] = await Promise.all([
+      getAchievementTiers(),
+      heading ? Promise.resolve(undefined) : getHomeContent(),
+    ]);
+    return { tiers, sectionHeading: heading ?? homeData?.sections.achievements };
+  }, [showHeading, !!heading]);
+
+  if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
+  const { tiers, sectionHeading } = data;
   const visibleTiers = tiers.filter((item) => item.gold + item.silver + item.bronze > 0);
   if (!visibleTiers.length) return null;
 
@@ -29,15 +40,17 @@ export function AchievementTiers({
 
   return (
     <section className="achievement-intro">
-      {showHeading ? (
+      {showHeading && sectionHeading ? (
         <div className="center-heading">
-          <p className="section-label">Medal Tally</p>
-          <h2>Achievements</h2>
-          <p>Precision in motion, victory in the making. {tierSummary} podium counts.</p>
+          <p className="section-label">{sectionHeading.eyebrow}</p>
+          <h2>{sectionHeading.title}</h2>
+          <p>
+            {sectionHeading.subtitle} {tierSummary} podium counts.
+          </p>
         </div>
       ) : (
         <div className="center-heading">
-          <p className="section-label">Medal Tally</p>
+          <p className="section-label">{sectionHeading?.eyebrow ?? "Medal Tally"}</p>
         </div>
       )}
 

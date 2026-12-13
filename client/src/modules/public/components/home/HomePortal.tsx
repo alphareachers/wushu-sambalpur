@@ -6,6 +6,7 @@ export function HomePortal({
   eyebrow,
   title,
   text,
+  ctaLabel = "Discover More",
   image,
 }: {
   id?: string;
@@ -13,6 +14,7 @@ export function HomePortal({
   eyebrow: string;
   title: string;
   text: string;
+  ctaLabel?: string;
   image: string;
 }) {
   return (
@@ -22,7 +24,7 @@ export function HomePortal({
           <p className="section-label">{eyebrow}</p>
           <h2>{title}</h2>
           <p className="mx-auto">{text}</p>
-          <ActionLink to={to}>Discover More</ActionLink>
+          <ActionLink to={to}>{ctaLabel}</ActionLink>
         </div>
       </div>
     </section>

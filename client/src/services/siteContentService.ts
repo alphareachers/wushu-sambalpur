@@ -1,17 +1,31 @@
 import {
+  aboutPageContent,
   associationPathway,
   associationPillars,
   associationPrograms,
   associationTimeline,
   associationVisionMission,
+  enquiryTopics,
   faqs,
+  homeContent,
+  siteContact,
+  sponsorsData,
   testimonials,
   wushuDisciplines,
   wushuIndiaOdisha,
   wushuOriginTimeline,
 } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
-import type { AboutContentData, Entry, WushuContentData } from "../types";
+import type {
+  AboutContentData,
+  AboutPageContentData,
+  EnquiryTopic,
+  Entry,
+  HomeContentData,
+  SiteContactData,
+  SponsorData,
+  WushuContentData,
+} from "../types";
 import { getAchievementById } from "./achievementsService";
 import { getDojoById } from "./dojosService";
 import { getEventById } from "./eventsService";
@@ -71,6 +85,27 @@ export async function getWushuContent(): Promise<WushuContentData> {
     disciplines: wushuDisciplines,
     indiaOdisha: wushuIndiaOdisha,
   };
+}
+
+export async function getHomeContent(): Promise<HomeContentData> {
+  return homeContent;
+}
+
+export async function getAboutPageContent(): Promise<AboutPageContentData> {
+  return aboutPageContent;
+}
+
+export async function getSponsors(): Promise<SponsorData> {
+  return sponsorsData;
+}
+
+export async function getSiteContact(): Promise<SiteContactData> {
+  return siteContact;
+}
+
+export async function getEnquiryTopics(): Promise<EnquiryTopic[]> {
+  if (!hasPermission(visitorSubject, "public.view")) return [];
+  return enquiryTopics;
 }
 
 export async function getEntryById(group: string, id?: string): Promise<Entry | undefined> {

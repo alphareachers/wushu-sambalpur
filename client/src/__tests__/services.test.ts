@@ -14,8 +14,13 @@ import { getNews, getNewsById, getNewsSorted } from "../services/newsService";
 import { getRecognitionById, getRecognitions } from "../services/recognitionsService";
 import {
   getAboutContent,
+  getAboutPageContent,
+  getEnquiryTopics,
   getEntryById,
   getFaqs,
+  getHomeContent,
+  getSiteContact,
+  getSponsors,
   getWushuContent,
 } from "../services/siteContentService";
 import { getTestimonials } from "../services/testimonialsService";
@@ -104,5 +109,25 @@ describe("async content services", () => {
 
     const fallbackMedia = await getPageMedia("unknown-page");
     expect(fallbackMedia.banner).toBe(images.dojo);
+  });
+
+  it("loads home, about page, sponsors, site contact, and enquiry topics with ids", async () => {
+    const [home, aboutPages, sponsors, contact, topics] = await Promise.all([
+      getHomeContent(),
+      getAboutPageContent(),
+      getSponsors(),
+      getSiteContact(),
+      getEnquiryTopics(),
+    ]);
+
+    expect(home.id).toBeTruthy();
+    expect(home.hero.headlineLead).toBeTruthy();
+    expect(aboutPages.id).toBeTruthy();
+    expect(aboutPages.about.banner.title).toBeTruthy();
+    expect(sponsors.id).toBeTruthy();
+    expect(contact.id).toBeTruthy();
+    expect(contact.email).toContain("@");
+    expect(topics.length).toBeGreaterThan(0);
+    expect(topics.every((topic) => topic.id.length > 0)).toBe(true);
   });
 });

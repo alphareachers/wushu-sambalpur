@@ -1,27 +1,31 @@
+import { getSiteContact } from "../../../services/siteContentService";
 import { ContactDetails } from "../../../shared/components/layout/ContactDetails";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { AssociationMap } from "../components/contact/AssociationMap";
 import { EnquiryForm } from "../components/contact/EnquiryForm";
 
 export function ContactPage() {
+  const { data: contact, loading, error, retry } = useAsyncData(getSiteContact);
+  if (loading || error || !contact) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
   return (
     <div className="contact-grid">
       <div className="contact-left-col">
         <div className="glass-panel">
-          <p className="section-label">Office Info</p>
-          <h2>District Office</h2>
-          <p className="mb-4">
-            Visit, call, or email our Sambalpur office for dojo affiliation, camps, and enquiries.
-          </p>
+          <p className="section-label">{contact.officeSection.eyebrow}</p>
+          <h2>{contact.officeSection.title}</h2>
+          <p className="mb-4">{contact.officeSection.subtitle}</p>
           <ContactDetails full />
         </div>
         <AssociationMap />
       </div>
       <div className="glass-panel contact-form-panel">
-        <p className="section-label">Enquiry Form</p>
-        <h2>Send a Message</h2>
-        <p className="mb-4">
-          Select a topic, including featuring your dojo on Explore Dojos, and write to our team.
-        </p>
+        <p className="section-label">{contact.formSection.eyebrow}</p>
+        <h2>{contact.formSection.title}</h2>
+        <p className="mb-4">{contact.formSection.subtitle}</p>
         <EnquiryForm />
       </div>
     </div>

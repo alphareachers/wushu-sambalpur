@@ -1,20 +1,13 @@
-import { env } from "../../../../config/env";
-
-export type SponsorConfig = {
-  eyebrow: string;
-  title: string;
-  image: string;
-  alt: string;
-};
-
-export const sponsorConfig: SponsorConfig = {
-  eyebrow: "Recognized Sporting Ecosystem",
-  title: "Affiliations & Institutional Partners",
-  image: `${env.baseUrl}sponsors.webp`,
-  alt: "Odisha Olympic Association, Sports and Youth Services Department Govt. of Odisha, SAI, Ministry of Youth Affairs and Sports, IOA, IOC, Wushu Association of India, and International Wushu Federation",
-};
+import { getSponsors } from "../../../../services/siteContentService";
+import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 
 export function SponsorsSection() {
+  const { data: sponsorConfig, loading, error, retry } = useAsyncData(getSponsors);
+  if (loading || error || !sponsorConfig) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
   return (
     <section className="sponsor-band" aria-labelledby="sponsor-title">
       <div className="wrap sponsor-inner">

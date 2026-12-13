@@ -1,5 +1,5 @@
 import { getSiteImages } from "../../../services/mediaService";
-import { getWushuContent } from "../../../services/siteContentService";
+import { getAboutPageContent, getWushuContent } from "../../../services/siteContentService";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
@@ -7,8 +7,12 @@ import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 
 export function AboutWushuPage() {
   const { data, loading, error, retry } = useAsyncData(async () => {
-    const [wushuContent, siteImages] = await Promise.all([getWushuContent(), getSiteImages()]);
-    return { wushuContent, siteImages };
+    const [wushuContent, pageContent, siteImages] = await Promise.all([
+      getWushuContent(),
+      getAboutPageContent(),
+      getSiteImages(),
+    ]);
+    return { wushuContent, pageCopy: pageContent.wushu, siteImages };
   });
 
   if (loading || error || !data) {
@@ -17,6 +21,7 @@ export function AboutWushuPage() {
 
   const {
     wushuContent: { origins, disciplines, indiaOdisha },
+    pageCopy,
     siteImages,
   } = data;
 
@@ -26,20 +31,19 @@ export function AboutWushuPage() {
         className="story-hero-band backdrop-section"
         style={{ backgroundImage: `url(${siteImages.taolu})` }}
       >
-        <ScenicBand image={siteImages.taolu} eyebrow="Know the Sport" title="About Wushu">
-          <p>
-            Where ancient Chinese martial tradition ignites modern competitive motion across Taolu,
-            Sanda, Traditional Kung Fu, and Group synchronized forms.
-          </p>
+        <ScenicBand
+          image={siteImages.taolu}
+          eyebrow={pageCopy.banner.eyebrow}
+          title={pageCopy.banner.title}
+        >
+          <p>{pageCopy.banner.subtitle}</p>
         </ScenicBand>
 
         <section className="wrap">
           <div className="center-heading">
-            <p className="section-label">When &amp; Where It Started</p>
-            <h2>Origins &amp; History</h2>
-            <p>
-              Centuries of martial heritage in China evolving into IWUF’s global sporting arena.
-            </p>
+            <p className="section-label">{pageCopy.origins.eyebrow}</p>
+            <h2>{pageCopy.origins.title}</h2>
+            <p>{pageCopy.origins.subtitle}</p>
           </div>
           <div className="timeline">
             {origins.map((item) => (
@@ -56,12 +60,9 @@ export function AboutWushuPage() {
       <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.dojo})` }}>
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Disciplines</p>
-            <h2>Types of Wushu</h2>
-            <p>
-              Four expressions, one martial spirit: Taolu forms, Sanda combat, Traditional Kung Fu,
-              and Group Wushu.
-            </p>
+            <p className="section-label">{pageCopy.disciplines.eyebrow}</p>
+            <h2>{pageCopy.disciplines.title}</h2>
+            <p>{pageCopy.disciplines.subtitle}</p>
           </div>
           <div className="type-grid">
             {disciplines.map((disc) => (
@@ -88,12 +89,9 @@ export function AboutWushuPage() {
       <section className="backdrop-section" style={{ backgroundImage: `url(${siteImages.arena})` }}>
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">National &amp; State Standing</p>
-            <h2>India &amp; Odisha in Wushu</h2>
-            <p>
-              A rising force on Asian and national mats with Odisha and Sambalpur athletes on the
-              podium.
-            </p>
+            <p className="section-label">{pageCopy.indiaOdisha.eyebrow}</p>
+            <h2>{pageCopy.indiaOdisha.title}</h2>
+            <p>{pageCopy.indiaOdisha.subtitle}</p>
           </div>
           <div className="pillars-grid">
             {indiaOdisha.map((block) => (
@@ -105,9 +103,9 @@ export function AboutWushuPage() {
             ))}
           </div>
           <div className="center-cta flex-wrap gap-3">
-            <ActionLink to="achievements">See Sambalpur Podiums</ActionLink>
+            <ActionLink to="achievements">{pageCopy.achievementsCtaLabel}</ActionLink>
             <ActionLink to="dojos" secondary>
-              Start Training Today
+              {pageCopy.dojosCtaLabel}
             </ActionLink>
           </div>
         </div>

@@ -7,6 +7,7 @@ import { getGalleryAlbums } from "../../../services/galleryService";
 import { getSiteImages } from "../../../services/mediaService";
 import { getNewsSorted } from "../../../services/newsService";
 import { getRecognitions } from "../../../services/recognitionsService";
+import { getHomeContent } from "../../../services/siteContentService";
 import { Cards } from "../../../shared/components/cards/Cards";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
@@ -26,6 +27,7 @@ export function HomePage() {
   const [heroUnavailable, setHeroUnavailable] = useState(false);
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [
+      homeContent,
       siteImages,
       dojos,
       events,
@@ -36,6 +38,7 @@ export function HomePage() {
       latestNews,
       upcomingEvents,
     ] = await Promise.all([
+      getHomeContent(),
       getSiteImages(),
       getDojos(),
       getEvents(),
@@ -47,6 +50,7 @@ export function HomePage() {
       getUpcomingEvents(homeDisplaySettings.eventsCount),
     ]);
     return {
+      homeContent,
       siteImages,
       dojos,
       events,
@@ -64,6 +68,7 @@ export function HomePage() {
   }
 
   const {
+    homeContent: { hero, stats, portals, sections },
     siteImages,
     dojos,
     events,
@@ -89,7 +94,7 @@ export function HomePage() {
           <img
             className="hero-image"
             src={siteImages.sanda}
-            alt="Two Wushu Sanda fighters competing in red and blue protective gear"
+            alt={hero.imageAlt}
             fetchPriority="high"
             onError={() => setHeroUnavailable(true)}
           />
@@ -97,18 +102,15 @@ export function HomePage() {
         <div className="hero-shade" aria-hidden="true" />
         <div className="wrap hero-content">
           <div className="hero-glass-box">
-            <p className="hero-kicker">DISTRICT ASSOCIATION, SAMBALPUR, ODISHA</p>
+            <p className="hero-kicker">{hero.kicker}</p>
             <h1 className="populated-headline">
-              Fierce in Combat. <em>Unstoppable on the Podium.</em>
+              {hero.headlineLead} <em>{hero.headlineEmphasis}</em>
             </h1>
-            <p className="hero-lead">
-              Where Sambalpur grit meets razor-sharp Taolu forms and fearless Sanda combat, forging
-              fighters built for state and national glory.
-            </p>
+            <p className="hero-lead">{hero.intro}</p>
             <div className="hero-actions">
-              <ActionLink to="wushu">About Wushu</ActionLink>
+              <ActionLink to="wushu">{hero.primaryCtaLabel}</ActionLink>
               <ActionLink to="about" secondary>
-                About Our Association
+                {hero.secondaryCtaLabel}
               </ActionLink>
             </div>
           </div>
@@ -118,10 +120,10 @@ export function HomePage() {
       <div className="impact-strip">
         <dl className="wrap stat-grid">
           {[
-            [homeDisplaySettings.registeredAthletesStat, "Registered Athletes"],
-            [`${dojos.length}`, "Affiliated Dojos"],
-            [`${medalWinners.length}`, "National & State Medals"],
-            [`${events.length}`, "Annual Camps & Meets"],
+            [stats.registeredAthletesValue, stats.registeredAthletesLabel],
+            [`${dojos.length}`, stats.dojosLabel],
+            [`${medalWinners.length}`, stats.medalsLabel],
+            [`${events.length}`, stats.eventsLabel],
           ].map(([value, label]) => (
             <div key={label}>
               <dd>{value}</dd>
@@ -134,18 +136,20 @@ export function HomePage() {
       <HomePortal
         id="home-wushu"
         to="wushu"
-        eyebrow="The Sport"
-        title="About Wushu"
-        text="Explore Taolu forms, Sanda combat, Traditional Kung Fu, Group Wushu, and India & Odisha’s rise."
+        eyebrow={portals.wushu.eyebrow}
+        title={portals.wushu.title}
+        text={portals.wushu.text}
+        ctaLabel={portals.wushu.ctaLabel}
         image={siteImages.taolu}
       />
 
       <HomePortal
         id="home-about"
         to="about"
-        eyebrow="Who We Are"
-        title="About Our Association"
-        text="A district platform built for the podium: our timeline, vision, mission, values, and athlete pathway."
+        eyebrow={portals.about.eyebrow}
+        title={portals.about.title}
+        text={portals.about.text}
+        ctaLabel={portals.about.ctaLabel}
         image={siteImages.dojo}
       />
 
@@ -156,9 +160,9 @@ export function HomePage() {
         style={{ backgroundImage: `url(${siteImages.traditional})` }}
       >
         <div className="wrap">
-          <MemberTree />
+          <MemberTree heading={sections.members} />
           <div className="center-cta">
-            <ActionLink to="members">Meet the Association Team</ActionLink>
+            <ActionLink to="members">{sections.members.ctaLabel}</ActionLink>
           </div>
         </div>
       </section>
@@ -166,9 +170,9 @@ export function HomePage() {
       <HomePreview
         id="home-news"
         group="news"
-        eyebrow="Latest Updates"
-        title="News"
-        subtitle="Pulse of the mat. Click any headline below to read the full announcement."
+        eyebrow={sections.news.eyebrow}
+        title={sections.news.title}
+        subtitle={sections.news.subtitle}
         items={latestNews}
         image={siteImages.judges}
       />
@@ -176,9 +180,9 @@ export function HomePage() {
       <HomePreview
         id="home-events"
         group="events"
-        eyebrow="Schedule &amp; Trials"
-        title="Camps &amp; Events"
-        subtitle="Upcoming conditioning camps, referee workshops, and tournaments across Sambalpur."
+        eyebrow={sections.events.eyebrow}
+        title={sections.events.title}
+        subtitle={sections.events.subtitle}
         items={upcomingEvents}
         image={siteImages.camp}
         afterCards={
@@ -191,9 +195,9 @@ export function HomePage() {
       <HomePreview
         id="home-gallery"
         group="gallery"
-        eyebrow="Visual Chronicle"
-        title="Gallery"
-        subtitle="Highlights from district conditioning camps, officiating seminars, and podium finishes."
+        eyebrow={sections.gallery.eyebrow}
+        title={sections.gallery.title}
+        subtitle={sections.gallery.subtitle}
         items={gallery.slice(0, Math.max(0, homeDisplaySettings.galleryCount))}
         image={siteImages.taolu}
       />
@@ -201,9 +205,9 @@ export function HomePage() {
       <HomePreview
         id="home-dojos"
         group="dojos"
-        eyebrow="Training Centres"
-        title="Explore Dojos"
-        subtitle="Expand any dojo below to view coach, timings, and contact details."
+        eyebrow={sections.dojos.eyebrow}
+        title={sections.dojos.title}
+        subtitle={sections.dojos.subtitle}
         items={dojos}
         image={siteImages.dojo}
       />
@@ -215,9 +219,9 @@ export function HomePage() {
           style={{ backgroundImage: `url(${siteImages.arena})` }}
         >
           <div className="wrap">
-            <AchievementTiers />
+            <AchievementTiers heading={sections.achievements} />
             <div className="center-cta">
-              <ActionLink to="achievements">Explore Full Medal Tally &amp; Winners</ActionLink>
+              <ActionLink to="achievements">{sections.achievements.ctaLabel}</ActionLink>
             </div>
           </div>
         </section>
@@ -230,15 +234,13 @@ export function HomePage() {
       >
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Affiliations</p>
-            <h2>Recognitions</h2>
-            <p>
-              Connected to official state, national, and Olympic-affiliated Wushu governing bodies.
-            </p>
+            <p className="section-label">{sections.recognitions.eyebrow}</p>
+            <h2>{sections.recognitions.title}</h2>
+            <p>{sections.recognitions.subtitle}</p>
           </div>
           <Cards group="recognitions" items={recognitions} />
           <div className="center-cta">
-            <ActionLink to="recognitions">View All Recognitions</ActionLink>
+            <ActionLink to="recognitions">{sections.recognitions.ctaLabel}</ActionLink>
           </div>
         </div>
       </section>
@@ -249,9 +251,9 @@ export function HomePage() {
         style={{ backgroundImage: `url(${siteImages.training})` }}
       >
         <div className="wrap">
-          <TestimonialsSection />
+          <TestimonialsSection heading={sections.testimonials} />
           <div className="center-cta">
-            <ActionLink to="testimonials">View All Testimonials</ActionLink>
+            <ActionLink to="testimonials">{sections.testimonials.ctaLabel}</ActionLink>
           </div>
         </div>
       </section>
@@ -263,18 +265,15 @@ export function HomePage() {
       >
         <div className="wrap">
           <div className="center-heading">
-            <p className="section-label">Common Questions</p>
-            <h2>FAQs</h2>
-            <p>
-              Start informed and step onto the mat ready: answers for students, parents, and
-              coaches.
-            </p>
+            <p className="section-label">{sections.faqs.eyebrow}</p>
+            <h2>{sections.faqs.title}</h2>
+            <p>{sections.faqs.subtitle}</p>
           </div>
           <div className="mx-auto max-w-[900px]">
             <FaqList />
           </div>
           <div className="center-cta">
-            <ActionLink to="faqs">View All FAQs</ActionLink>
+            <ActionLink to="faqs">{sections.faqs.ctaLabel}</ActionLink>
           </div>
         </div>
       </section>
@@ -282,15 +281,12 @@ export function HomePage() {
       <ScenicBand
         id="home-contact"
         image={siteImages.taolu}
-        eyebrow="Get in Touch"
-        title="Contact Us"
+        eyebrow={sections.contact.eyebrow}
+        title={sections.contact.title}
       >
-        <p className="mx-auto">
-          Your Wushu journey begins here. Reach out for dojo admissions, conditioning camps, and
-          championship trials.
-        </p>
+        <p className="mx-auto">{sections.contact.subtitle}</p>
         <div className="center-cta">
-          <ActionLink to="contact">Contact the Association</ActionLink>
+          <ActionLink to="contact">{sections.contact.ctaLabel}</ActionLink>
         </div>
       </ScenicBand>
     </>
