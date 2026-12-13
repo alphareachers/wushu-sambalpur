@@ -1,0 +1,196 @@
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font: 14.5px/1.48 Inter, sans-serif;
+  }
+
+  button,
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid #f0b963;
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: 'Barlow Condensed', Impact, sans-serif;
+    font-weight: 800;
+    line-height: 1.05;
+  }
+}
+
+/* Light (White) Mode Tokens — distinct pastel gradients, zero section background photos */
+.site {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --ink: #1c1418;
+  --secondary: #43343a;
+  --line: rgba(29, 59, 120, 0.14);
+  --accent: #9e1936;
+  --gold: #c46d16;
+
+  --top-bg: linear-gradient(90deg, #c65d18 0%, #1d3b78 50%, #156c3b 100%);
+  --top-ink: #ffffff;
+
+  --scrim-section: none;
+  --scrim-portal: none;
+  --scrim-banner: none;
+  --hero-scrim: none;
+
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 253, 250, 0.54) 100%);
+  --glass-card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.66) 0%, rgba(252, 250, 248, 0.52) 100%);
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-border: rgba(255, 255, 255, 0.72);
+  --glass-shadow: 0 14px 36px rgba(29, 59, 120, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-ink: #160e12;
+  --glass-muted: #32262c;
+  --glass-accent: #8f112c;
+  --glass-sub-accent: #1d3b78;
+  --glass-pill-bg: linear-gradient(90deg, rgba(255, 232, 208, 0.72), rgba(255, 255, 255, 0.85), rgba(218, 244, 226, 0.72));
+  --glass-pill-border: rgba(29, 59, 120, 0.22);
+
+  --outline-bg: rgba(255, 255, 255, 0.85);
+  --outline-ink: #1d2742;
+  --outline-border: rgba(29, 59, 120, 0.32);
+
+  --impact-bg: linear-gradient(90deg, #ffe9d2 0%, #ffffff 50%, #dcf5e4 100%);
+  --impact-border: rgba(29, 59, 120, 0.14);
+  --impact-value: #9e1936;
+  --impact-label: #2c2533;
+
+  --input-bg: rgba(255, 255, 255, 0.92);
+  --input-border: rgba(29, 59, 120, 0.22);
+  --table-head-bg: linear-gradient(90deg, rgba(255, 228, 200, 0.52), rgba(255, 255, 255, 0.7), rgba(216, 244, 224, 0.52));
+  --table-row-border: rgba(29, 59, 120, 0.1);
+
+  --tier-head-intl: linear-gradient(135deg, #fce5be 0%, #fffaf0 100%);
+  --tier-head-nat: linear-gradient(135deg, #ffe3c7 0%, #ffffff 50%, #d8f3e0 100%);
+  --tier-head-state: linear-gradient(135deg, #fbd8e1 0%, #fff7f9 100%);
+
+  --connector-color: rgba(29, 59, 120, 0.45);
+  --connector-dot: #c65d18;
+  --marker-bg: linear-gradient(135deg, #ffedd9, #e5f7eb);
+  --modal-bg: linear-gradient(135deg, #fff5eb 0%, #ffffff 50%, #eaf9ef 100%);
+
+  --footer-bg: linear-gradient(120deg, #fce9d6 0%, #fbfaf8 50%, #dff3e6 100%);
+  --footer-ink: #1c1418;
+  --footer-muted: #453940;
+  --footer-border: rgba(29, 59, 120, 0.18);
+
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* Dark Mode Tokens */
+.site.dark-site {
+  --bg: #161113;
+  --paper: #1e1719;
+  --ink: #fff5f7;
+  --secondary: #e2d1d7;
+  --line: rgba(255, 255, 255, 0.18);
+  --accent: #f48fb1;
+  --gold: #f0b963;
+
+  --top-bg: #140f11;
+  --top-ink: #f4e6db;
+
+  --scrim-section: linear-gradient(180deg, rgba(16, 11, 13, 0.58), rgba(22, 12, 16, 0.66));
+  --scrim-portal: linear-gradient(180deg, rgba(16, 11, 13, 0.56), rgba(20, 11, 15, 0.64));
+  --scrim-banner: linear-gradient(105deg, rgba(18, 12, 15, 0.38), rgba(42, 12, 22, 0.26));
+  --hero-scrim: linear-gradient(90deg, rgba(14, 9, 12, 0.72) 0%, rgba(14, 9, 12, 0.46) 48%, rgba(14, 9, 12, 0.14) 100%);
+
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(26, 15, 20, 0.46) 55%, rgba(18, 11, 14, 0.56) 100%);
+  --glass-card-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(24, 15, 19, 0.46) 100%);
+  --glass-blur: blur(22px) saturate(170%);
+  --glass-border: rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 18px 44px rgba(4, 2, 3, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+  --glass-ink: #ffffff;
+  --glass-muted: #f2e5ea;
+  --glass-accent: #ffd584;
+  --glass-sub-accent: #f48fb1;
+  --glass-pill-bg: rgba(255, 255, 255, 0.11);
+  --glass-pill-border: rgba(255, 255, 255, 0.22);
+
+  --outline-bg: rgba(255, 255, 255, 0.1);
+  --outline-ink: #ffffff;
+  --outline-border: rgba(255, 255, 255, 0.34);
+
+  --impact-bg: linear-gradient(90deg, rgba(42, 14, 23, 0.78), rgba(62, 18, 32, 0.72), rgba(42, 14, 23, 0.78));
+  --impact-border: rgba(240, 185, 99, 0.28);
+  --impact-value: #f4c17a;
+  --impact-label: #ead7dd;
+
+  --input-bg: rgba(14, 10, 12, 0.54);
+  --input-border: rgba(255, 255, 255, 0.2);
+  --table-head-bg: rgba(166, 28, 60, 0.28);
+  --table-row-border: rgba(255, 255, 255, 0.12);
+
+  --tier-head-intl: linear-gradient(135deg, rgba(168, 114, 24, 0.48), rgba(26, 17, 15, 0.50));
+  --tier-head-nat: linear-gradient(135deg, rgba(25, 84, 146, 0.50), rgba(20, 17, 25, 0.50));
+  --tier-head-state: linear-gradient(135deg, rgba(154, 28, 56, 0.50), rgba(25, 14, 18, 0.50));
+
+  --connector-color: rgba(240, 185, 99, 0.78);
+  --connector-dot: #f0b963;
+  --marker-bg: rgba(34, 16, 22, 0.75);
+  --modal-bg: linear-gradient(145deg, rgba(32, 22, 26, 0.94), rgba(20, 14, 17, 0.92));
+
+  --footer-bg: #170d11;
+  --footer-ink: #f4e6eb;
+  --footer-muted: #d6c5cb;
+  --footer-border: rgba(240, 185, 99, 0.35);
+}
+
+.site.dark-site .hero-glass-box {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.78);
+}
+
+.site.dark-site .center-heading,
+.site.dark-site .banner-glass,
+.site.dark-site .home-portal.centered .glass-panel,
+.site.dark-site .scenic-band.centered .glass-panel {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+/* Keep card text crisp over near-transparent dark-mode cards */
+.site.dark-site .glass-panel,
+.site.dark-site .glass-card,
+.site.dark-site .type-card,
+.site.dark-site .news-row-card,
+.site.dark-site .event-card,
+.site.dark-site .dojo-card,
+.site.dark-site .recognition-card,
+.site.dark-site .editorial-card,
+.site.dark-site .org-card,
+.site.dark-site .tier-card,
+.site.dark-site .banner-glass,
+.site.dark-site .accordion {
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+
+.wrap {
+  width: min(100% - 64px, 1280px);
+  margin-inline: auto;
+}
+
+.one-line {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}

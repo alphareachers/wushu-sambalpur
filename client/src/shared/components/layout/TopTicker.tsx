@@ -1,0 +1,80 @@
+import { useState } from 'react'
+import { tickerSettings } from '../../../config/siteSettings'
+import type { Entry } from '../../../data'
+import { contentService } from '../../../services/contentService'
+import { href } from '../../utils/routing'
+import { ItemModal } from '../modals/ItemModal'
+
+export function TopTicker() {
+  const [tickerNews, setTickerNews] = useState<Entry | null>(null)
+
+  const tickerEntries: { id: string; text: string; news?: Entry; to?: string }[] = [
+    ...contentService.getNewsSorted().map((item) => ({
+      id: `ticker-news-${item.id}`,
+      text: item.date ? `${item.date}: ${item.title}` : item.title,
+      news: item,
+    })),
+    ...contentService
+      .getListings('events')
+      .filter((event) => event.registration)
+      .map((event) => ({
+        id: `ticker-event-${event.id}`,
+        text: `Registration Open: ${event.title}${event.date ? ` (${event.date})` : ''}`,
+        to: 'events',
+      })),
+    ...tickerSettings.extraItems.map((text, idx) => ({
+      id: `ticker-extra-${idx}`,
+      text,
+      to: 'news',
+    })),
+  ]
+
+  return (
+    <>
+      <div className="top" aria-label="District updates bar">
+        {tickerSettings.enabled && tickerEntries.length > 0 ? (
+          <div className="wrap ticker-bar">
+            <span className="ticker-badge">{tickerSettings.label}</span>
+            <div className="ticker-viewport">
+              <div className="ticker-track">
+                {[0, 1].map((copy) => (
+                  <div className="ticker-group" key={copy} aria-hidden={copy === 1 || undefined}>
+                    {tickerEntries.map((entryItem) =>
+                      entryItem.news ? (
+                        <button
+                          key={`${copy}-${entryItem.id}`}
+                          type="button"
+                          className="ticker-link"
+                          tabIndex={copy === 1 ? -1 : undefined}
+                          onClick={() => setTickerNews(entryItem.news ?? null)}
+                        >
+                          {entryItem.text}
+                        </button>
+                      ) : (
+                        <a
+                          key={`${copy}-${entryItem.id}`}
+                          className="ticker-link"
+                          tabIndex={copy === 1 ? -1 : undefined}
+                          href={href(entryItem.to ?? 'news')}
+                        >
+                          {entryItem.text}
+                        </a>
+                      ),
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="wrap flex flex-wrap items-center justify-between gap-x-4">
+            <span>Sambalpur District, Odisha, India</span>
+            <span>Official District Association</span>
+          </div>
+        )}
+      </div>
+
+      <ItemModal group="news" item={tickerNews} onClose={() => setTickerNews(null)} />
+    </>
+  )
+}

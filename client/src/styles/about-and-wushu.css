@@ -1,0 +1,220 @@
+/* Story pages (About Us & About Wushu) */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-block: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.timeline-era {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glass-accent);
+  margin-bottom: 6px;
+}
+
+.pathway-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.vmv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.pillars-grid .glass-card,
+.story-grid .glass-card,
+.values-grid .glass-card,
+.pathway-grid .glass-card,
+.timeline .glass-card {
+  text-align: center;
+}
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Evolution Milestone Timeline */
+.milestone-timeline {
+  position: relative;
+  display: grid;
+  gap: 22px;
+  width: min(900px, 100%);
+  margin-inline: auto;
+  padding-left: 30px;
+}
+
+.milestone-timeline::before {
+  content: '';
+  position: absolute;
+  left: 19px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--connector-dot), var(--glass-sub-accent), var(--connector-dot));
+}
+
+.milestone-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.milestone-marker {
+  position: absolute;
+  left: -30px;
+  top: 22px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--marker-bg);
+  border: 2px solid var(--connector-dot);
+  box-shadow: 0 0 0 5px rgba(166, 28, 60, 0.14);
+  backdrop-filter: blur(10px);
+  z-index: 1;
+}
+
+.milestone-marker span {
+  font: 800 14px/1 'Barlow Condensed', sans-serif;
+  color: var(--glass-accent);
+}
+
+.milestone-card {
+  margin-left: 24px;
+  padding: clamp(18px, 2.6vw, 24px);
+}
+
+.milestone-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.milestone-year {
+  font: 800 13px/1 Inter, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--glass-accent);
+}
+
+/* 4 Types of Wushu */
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.type-card {
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-ink);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.type-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--glass-accent);
+}
+
+.type-image {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background-position: center 24%;
+  background-size: cover;
+  padding: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+}
+
+.type-badge {
+  font: 800 22px/1 'Barlow Condensed', sans-serif;
+  color: #f4c17a;
+  background: rgba(18, 12, 15, 0.72);
+  border: 1px solid rgba(244, 193, 122, 0.45);
+  border-radius: 8px;
+  padding: 5px 10px;
+  backdrop-filter: blur(8px);
+}
+
+.type-body {
+  padding: 20px;
+}
+
+.type-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--glass-sub-accent);
+  margin-bottom: 4px;
+}
+
+.type-body p:last-child {
+  color: var(--glass-muted);
+  font-size: 14px;
+}
+
+.story-hero-band {
+  padding-block: 18px clamp(32px, 4vw, 48px);
+}
+
+.story-hero-band .scenic-band {
+  min-height: 0;
+  padding-block: 0 24px;
+  border-bottom: 0;
+  background-image: none !important;
+}
+
+.story-hero-band .scenic-band .glass-panel {
+  padding-top: 0;
+}
+
+.story-hero-band .scenic-band h2 {
+  font-size: clamp(32px, 3.8vw, 44px);
+}
+
+.story-hero-band .scenic-band::before {
+  display: none;
+}
+
+.inner-content {
+  min-height: 360px;
+  padding-top: 18px;
+}
+
+.section-subhead {
+  font-size: clamp(20px, 2vw, 26px);
+}

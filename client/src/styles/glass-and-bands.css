@@ -1,0 +1,189 @@
+/* Theme-Aware Background Image Sections + Translucent Glassmorphism */
+.backdrop-section,
+.scenic-band,
+.home-portal {
+  position: relative;
+  isolation: isolate;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--glass-ink);
+}
+
+.backdrop-section::before,
+.scenic-band::before,
+.home-portal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.backdrop-section::before {
+  background: var(--scrim-section);
+}
+
+.scenic-band::before,
+.home-portal::before {
+  background: var(--scrim-portal);
+}
+
+.backdrop-section > *,
+.scenic-band > *,
+.home-portal > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Light Mode: replace all section background photos via opaque ::before gradients so every band looks distinct */
+.site:not(.dark-site) .hero {
+  background: linear-gradient(135deg, #ffd8b4 0%, #fff9f2 48%, #c7eed5 100%);
+}
+
+.site:not(.dark-site) .hero-image,
+.site:not(.dark-site) .hero-shade {
+  display: none;
+}
+
+.site:not(.dark-site) .backdrop-section,
+.site:not(.dark-site) .home-portal,
+.site:not(.dark-site) .scenic-band {
+  --light-bg: linear-gradient(135deg, #fde8d6 0%, #ffffff 50%, #d8f3e2 100%);
+}
+
+.site:not(.dark-site) .backdrop-section::before,
+.site:not(.dark-site) .home-portal::before,
+.site:not(.dark-site) .scenic-band::before {
+  background: var(--light-bg);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 1):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #ffe4c9 0%, #fffaf5 50%, #fad8e2 100%);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 2):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #d7e8ff 0%, #f8fbff 50%, #cdeee8 100%);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 3):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #faecc8 0%, #fffdf6 50%, #dcf2d2 100%);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 4):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #fbdbe5 0%, #fff9fb 50%, #ffe6cc 100%);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 5):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #d2f0de 0%, #f7fcf9 50%, #dbe8ff 100%);
+}
+
+.site:not(.dark-site) main > section:nth-of-type(6n + 6):not(.hero):not(.sponsor-band) {
+  --light-bg: linear-gradient(135deg, #e9ddff 0%, #faf8ff 50%, #ffe3ca 100%);
+}
+
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 1),
+.site:not(.dark-site) .story-wrapper .story-hero-band {
+  --light-bg: linear-gradient(135deg, #ffe2c6 0%, #fffaf5 50%, #d5f2df 100%);
+}
+
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 2) {
+  --light-bg: linear-gradient(135deg, #d9e9ff 0%, #f9fbff 50%, #fadce6 100%);
+}
+
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 3) {
+  --light-bg: linear-gradient(135deg, #d3f1df 0%, #f8fcf9 50%, #fbedc9 100%);
+}
+
+.site:not(.dark-site) .story-wrapper .backdrop-section:nth-of-type(4n + 4) {
+  --light-bg: linear-gradient(135deg, #eadfff 0%, #fbf9ff 50%, #ffe0c4 100%);
+}
+
+.site:not(.dark-site) .inner-content.backdrop-section {
+  --light-bg: linear-gradient(135deg, #dcebff 0%, #fbfdff 48%, #d6f3e2 100%);
+}
+
+.backdrop-section {
+  padding-block: clamp(28px, 3.8vw, 48px);
+  border-bottom: 1px solid var(--line);
+}
+
+.scenic-band,
+.home-portal {
+  min-height: 220px;
+  display: grid;
+  align-items: center;
+  padding-block: clamp(20px, 2.8vw, 34px);
+  border-bottom: 1px solid var(--line);
+}
+
+.glass-panel,
+.glass-card,
+.glass-panel-sm {
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: 16px;
+  color: var(--glass-ink);
+}
+
+.glass-panel {
+  padding: clamp(18px, 2.5vw, 26px);
+}
+
+.glass-panel p:not(.section-label) {
+  color: var(--glass-muted);
+  font-size: 14px;
+  max-width: 60ch;
+}
+
+.glass-panel .btn {
+  margin-top: 12px;
+}
+
+.home-portal.centered .glass-panel,
+.scenic-band.centered .glass-panel {
+  width: min(720px, 100%);
+  margin-inline: auto;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  text-align: center;
+}
+
+.home-portal.centered .glass-panel p:not(.section-label),
+.scenic-band.centered .glass-panel p:not(.section-label) {
+  margin-inline: auto;
+}
+
+.glass-card {
+  padding: 16px 18px;
+  background: var(--glass-card-bg);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--glass-accent);
+}
+
+.glass-card > span {
+  font: 800 26px/1 'Barlow Condensed', sans-serif;
+  color: var(--glass-accent);
+}
+
+.glass-card p {
+  color: var(--glass-muted);
+  font-size: 14px;
+}
+
+.compact-jump {
+  padding: 14px 16px;
+  font-size: 14.5px;
+}

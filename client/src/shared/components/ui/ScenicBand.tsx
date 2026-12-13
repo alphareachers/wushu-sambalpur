@@ -1,0 +1,27 @@
+import type { ReactNode } from 'react'
+
+export function ScenicBand({
+  id,
+  image,
+  eyebrow,
+  title,
+  children,
+}: {
+  id?: string
+  image: string
+  eyebrow: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <section id={id} className="scenic-band centered" style={{ backgroundImage: `url(${image})` }}>
+      <div className="wrap">
+        <div className="glass-panel">
+          <p className="section-label">{eyebrow}</p>
+          <h2>{title}</h2>
+          {children}
+        </div>
+      </div>
+    </section>
+  )
+}

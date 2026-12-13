@@ -1,0 +1,208 @@
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+  .ticker-viewport {
+    overflow-x: auto;
+  }
+  .ticker-group[aria-hidden='true'] {
+    display: none;
+  }
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1220px) {
+  .scroll-dots {
+    right: 8px;
+  }
+  .header-inner {
+    position: relative;
+  }
+  .menu-button {
+    display: inline-flex;
+  }
+  nav {
+    display: none;
+  }
+  nav.open {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    max-height: 70vh;
+    overflow: auto;
+    gap: 0;
+    padding: 10px 18px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 32px rgba(10, 5, 8, 0.25);
+  }
+  .dropdown {
+    position: static;
+    max-width: none;
+    border: 0;
+    border-left: 2px solid var(--accent);
+    box-shadow: none;
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 960px) {
+  .sponsor-inner {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .sponsor-strip-frame {
+    width: 100%;
+    max-width: 100%;
+  }
+  .sponsor-strip-frame img {
+    object-position: center;
+    max-height: 64px;
+  }
+  .story-grid,
+  .timeline,
+  .tier-grid,
+  .pathway-grid,
+  .values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .news-list > *,
+  .event-grid > *,
+  .gallery-grid > *,
+  .recognition-grid > *,
+  .testimonials-grid > *,
+  .listing-grid > * {
+    flex: 0 1 calc((100% - var(--grid-gap)) / 2);
+  }
+  .news-list[data-count='1'] > *,
+  .event-grid[data-count='1'] > *,
+  .gallery-grid[data-count='1'] > *,
+  .recognition-grid[data-count='1'] > *,
+  .testimonials-grid[data-count='1'] > *,
+  .listing-grid[data-count='1'] > *,
+  .dojo-grid[data-count='1'] > * {
+    flex: 0 1 min(540px, 100%);
+  }
+  .tier-grid[data-count='1'] {
+    grid-template-columns: minmax(0, 380px);
+    justify-content: center;
+  }
+  .vmv-grid,
+  .dojo-grid,
+  .championship-spotlight,
+  .contact-grid,
+  .events-calendar-panel {
+    grid-template-columns: 1fr;
+  }
+  .org-tree-canvas {
+    justify-content: flex-start;
+  }
+  .org-tree-list {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+  }
+  .org-children {
+    padding-top: 12px;
+    padding-left: 18px;
+    border-left: 2px solid var(--connector-color);
+  }
+  .org-children::before,
+  .org-children > .org-tree-item::before,
+  .org-children > .org-tree-item::after {
+    display: none;
+  }
+  .org-tree-item {
+    padding-top: 0;
+    align-items: stretch;
+    width: 100%;
+  }
+  .org-card,
+  .org-root {
+    width: 100%;
+  }
+  .map-frame-wrap {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+@media (max-width: 640px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .brand-logo {
+    width: 52px;
+    height: 52px;
+  }
+  .story-grid,
+  .timeline,
+  .type-grid,
+  .pillars-grid,
+  .tier-grid,
+  .tier-grid[data-count],
+  .pathway-grid,
+  .values-grid,
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .news-list > *,
+  .news-list[data-count] > *,
+  .event-grid > *,
+  .event-grid[data-count] > *,
+  .gallery-grid > *,
+  .gallery-grid[data-count] > *,
+  .dojo-grid > *,
+  .dojo-grid[data-count] > *,
+  .recognition-grid > *,
+  .recognition-grid[data-count] > *,
+  .testimonials-grid > *,
+  .testimonials-grid[data-count] > *,
+  .listing-grid > *,
+  .listing-grid[data-count] > * {
+    flex: 1 1 100%;
+  }
+  .news-row-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+  .news-row-thumb {
+    width: 76px;
+  }
+  .milestone-timeline {
+    padding-left: 24px;
+  }
+  .milestone-timeline::before {
+    left: 14px;
+  }
+  .milestone-marker {
+    left: -24px;
+    width: 30px;
+    height: 30px;
+  }
+  .milestone-card {
+    margin-left: 18px;
+  }
+  .story-grid {
+    margin-block: 0;
+  }
+  .list-mode .event-card {
+    grid-template-columns: 1fr;
+  }
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+  .impact-strip .stat-grid > div {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--impact-border);
+  }
+  .map-frame-wrap {
+    aspect-ratio: 4 / 3;
+  }
+  .scroll-dots {
+    display: none;
+  }
+}

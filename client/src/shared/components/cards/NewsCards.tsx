@@ -1,0 +1,41 @@
+import { useState } from 'react'
+import type { Entry } from '../../../data'
+import { gridCount } from '../../utils/routing'
+import { ItemModal } from '../modals/ItemModal'
+import { MediaImage } from '../ui/MediaHelpers'
+
+export function NewsCards({ items }: { items: Entry[] }) {
+  const [activeItem, setActiveItem] = useState<Entry | null>(null)
+
+  return (
+    <>
+      <div className="news-list" data-count={gridCount(items.length)}>
+        {items.map((item) => (
+          <button
+            type="button"
+            key={item.id}
+            className="news-row-card"
+            onClick={() => setActiveItem(item)}
+          >
+            {item.image && (
+              <div className="news-row-thumb">
+                <MediaImage media={item.image} className="news-thumb-img" />
+              </div>
+            )}
+            <div className="news-row-main">
+              <div className="news-row-top">
+                {item.date && <span className="record-date">{item.date}</span>}
+              </div>
+              <h3>{item.title}</h3>
+              {item.summary && <p className="one-line">{item.summary}</p>}
+            </div>
+            <span className="news-row-cta" aria-hidden="true">
+              Read ↗
+            </span>
+          </button>
+        ))}
+      </div>
+      <ItemModal group="news" item={activeItem} onClose={() => setActiveItem(null)} />
+    </>
+  )
+}
