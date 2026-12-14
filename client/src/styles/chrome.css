@@ -163,7 +163,7 @@ footer .brand-logo {
 }
 
 nav {
-  gap: clamp(8px, 1vw, 16px);
+  gap: clamp(2px, 0.45vw, 7px);
   font-size: 13.5px;
   font-weight: 600;
 }
@@ -176,11 +176,47 @@ nav a,
   align-items: center;
 }
 
-nav a[aria-current],
+nav > a,
+.nav-trigger {
+  min-height: 36px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
 nav a:hover,
 .nav-trigger[aria-expanded="true"],
 .nav-trigger:hover {
   color: var(--accent);
+}
+
+.site:not(.dark-site) nav > a:hover:not([aria-current="page"]),
+.site:not(.dark-site) .nav-trigger:hover:not([data-active="true"]),
+.site:not(.dark-site) .nav-trigger[aria-expanded="true"]:not([data-active="true"]) {
+  background: rgba(220, 235, 255, 0.72);
+  border-color: rgba(113, 153, 216, 0.35);
+}
+
+nav > a[aria-current="page"],
+.nav-trigger[data-active="true"] {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  border-color: var(--gold);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(20, 45, 78, 0.18);
+}
+
+.dark-site nav > a[aria-current="page"],
+.dark-site .nav-trigger[data-active="true"] {
+  background: rgba(166, 28, 60, 0.32);
+  color: #ffd584;
+  border-color: rgba(240, 185, 99, 0.5);
+  box-shadow: none;
 }
 
 .nav-group {
@@ -203,7 +239,7 @@ nav a:hover,
   -webkit-backdrop-filter: blur(20px) saturate(165%);
   border: 1px solid rgba(23, 59, 112, 0.18);
   border-radius: 12px;
-  padding: 8px 14px;
+  padding: 8px;
   box-shadow: 0 18px 42px rgba(20, 45, 78, 0.16);
 }
 
@@ -218,6 +254,14 @@ nav a:hover,
 
 .dropdown a {
   display: flex;
+  padding: 0 10px;
+  border-radius: 8px;
+}
+
+.dropdown a[aria-current="page"] {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  font-weight: 700;
 }
 
 .header-actions {

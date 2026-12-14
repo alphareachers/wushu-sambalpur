@@ -61,41 +61,51 @@ export function SiteHeader({
         <div className="wrap header-inner">
           <Brand />
           <nav id="main-nav" aria-label="Main navigation" className={menu ? "open" : ""}>
-            {navLinks.map(([key, ...children]) =>
-              children.length ? (
-                <div className="nav-group" key={key}>
-                  <button
-                    className="nav-trigger"
-                    aria-expanded={dropdown === key}
-                    aria-controls={`dropdown-${key}`}
-                    onClick={(e) => {
-                      triggerRef.current = e.currentTarget;
-                      onSetDropdown(dropdown === key ? "" : key);
-                    }}
-                  >
-                    {pageTitles[key] || key}
-                    <Icon kind="more" />
-                  </button>
-                  <div id={`dropdown-${key}`} className="dropdown" hidden={dropdown !== key}>
-                    {children.map((child) => {
-                      const [label, path] = child.split("|");
-                      return (
-                        <Link
-                          key={path}
-                          to={routePath(path)}
-                          onClick={() => {
-                            onSetDropdown("");
-                            onSetMenu(false);
-                          }}
-                          aria-current={route === routePath(path) ? "page" : undefined}
-                        >
-                          {label}
-                        </Link>
-                      );
-                    })}
+            {navLinks.map(([key, ...children]) => {
+              if (children.length) {
+                const hasActiveChild = children.some((child) => {
+                  const [, path] = child.split("|");
+                  return page === path || route === routePath(path);
+                });
+                return (
+                  <div className="nav-group" key={key}>
+                    <button
+                      className="nav-trigger"
+                      aria-expanded={dropdown === key}
+                      aria-controls={`dropdown-${key}`}
+                      data-active={hasActiveChild ? "true" : undefined}
+                      onClick={(e) => {
+                        triggerRef.current = e.currentTarget;
+                        onSetDropdown(dropdown === key ? "" : key);
+                      }}
+                    >
+                      {pageTitles[key] || key}
+                      <Icon kind="more" />
+                    </button>
+                    <div id={`dropdown-${key}`} className="dropdown" hidden={dropdown !== key}>
+                      {children.map((child) => {
+                        const [label, path] = child.split("|");
+                        const isChildActive = page === path || route === routePath(path);
+                        return (
+                          <Link
+                            key={path}
+                            to={routePath(path)}
+                            onClick={() => {
+                              onSetDropdown("");
+                              onSetMenu(false);
+                            }}
+                            aria-current={isChildActive ? "page" : undefined}
+                          >
+                            {label}
+                          </Link>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ) : (
+                );
+              }
+
+              return (
                 <Link
                   key={key}
                   to={routePath(key)}
@@ -107,8 +117,8 @@ export function SiteHeader({
                 >
                   {pageTitles[key]}
                 </Link>
-              ),
-            )}
+              );
+            })}
           </nav>
           <div className="header-actions">
             <button
