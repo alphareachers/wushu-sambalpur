@@ -1,7 +1,5 @@
-import type { GalleryAlbum, Media } from "../../types";
+import type { GalleryAlbum } from "../../types";
 import { arena, sparring } from "../media";
-
-const tournamentsMediaSet: Media[] = [arena, sparring];
 
 export const tournamentsGallery: GalleryAlbum[] = [
   {
@@ -12,7 +10,10 @@ export const tournamentsGallery: GalleryAlbum[] = [
     eventId: "district-championship",
     date: "2027-02-18",
     image: arena,
-    media: tournamentsMediaSet,
+    media: [
+      { id: "district-championship-1-photo-1", ...arena },
+      { id: "district-championship-1-photo-2", ...sparring },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
   {
@@ -23,7 +24,10 @@ export const tournamentsGallery: GalleryAlbum[] = [
     eventId: "district-championship",
     date: "2027-02-18",
     image: sparring,
-    media: tournamentsMediaSet,
+    media: [
+      { id: "district-championship-2-photo-1", ...arena },
+      { id: "district-championship-2-photo-2", ...sparring },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
 ];

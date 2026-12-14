@@ -1,7 +1,5 @@
-import type { GalleryAlbum, Media } from "../../types";
+import type { GalleryAlbum } from "../../types";
 import { judges, taolu } from "../media";
-
-const workshopsMediaSet: Media[] = [judges, taolu];
 
 export const workshopsGallery: GalleryAlbum[] = [
   {
@@ -12,7 +10,10 @@ export const workshopsGallery: GalleryAlbum[] = [
     eventId: "referee-workshop",
     date: "2027-02-02",
     image: judges,
-    media: workshopsMediaSet,
+    media: [
+      { id: "referee-workshop-1-photo-1", ...judges },
+      { id: "referee-workshop-1-photo-2", ...taolu },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
   {
@@ -23,7 +24,10 @@ export const workshopsGallery: GalleryAlbum[] = [
     eventId: "referee-workshop",
     date: "2027-02-02",
     image: taolu,
-    media: workshopsMediaSet,
+    media: [
+      { id: "referee-workshop-2-photo-1", ...judges },
+      { id: "referee-workshop-2-photo-2", ...taolu },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
 ];

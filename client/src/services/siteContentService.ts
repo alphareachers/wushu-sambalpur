@@ -117,8 +117,11 @@ export async function getEnquiryTopics(): Promise<EnquiryTopic[]> {
   return enquiryTopics;
 }
 
-export async function getEntryById(group: string, id?: string): Promise<ContentRecord | undefined> {
+export async function getEntryById(
+  group: ContentArea,
+  id?: string,
+): Promise<ContentRecord | undefined> {
   if (!id || !hasPermission(visitorSubject, "public.view")) return undefined;
   if (!Object.prototype.hasOwnProperty.call(entryFinders, group)) return undefined;
-  return entryFinders[group as ContentArea](id);
+  return entryFinders[group](id);
 }

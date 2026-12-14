@@ -5,6 +5,10 @@ export type Media = {
   captions?: string;
 };
 
+export type GalleryMediaItem = Media & {
+  id: string;
+};
+
 export type MedalTier = "International" | "National" | "State";
 
 export type MedalRecord = {
@@ -73,7 +77,7 @@ export type GalleryAlbum = {
   eventId?: string;
   date: string;
   image: Media;
-  media: Media[];
+  media: GalleryMediaItem[];
   summary: string;
 };
 

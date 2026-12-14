@@ -1,7 +1,5 @@
-import type { GalleryAlbum, Media } from "../../types";
+import type { GalleryAlbum } from "../../types";
 import { camp, training } from "../media";
-
-const campsMediaSet: Media[] = [camp, training];
 
 export const campsGallery: GalleryAlbum[] = [
   {
@@ -12,7 +10,10 @@ export const campsGallery: GalleryAlbum[] = [
     eventId: "winter-camp",
     date: "2027-01-12",
     image: camp,
-    media: campsMediaSet,
+    media: [
+      { id: "winter-camp-1-photo-1", ...camp },
+      { id: "winter-camp-1-photo-2", ...training },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
   {
@@ -23,7 +24,10 @@ export const campsGallery: GalleryAlbum[] = [
     eventId: "winter-camp",
     date: "2027-01-12",
     image: training,
-    media: campsMediaSet,
+    media: [
+      { id: "winter-camp-2-photo-1", ...camp },
+      { id: "winter-camp-2-photo-2", ...training },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
 ];

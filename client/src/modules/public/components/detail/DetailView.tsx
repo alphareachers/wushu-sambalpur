@@ -8,19 +8,18 @@ import { RecordFields } from "../../../../shared/components/ui/RecordFields";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount, routePath } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
-import type { ContentRecord } from "../../../../types";
+import type { ContentArea, ContentRecord } from "../../../../types";
 import { AlbumMedia } from "../gallery/AlbumMedia";
 import { RelatedLinks } from "./RelatedLinks";
 
-const mediaLabels: Record<string, string> = {
+const mediaLabels: Record<ContentArea, string> = {
   events: "Camp / Event image",
   gallery: "Album cover",
   news: "Dispatch photograph",
   achievements: "Supporting photograph",
   dojos: "Dojo photograph",
   members: "Portrait",
-  leadership: "Portrait",
-  documents: "Document preview",
+  recognitions: "Recognition emblem",
 };
 
 export function DetailView({
@@ -30,7 +29,7 @@ export function DetailView({
   sub = false,
   parent,
 }: {
-  group: string;
+  group: ContentArea;
   item?: ContentRecord;
   video?: boolean;
   sub?: boolean;

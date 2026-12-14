@@ -54,12 +54,15 @@ describe("domain content integrity", () => {
     }
   });
 
-  it("links every gallery album to an existing event", () => {
+  it("links every gallery album to an existing event and unique media ids", () => {
     const eventIds = new Set(events.map((e) => e.id));
     for (const album of gallery) {
       if (album.eventId) {
         expect(eventIds.has(album.eventId)).toBe(true);
       }
+      const mediaIds = album.media.map((media) => media.id);
+      expect(mediaIds.every((id) => id.length > 0)).toBe(true);
+      expect(new Set(mediaIds).size).toBe(mediaIds.length);
     }
   });
 

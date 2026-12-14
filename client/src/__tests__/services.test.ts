@@ -92,7 +92,7 @@ describe("async content services", () => {
 
     const lookedUp = await getEntryById("news", (await getNews())[0].id);
     expect(lookedUp?.id).toBe((await getNews())[0].id);
-    expect(await getEntryById("unknown-group", "any-id")).toBeUndefined();
+    expect(await getEntryById("unknown-group" as never, "any-id")).toBeUndefined();
     expect(await getEntryById("news", undefined)).toBeUndefined();
   });
 

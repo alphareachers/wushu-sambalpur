@@ -1,7 +1,5 @@
-import type { GalleryAlbum, Media } from "../../types";
+import type { GalleryAlbum } from "../../types";
 import { dojo, traditional } from "../media";
-
-const otherActivitiesMediaSet: Media[] = [traditional, dojo];
 
 export const otherActivitiesGallery: GalleryAlbum[] = [
   {
@@ -12,7 +10,10 @@ export const otherActivitiesGallery: GalleryAlbum[] = [
     eventId: "sports-day",
     date: "2026-08-29",
     image: traditional,
-    media: otherActivitiesMediaSet,
+    media: [
+      { id: "sports-day-1-photo-1", ...traditional },
+      { id: "sports-day-1-photo-2", ...dojo },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
   {
@@ -23,7 +24,10 @@ export const otherActivitiesGallery: GalleryAlbum[] = [
     eventId: "sports-day",
     date: "2026-08-29",
     image: dojo,
-    media: otherActivitiesMediaSet,
+    media: [
+      { id: "sports-day-2-photo-1", ...traditional },
+      { id: "sports-day-2-photo-2", ...dojo },
+    ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
   },
 ];

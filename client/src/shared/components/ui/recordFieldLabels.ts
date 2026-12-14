@@ -1,6 +1,6 @@
 import type { ContentArea } from "../../../types";
 
-export const fields: Record<ContentArea | "affiliations" | "documents", [string, string][]> = {
+export const fields: Record<ContentArea, [string, string][]> = {
   events: [
     ["Camp / Event name", "title"],
     ["Category", "category"],
@@ -40,15 +40,6 @@ export const fields: Record<ContentArea | "affiliations" | "documents", [string,
     ["Organisation", "title"],
     ["Recognition / Affiliation Details", "summary"],
   ],
-  affiliations: [
-    ["Organisation", "title"],
-    ["Affiliation details", "summary"],
-  ],
-  documents: [
-    ["Document title", "title"],
-    ["Publication date", "date"],
-  ],
 };
 
-export const fieldsFor = (group: string) =>
-  fields[(group === "leadership" ? "members" : group) as keyof typeof fields] ?? [];
+export const fieldsFor = (group: ContentArea) => fields[group] ?? [];

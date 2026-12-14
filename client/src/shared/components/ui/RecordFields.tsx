@@ -1,5 +1,5 @@
 import { getEvents } from "../../../services/eventsService";
-import type { ContentRecord, EventItem, Media } from "../../../types";
+import type { ContentArea, ContentRecord, EventItem, Media } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatDate, formatDateRange } from "../../utils/dates";
 import { fieldsFor } from "./recordFieldLabels";
@@ -18,7 +18,7 @@ export function RecordFields({
   item,
   events,
 }: {
-  group: string;
+  group: ContentArea;
   item?: ContentRecord;
   events?: EventItem[];
 }) {

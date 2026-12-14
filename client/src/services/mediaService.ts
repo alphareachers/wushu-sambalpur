@@ -16,14 +16,16 @@ export function getImageUrl(fileName: string): string {
   return `${base}/${cleanPath}`;
 }
 
-export function resolveMedia(media: Media): Media {
+export function resolveMedia<T extends Media>(media: T): T {
   return {
     ...media,
     src: getImageUrl(media.src),
   };
 }
 
-export function resolveRecordMedia<T extends { image?: Media; media?: Media[] }>(record: T): T {
+export function resolveRecordMedia<
+  T extends { image?: Media; media?: Array<Media & { id?: string }> },
+>(record: T): T {
   return {
     ...record,
     ...(record.image ? { image: resolveMedia(record.image) } : {}),

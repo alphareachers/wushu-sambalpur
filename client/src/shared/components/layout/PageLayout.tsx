@@ -3,6 +3,7 @@ import { Outlet, useLocation, useParams } from "react-router-dom";
 import { getPageMedia } from "../../../services/mediaService";
 import { getEntryById } from "../../../services/siteContentService";
 import { pageTitles, siteName } from "../../constants/navigation";
+import type { ContentArea } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { pageKeyFromPathname } from "../../utils/routing";
 import { AsyncStatus } from "../ui/AsyncStatus";
@@ -13,6 +14,15 @@ import { SiteHeader } from "./SiteHeader";
 import { TopTicker } from "./TopTicker";
 
 const THEME_STORAGE_KEY = "wushu-sambalpur-theme";
+const CONTENT_AREAS = new Set<ContentArea>([
+  "news",
+  "events",
+  "gallery",
+  "achievements",
+  "dojos",
+  "members",
+  "recognitions",
+]);
 
 function getInitialDarkMode(): boolean {
   try {
@@ -54,10 +64,11 @@ export function PageLayout() {
   const rawKey = pageKeyFromPathname(pathname);
   const isKnownPage = Object.prototype.hasOwnProperty.call(pageTitles, rawKey);
   const page = isKnownPage ? rawKey : "not-found";
+  const detailArea = CONTENT_AREAS.has(page as ContentArea) ? (page as ContentArea) : undefined;
 
   const entryState = useAsyncData(
-    () => (id && isKnownPage ? getEntryById(page, id) : Promise.resolve(undefined)),
-    [page, id, isKnownPage],
+    () => (id && detailArea ? getEntryById(detailArea, id) : Promise.resolve(undefined)),
+    [detailArea, id],
   );
   const pageMediaState = useAsyncData(
     () => getPageMedia(isKnownPage ? page : "about"),

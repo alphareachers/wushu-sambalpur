@@ -7,6 +7,7 @@ export type {
   Dojo,
   EventItem,
   GalleryAlbum,
+  GalleryMediaItem,
   MedalRecord,
   MedalTier,
   MedalWinner,

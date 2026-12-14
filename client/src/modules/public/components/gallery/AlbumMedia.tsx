@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
-import type { Media } from "../../../../types";
+import type { GalleryMediaItem } from "../../../../types";
 import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { gridCount } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
 
-export function AlbumMedia({ media, video }: { media: Media[]; video: boolean }) {
+export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video: boolean }) {
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
@@ -19,7 +19,7 @@ export function AlbumMedia({ media, video }: { media: Media[]; video: boolean })
         <div className="listing-grid mt-5" data-count={gridCount(photos.length)}>
           {photos.map((photo, i) => (
             <button
-              key={`${photo.src}-${i}`}
+              key={photo.id}
               className="media-button"
               aria-label={`Enlarge image ${i + 1}: ${photo.alt}`}
               onClick={(e) => {
@@ -44,14 +44,8 @@ export function AlbumMedia({ media, video }: { media: Media[]; video: boolean })
       {!photos.length && !videos.length && (
         <p className="mt-4">No media has been published for this album.</p>
       )}
-      {videos.map((file, i) => (
-        <video
-          key={`${file.src}-${i}`}
-          className="video-layout"
-          controls
-          src={file.src}
-          aria-label={file.alt}
-        >
+      {videos.map((file) => (
+        <video key={file.id} className="video-layout" controls src={file.src} aria-label={file.alt}>
           <track
             default
             kind="captions"
