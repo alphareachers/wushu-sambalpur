@@ -48,32 +48,6 @@ export function ActivitySections(props: ActivitySectionsProps) {
   );
   return (
     <>
-      {populatedTypes.length > 1 && (
-        <div
-          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 mb-8"
-          aria-label="Browse by activity type"
-          style={
-            populatedTypes.length < 4
-              ? { gridTemplateColumns: `repeat(${populatedTypes.length}, minmax(0, 1fr))` }
-              : undefined
-          }
-        >
-          {populatedTypes.map((type) => (
-            <button
-              key={type}
-              type="button"
-              className="glass-card compact-jump text-center font-bold"
-              onClick={() => {
-                const heading = document.getElementById(`activity-${type}`);
-                heading?.focus({ preventScroll: true });
-                heading?.scrollIntoView({ block: "start" });
-              }}
-            >
-              {type} <span aria-hidden="true">→</span>
-            </button>
-          ))}
-        </div>
-      )}
       {!props.items.length && (
         <Empty>No results match this view. Try another category or filter.</Empty>
       )}
@@ -94,17 +68,17 @@ export function ActivitySections(props: ActivitySectionsProps) {
             eventGroups.set(key, bucket);
           }
           return (
-            <section key={type} className="mb-10" aria-labelledby={`activity-${type}`}>
+            <section key={type} className="activity-group" aria-labelledby={`activity-${type}`}>
               <h2
                 id={`activity-${type}`}
                 tabIndex={-1}
-                className="section-subhead text-center mb-5 scroll-mt-28"
+                className="section-subhead activity-group-heading"
               >
                 {type}
               </h2>
               {[...eventGroups].map(([key, event]) => (
-                <section key={key} className="mb-6">
-                  <h3 className="text-center mb-4">{event.title}</h3>
+                <section key={key} className="activity-event-group">
+                  <h3 className="activity-event-heading">{event.title}</h3>
                   <Cards group="gallery" items={event.items} />
                 </section>
               ))}
@@ -114,11 +88,11 @@ export function ActivitySections(props: ActivitySectionsProps) {
 
         const matches = props.items.filter((item) => activityType(item, "events", events) === type);
         return (
-          <section key={type} className="mb-10" aria-labelledby={`activity-${type}`}>
+          <section key={type} className="activity-group" aria-labelledby={`activity-${type}`}>
             <h2
               id={`activity-${type}`}
               tabIndex={-1}
-              className="section-subhead text-center mb-5 scroll-mt-28"
+              className="section-subhead activity-group-heading"
             >
               {type}
             </h2>
