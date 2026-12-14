@@ -93,4 +93,18 @@ export const pageBanners: Record<string, PageBannerSpec> = {
     backdropKey: "arena",
     subtitle: "Connect with Sambalpur Wushu District Association for camps, dojos, and trials.",
   },
+  login: {
+    id: "banner-login",
+    bannerKey: "judges",
+    lightBannerKey: "lightWave",
+    backdropKey: "dojo",
+    subtitle: "Role-selected portal access for the Sambalpur Wushu District Association.",
+  },
+  admin: {
+    id: "banner-admin",
+    bannerKey: "arena",
+    lightBannerKey: "lightHero",
+    backdropKey: "judges",
+    subtitle: "Permission-checked workspace for District Administration.",
+  },
 };

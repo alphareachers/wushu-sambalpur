@@ -9,6 +9,7 @@ import type { ContentArea, ContentRecord } from "../types";
 
 export * from "./about";
 export { aboutPageContent } from "./aboutContent";
+export { authContent } from "./authContent";
 export {
   achievementHighlight,
   achievements,

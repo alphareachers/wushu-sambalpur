@@ -1,0 +1,178 @@
+/* Staff Login Portal Selection & Admin Workspace */
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.portal-grid {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.portal-card {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+  color: var(--glass-ink);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+
+.portal-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--glass-accent);
+}
+
+.portal-card.is-selected {
+  border-color: var(--pill-active-border);
+  box-shadow: 0 0 0 3px var(--selected-ring);
+}
+
+.portal-card.is-disabled-portal {
+  opacity: 0.78;
+}
+
+.portal-card p {
+  font-size: 13.5px;
+  color: var(--glass-muted);
+  line-height: 1.5;
+}
+
+.portal-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.portal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  color: var(--glass-muted);
+}
+
+.portal-badge.is-active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
+}
+
+.auth-form-panel .auth-form {
+  margin-top: 14px;
+}
+
+.password-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.password-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.password-toggle-btn {
+  min-height: 42px;
+  padding: 8px 14px;
+  border-radius: 10px;
+}
+
+.portal-locked-note {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--glass-border);
+  background: var(--glass-card-bg);
+  color: var(--glass-muted);
+}
+
+.portal-locked-note .btn {
+  justify-self: start;
+}
+
+.auth-session-card {
+  display: grid;
+  gap: 10px;
+}
+
+.auth-session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.admin-workspace {
+  display: grid;
+  gap: 24px;
+}
+
+.admin-header-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.admin-section-intro {
+  margin-bottom: 14px;
+}
+
+.admin-module-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+}
+
+.admin-module-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 16px;
+}
+
+.admin-module-card h3 {
+  font-size: 19px;
+  color: var(--glass-ink);
+}
+
+.admin-module-card p {
+  font-size: 13.5px;
+  color: var(--glass-muted);
+  line-height: 1.5;
+}
+
+.permission-badge-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+}

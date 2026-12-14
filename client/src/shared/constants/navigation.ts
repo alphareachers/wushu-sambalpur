@@ -16,6 +16,8 @@ export const pageTitles: Record<string, string> = {
   testimonials: "Our Testimonials",
   faqs: "FAQs",
   contact: "Contact Us",
+  login: "Login",
+  admin: "Admin Workspace",
 };
 
 export const navLinks = [

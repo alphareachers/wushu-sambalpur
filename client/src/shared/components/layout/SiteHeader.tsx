@@ -121,6 +121,18 @@ export function SiteHeader({
             })}
           </nav>
           <div className="header-actions">
+            <Link
+              className="header-login-link"
+              to={routePath("login")}
+              aria-current={page === "login" || page === "admin" ? "page" : undefined}
+              onClick={() => {
+                onSetDropdown("");
+                onSetMenu(false);
+              }}
+            >
+              <Icon kind="person" />
+              <span>{pageTitles.login}</span>
+            </Link>
             <button
               className="icon"
               aria-label="Dark mode"

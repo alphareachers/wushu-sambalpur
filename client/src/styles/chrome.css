@@ -266,7 +266,38 @@ nav > a[aria-current="page"],
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
+}
+
+.header-login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.header-login-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+.header-login-link:hover,
+.header-login-link[aria-current="page"] {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
 }
 
 .icon {

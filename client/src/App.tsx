@@ -39,6 +39,14 @@ const FaqsPage = lazy(() =>
 const ContactPage = lazy(() =>
   import("./modules/public/pages/ContactPage").then((m) => ({ default: m.ContactPage })),
 );
+const LoginPage = lazy(() =>
+  import("./modules/admin/pages/LoginPage").then((m) => ({ default: m.LoginPage })),
+);
+const AdminDashboardPage = lazy(() =>
+  import("./modules/admin/pages/AdminDashboardPage").then((m) => ({
+    default: m.AdminDashboardPage,
+  })),
+);
 const DetailPage = lazy(() =>
   import("./modules/public/pages/DetailPage").then((m) => ({ default: m.DetailPage })),
 );
@@ -77,6 +85,8 @@ export default function App() {
         <Route path="/testimonials" element={<TestimonialsPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

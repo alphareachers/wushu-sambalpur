@@ -1,4 +1,12 @@
 export type {
+  AdminModuleSpec,
+  AdminOverviewData,
+  AuthContentData,
+  AuthUser,
+  LoginPortalKey,
+  LoginPortalOption,
+} from "./auth";
+export type {
   AchievementHighlight,
   AchievementItem,
   AchievementTierSummary,
