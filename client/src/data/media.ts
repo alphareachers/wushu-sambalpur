@@ -12,12 +12,6 @@ export const siteImages = {
   lightHero: "sections/light-hero.webp",
   lightWave: "sections/light-wave.webp",
   lightEnso: "sections/light-enso.webp",
-  wushuHeroGirl: "sections/wushu-hero-girl.webp",
-  wushuJianGirl: "sections/wushu-jian-girl.webp",
-  wushuHighKick: "sections/wushu-high-kick.webp",
-  wushuGroupFort: "sections/wushu-group-fort.webp",
-  wushuSpearLunge: "sections/wushu-spear-lunge.webp",
-  wushuTeamMat: "sections/wushu-team-mat.webp",
 };
 
 export const sparring: Media = {

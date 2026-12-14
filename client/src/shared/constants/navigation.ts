@@ -1,5 +1,5 @@
 import { env } from "../../config/env";
-import type { BannerAlignment, SiteImagesMap } from "../../types";
+import type { SiteImagesMap } from "../../types";
 
 export const siteName = env.appName;
 
@@ -58,106 +58,80 @@ export const pageMediaSpecs: Record<
   {
     bannerKey: keyof SiteImagesMap;
     lightBannerKey: keyof SiteImagesMap;
-    lightAlign: BannerAlignment;
     backdropKey: keyof SiteImagesMap;
-    lightBackdropKey: keyof SiteImagesMap;
     subtitle: string;
   }
 > = {
   about: {
     bannerKey: "dojo",
-    lightBannerKey: "wushuTeamMat",
-    lightAlign: "right",
+    lightBannerKey: "lightHero",
     backdropKey: "training",
-    lightBackdropKey: "lightWave",
     subtitle: "District governance, coaching standards, and athlete pathways across Sambalpur.",
   },
   wushu: {
     bannerKey: "taolu",
-    lightBannerKey: "wushuSpearLunge",
-    lightAlign: "split",
+    lightBannerKey: "lightEnso",
     backdropKey: "traditional",
-    lightBackdropKey: "lightEnso",
     subtitle: "Ancient Chinese martial roots, 4 core Wushu types, and India & Odisha’s rise.",
   },
   news: {
     bannerKey: "arena",
-    lightBannerKey: "wushuHeroGirl",
-    lightAlign: "left",
+    lightBannerKey: "lightHero",
     backdropKey: "judges",
-    lightBackdropKey: "lightWave",
     subtitle: "Dispatches from the district mat, governance updates, and podium breakthroughs.",
   },
   events: {
     bannerKey: "camp",
-    lightBannerKey: "wushuHighKick",
-    lightAlign: "right",
+    lightBannerKey: "lightWave",
     backdropKey: "training",
-    lightBackdropKey: "lightWave",
     subtitle: "Conditioning camps, referee clinics, and sanctioned district tournaments.",
   },
   gallery: {
     bannerKey: "traditional",
-    lightBannerKey: "wushuJianGirl",
-    lightAlign: "right",
+    lightBannerKey: "lightEnso",
     backdropKey: "taolu",
-    lightBackdropKey: "lightEnso",
     subtitle: "Forms in flight, camp conditioning, and moments across Sambalpur mats.",
   },
   achievements: {
     bannerKey: "arena",
-    lightBannerKey: "wushuJianGirl",
-    lightAlign: "right",
+    lightBannerKey: "lightHero",
     backdropKey: "taolu",
-    lightBackdropKey: "lightWave",
     subtitle: "Precision in motion. Victory in the making.",
   },
   dojos: {
     bannerKey: "dojo",
-    lightBannerKey: "wushuGroupFort",
-    lightAlign: "right",
+    lightBannerKey: "lightEnso",
     backdropKey: "camp",
-    lightBackdropKey: "lightWave",
     subtitle: "Affiliated training halls building tomorrow’s Sanda and Taolu competitors.",
   },
   members: {
     bannerKey: "training",
-    lightBannerKey: "wushuTeamMat",
-    lightAlign: "right",
+    lightBannerKey: "lightWave",
     backdropKey: "dojo",
-    lightBackdropKey: "lightWave",
     subtitle: "The elected executive leadership and technical directors guiding Sambalpur Wushu.",
   },
   recognitions: {
     bannerKey: "judges",
-    lightBannerKey: "wushuHighKick",
-    lightAlign: "right",
+    lightBannerKey: "lightWave",
     backdropKey: "training",
-    lightBackdropKey: "lightEnso",
     subtitle: "Official state, national, and Olympic-affiliated sports governance connections.",
   },
   testimonials: {
     bannerKey: "training",
-    lightBannerKey: "wushuTeamMat",
-    lightAlign: "right",
+    lightBannerKey: "lightWave",
     backdropKey: "camp",
-    lightBackdropKey: "lightWave",
     subtitle: "Voices of athletes, parents, and coaches from Sambalpur Wushu dojos.",
   },
   faqs: {
     bannerKey: "taolu",
-    lightBannerKey: "wushuGroupFort",
-    lightAlign: "right",
+    lightBannerKey: "lightWave",
     backdropKey: "dojo",
-    lightBackdropKey: "lightWave",
     subtitle: "Essential guidance for new athletes, parents, coaches, and district camps.",
   },
   contact: {
     bannerKey: "camp",
-    lightBannerKey: "wushuHeroGirl",
-    lightAlign: "left",
+    lightBannerKey: "lightEnso",
     backdropKey: "arena",
-    lightBackdropKey: "lightEnso",
     subtitle: "Connect with Sambalpur Wushu District Association for camps, dojos, and trials.",
   },
 };

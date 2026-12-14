@@ -33,8 +33,7 @@ export function AboutWushuPage() {
         <SectionBackdrop src={siteImages.taolu} lightSrc={siteImages.lightEnso} />
         <ScenicBand
           image={siteImages.taolu}
-          lightImage={siteImages.wushuSpearLunge}
-          lightAlign="split"
+          lightImage={siteImages.lightEnso}
           eyebrow={pageCopy.banner.eyebrow}
           title={pageCopy.banner.title}
         >

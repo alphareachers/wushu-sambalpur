@@ -104,8 +104,6 @@ export type WushuContentData = {
   indiaOdisha: WushuIndiaOdishaItem[];
 };
 
-export type BannerAlignment = "left" | "right" | "split";
-
 export type SiteImagesMap = {
   sanda: string;
   training: string;
@@ -118,20 +116,12 @@ export type SiteImagesMap = {
   lightHero: string;
   lightWave: string;
   lightEnso: string;
-  wushuHeroGirl: string;
-  wushuJianGirl: string;
-  wushuHighKick: string;
-  wushuGroupFort: string;
-  wushuSpearLunge: string;
-  wushuTeamMat: string;
 };
 
 export type PageMediaItem = {
   banner: string;
   lightBanner?: string;
-  lightAlign?: BannerAlignment;
   backdrop: string;
-  lightBackdrop?: string;
   subtitle: string;
 };
 

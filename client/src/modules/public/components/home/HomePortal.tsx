@@ -1,4 +1,3 @@
-import type { BannerAlignment } from "../../../../types";
 import { ActionLink } from "../../../../shared/components/ui/ActionLink";
 import { SectionBackdrop } from "../../../../shared/components/ui/SectionBackdrop";
 
@@ -11,7 +10,6 @@ export function HomePortal({
   ctaLabel = "Discover More",
   image,
   lightImage,
-  lightAlign = "right",
 }: {
   id?: string;
   to: string;
@@ -21,10 +19,9 @@ export function HomePortal({
   ctaLabel?: string;
   image: string;
   lightImage?: string;
-  lightAlign?: BannerAlignment;
 }) {
   return (
-    <section id={id} className={`home-portal centered light-align-${lightAlign}`}>
+    <section id={id} className="home-portal centered">
       <SectionBackdrop src={image} lightSrc={lightImage} />
       <div className="wrap">
         <div className="glass-panel">

@@ -45,12 +45,6 @@ export async function getSiteImages(): Promise<SiteImagesMap> {
     lightHero: getImageUrl(siteImages.lightHero),
     lightWave: getImageUrl(siteImages.lightWave),
     lightEnso: getImageUrl(siteImages.lightEnso),
-    wushuHeroGirl: getImageUrl(siteImages.wushuHeroGirl),
-    wushuJianGirl: getImageUrl(siteImages.wushuJianGirl),
-    wushuHighKick: getImageUrl(siteImages.wushuHighKick),
-    wushuGroupFort: getImageUrl(siteImages.wushuGroupFort),
-    wushuSpearLunge: getImageUrl(siteImages.wushuSpearLunge),
-    wushuTeamMat: getImageUrl(siteImages.wushuTeamMat),
   };
 }
 
@@ -58,10 +52,8 @@ export async function getPageMedia(page = "about"): Promise<PageMediaItem> {
   if (!hasPermission(visitorSubject, "public.view")) {
     return {
       banner: getImageUrl(siteImages.dojo),
-      lightBanner: getImageUrl(siteImages.wushuTeamMat),
-      lightAlign: "right",
+      lightBanner: getImageUrl(siteImages.lightWave),
       backdrop: getImageUrl(siteImages.training),
-      lightBackdrop: getImageUrl(siteImages.lightWave),
       subtitle: "",
     };
   }
@@ -69,9 +61,7 @@ export async function getPageMedia(page = "about"): Promise<PageMediaItem> {
   return {
     banner: getImageUrl(siteImages[spec.bannerKey]),
     lightBanner: getImageUrl(siteImages[spec.lightBannerKey]),
-    lightAlign: spec.lightAlign,
     backdrop: getImageUrl(siteImages[spec.backdropKey]),
-    lightBackdrop: getImageUrl(siteImages[spec.lightBackdropKey]),
     subtitle: spec.subtitle,
   };
 }
