@@ -1,7 +1,7 @@
 /* Home-only Sponsors institutional strip & Inner Page Banners */
 .sponsor-band {
   background: #ffffff;
-  color: var(--ink);
+  color: #142d4e;
   border-bottom: 1px solid rgba(182, 138, 69, 0.34);
 }
 
@@ -45,6 +45,36 @@
   max-height: 90px;
   object-fit: contain;
   object-position: right center;
+}
+
+.sponsor-band.is-collapsed .sponsor-inner {
+  padding-block: 6px;
+}
+
+.sponsor-collapsed-note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.sponsor-toggle-btn {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 45, 78, 0.24);
+  background: #edf3fc;
+  color: #142d4e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.sponsor-toggle-btn:hover {
+  background: #dcebff;
+  border-color: rgba(23, 59, 112, 0.45);
 }
 
 /* Inner Page Banners — compact top header strip sharing the section background */

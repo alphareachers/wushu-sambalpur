@@ -5,6 +5,11 @@ export const tickerSettings = {
   extraItems: [] as string[],
 };
 
+/** Configurable home sponsors bar default visibility toggle. */
+export const sponsorSettings = {
+  enabled: true,
+};
+
 /** Configurable homepage preview item counts (adjustable without editing page JSX). */
 export const homeDisplaySettings = {
   newsCount: 3,
@@ -15,8 +20,11 @@ export const homeDisplaySettings = {
 /** Enquiry form validation lengths and submission cooldown limits. */
 export const enquiryLimits = {
   cooldownMs: 8000,
+  minNameLength: 2,
   maxNameLength: 100,
   maxEmailLength: 120,
+  minPhoneDigits: 10,
+  maxPhoneDigits: 15,
   maxPhoneLength: 20,
   maxDojoLength: 140,
   maxMessageLength: 1500,

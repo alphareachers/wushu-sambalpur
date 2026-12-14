@@ -232,6 +232,9 @@ export type SponsorData = {
   title: string;
   image: string;
   alt: string;
+  hideLabel: string;
+  showLabel: string;
+  hiddenNotice: string;
 };
 
 export type SiteContactData = {
