@@ -70,4 +70,13 @@ export const aboutPageContent: AboutPageContentData = {
     achievementsCtaLabel: "See Sambalpur Podiums",
     dojosCtaLabel: "Start Training Today",
   },
+  faqs: {
+    cta: {
+      eyebrow: "Direct Support",
+      title: "Still Have Questions?",
+      subtitle:
+        "Didn’t find what you were looking for? Write directly to our Sambalpur office via our enquiry form.",
+      ctaLabel: "Go to Enquiry Form",
+    },
+  },
 };

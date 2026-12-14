@@ -127,6 +127,8 @@ describe("async content services", () => {
     expect(home.hero.headlineLead).toBeTruthy();
     expect(aboutPages.id).toBeTruthy();
     expect(aboutPages.about.banner.title).toBeTruthy();
+    expect(aboutPages.faqs.cta.title).toBeTruthy();
+    expect(aboutPages.faqs.cta.ctaLabel).toBeTruthy();
     expect(sponsors.id).toBeTruthy();
     expect(contact.id).toBeTruthy();
     expect(contact.email).toContain("@");

@@ -40,7 +40,7 @@ function getInitialDarkMode(): boolean {
 }
 
 export function PageLayout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const { id, subId } = useParams();
   const [dark, setDark] = useState(getInitialDarkMode);
   const [menuState, setMenuState] = useState({ open: false, path: pathname });
@@ -84,9 +84,11 @@ export function PageLayout() {
   useEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
-    window.scrollTo({ top: 0, behavior: "instant" });
-    main.current?.focus({ preventScroll: true });
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      main.current?.focus({ preventScroll: true });
+    }
+  }, [pathname, hash]);
 
   useEffect(() => {
     function outside(e: PointerEvent) {

@@ -238,3 +238,41 @@
   color: var(--glass-muted);
   font-size: 14px;
 }
+
+.faq-enquiry-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
+  color: var(--glass-ink);
+}
+
+.faq-enquiry-copy {
+  display: grid;
+  gap: 6px;
+  max-width: 56ch;
+}
+
+.faq-enquiry-copy h3 {
+  font-size: clamp(18px, 2vw, 22px);
+  color: var(--glass-ink);
+}
+
+.faq-enquiry-copy p:last-child {
+  color: var(--glass-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.faq-enquiry-cta .btn {
+  flex-shrink: 0;
+}

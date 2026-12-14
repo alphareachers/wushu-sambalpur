@@ -221,6 +221,9 @@ export type AboutPageContentData = {
     achievementsCtaLabel: string;
     dojosCtaLabel: string;
   };
+  faqs: {
+    cta: SectionHeadingCopy & { ctaLabel: string };
+  };
 };
 
 export type SponsorData = {

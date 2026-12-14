@@ -14,6 +14,7 @@
 .contact-form-panel {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: 96px;
 }
 
 .contact-form {

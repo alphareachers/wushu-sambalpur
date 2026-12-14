@@ -7,6 +7,7 @@ describe("routing helpers", () => {
     expect(routePath("/")).toBe("/");
     expect(routePath("news")).toBe("/news");
     expect(routePath("/events/winter-camp")).toBe("/events/winter-camp");
+    expect(routePath("contact#enquiry-form")).toBe("/contact#enquiry-form");
   });
 
   it("extracts page keys from pathnames", () => {
