@@ -58,6 +58,7 @@ describe("async content services", () => {
     expect(upcoming.every((item) => item.status === "upcoming")).toBe(true);
     expect(upcoming.length).toBeLessThanOrEqual(2);
     expect(gallery.length).toBeGreaterThan(0);
+    expect(gallery.some((album) => album.type === "videos")).toBe(true);
     expect(dojos.length).toBeGreaterThan(0);
     expect(members.length).toBeGreaterThan(0);
     expect(recognitions.length).toBeGreaterThan(0);
@@ -130,6 +131,8 @@ describe("async content services", () => {
     expect(aboutPages.faqs.cta.title).toBeTruthy();
     expect(aboutPages.faqs.cta.ctaLabel).toBeTruthy();
     expect(sponsors.id).toBeTruthy();
+    expect(sponsors.hideLabel).toBeTruthy();
+    expect(sponsors.showLabel).toBeTruthy();
     expect(contact.id).toBeTruthy();
     expect(contact.email).toContain("@");
     expect(topics.length).toBeGreaterThan(0);

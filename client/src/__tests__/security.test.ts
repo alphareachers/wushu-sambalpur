@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetEnquiryCooldownForTests, submitEnquiry } from "../services/enquiryService";
-import { isSafeUrl, sanitizeTextInput, validateEnquiryPayload } from "../shared/utils/security";
+import {
+  isSafeUrl,
+  isValidEmail,
+  isValidPhoneNumber,
+  sanitizePhoneInput,
+  sanitizeTextInput,
+  validateEnquiryPayload,
+} from "../shared/utils/security";
 
 describe("security & enquiry validation", () => {
   beforeEach(() => {
@@ -20,11 +27,35 @@ describe("security & enquiry validation", () => {
     expect(isSafeUrl("")).toBe(false);
   });
 
-  it("strips control characters from user input", () => {
+  it("strips control characters from user input and caps phone digits", () => {
     expect(sanitizeTextInput("  Subham\u0000 Mohanty \u0007 ")).toBe("Subham Mohanty");
+    expect(sanitizePhoneInput("abc+91 98765-43210xyz999999")).toBe("+91 98765-43210999");
   });
 
-  it("rejects invalid phone numbers, invalid optional emails, or short messages", () => {
+  it("enforces digit limits on phone numbers and strict email format", () => {
+    expect(isValidPhoneNumber("+91 98765 43210")).toBe(true);
+    expect(isValidPhoneNumber("9876543210")).toBe(true);
+    expect(isValidPhoneNumber("1234567")).toBe(false);
+    expect(isValidPhoneNumber("----------")).toBe(false);
+    expect(isValidPhoneNumber("0000000000")).toBe(false);
+    expect(isValidPhoneNumber("1234567890123456")).toBe(false);
+
+    expect(isValidEmail("subham@example.com")).toBe(true);
+    expect(isValidEmail("bad-email")).toBe(false);
+    expect(isValidEmail("a..b@example.com")).toBe(false);
+    expect(isValidEmail("user@domain")).toBe(false);
+  });
+
+  it("rejects invalid names, phones, emails, or short messages", () => {
+    expect(
+      validateEnquiryPayload({
+        senderName: "12345",
+        phone: "+91 98765 43210",
+        topic: "General Enquiry",
+        message: "Looking to join the winter conditioning camp.",
+      }),
+    ).toContain("include letters");
+
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
