@@ -68,6 +68,11 @@ export const homeContent: HomeContentData = {
       subtitle: "Precision in motion, victory in the making.",
       ctaLabel: "Explore Full Medal Tally & Winners",
     },
+    medalWinners: {
+      eyebrow: "Roll of Honour",
+      title: "Medal Winners",
+      subtitle: "Champions of the Lei Tai and Taolu mat representing Sambalpur.",
+    },
     recognitions: {
       eyebrow: "Affiliations",
       title: "Recognitions",
@@ -96,6 +101,12 @@ export const homeContent: HomeContentData = {
         "Your Wushu journey begins here. Reach out for dojo admissions, conditioning camps, and championship trials.",
       ctaLabel: "Contact the Association",
     },
+  },
+  notFound: {
+    eyebrow: "404",
+    title: "Page Not Found",
+    subtitle:
+      "The page you requested does not exist or may have moved. Use the links below to continue exploring Sambalpur Wushu.",
   },
   footer: {
     tagline: "Official district governing body for Taolu & Sanda Wushu in Sambalpur, Odisha.",

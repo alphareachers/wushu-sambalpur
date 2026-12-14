@@ -184,11 +184,13 @@ export type HomeContentData = {
     gallery: HomeSectionCopy;
     dojos: HomeSectionCopy;
     achievements: HomeSectionCopy;
+    medalWinners: HomeSectionCopy;
     recognitions: HomeSectionCopy;
     testimonials: HomeSectionCopy;
     faqs: HomeSectionCopy;
     contact: HomeSectionCopy;
   };
+  notFound: HomeSectionCopy;
   footer: FooterCopy;
   tickerFallback: TickerFallbackCopy;
 };
@@ -231,6 +233,9 @@ export type SponsorData = {
 
 export type SiteContactData = {
   id: string;
+  brandName: string;
+  brandSubtitle: string;
+  brandLogoAlt: string;
   shortAddress: string;
   fullAddressPrefix: string;
   fullAddressSuffix: string;

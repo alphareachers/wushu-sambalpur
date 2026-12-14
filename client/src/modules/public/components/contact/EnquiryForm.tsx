@@ -108,8 +108,8 @@ export function EnquiryForm() {
         </select>
         {isDojoFeature && (
           <p className="form-hint">
-            Want your Sambalpur training hall listed under <strong>Explore Dojos</strong>? Include
-            your dojo name, locality, head instructor, and class timings below.
+            Want your local training hall listed under <strong>Explore Dojos</strong>? Include your
+            dojo name, locality, head instructor, and class timings below.
           </p>
         )}
       </div>

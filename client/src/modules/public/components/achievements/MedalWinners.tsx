@@ -1,4 +1,5 @@
 import { getMedalWinners } from "../../../../services/achievementsService";
+import { getHomeContent } from "../../../../services/siteContentService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { Empty } from "../../../../shared/components/ui/MediaHelpers";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
@@ -12,17 +13,21 @@ export function MedalWinners({
   selectedTier?: MedalTier | null;
   onClearTier?: () => void;
 }) {
-  const { data: medalWinners, loading, error, retry } = useAsyncData(getMedalWinners);
-  if (loading || error || !medalWinners) {
+  const { data, loading, error, retry } = useAsyncData(async () => {
+    const [medalWinners, homeData] = await Promise.all([getMedalWinners(), getHomeContent()]);
+    return { medalWinners, heading: homeData.sections.medalWinners };
+  });
+  if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
+  const { medalWinners, heading } = data;
   const rows = selectedTier ? medalWinners.filter((w) => w.tier === selectedTier) : medalWinners;
   return (
     <section className="medal-winners-section" aria-labelledby="medal-winners">
       <div className="center-heading medal-winners-head">
-        <p className="section-label">Roll of Honour</p>
-        <h2 id="medal-winners">Medal Winners</h2>
-        <p>Champions of the Lei Tai and Taolu mat representing Sambalpur.</p>
+        <p className="section-label">{heading.eyebrow}</p>
+        <h2 id="medal-winners">{heading.title}</h2>
+        <p>{heading.subtitle}</p>
         {selectedTier && onClearTier && (
           <div className="medal-filter-reset">
             <button type="button" className="btn outline" onClick={onClearTier}>

@@ -33,6 +33,7 @@ export {
 } from "./media";
 export { members } from "./members";
 export { news } from "./news";
+export { pageBanners } from "./pageBanners";
 export { recognitions } from "./recognitions";
 export { siteContact } from "./siteContact";
 export { sponsorsData } from "./sponsors";

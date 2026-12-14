@@ -1,6 +1,5 @@
 import { env } from "../config/env";
-import { siteImages } from "../data";
-import { pageMediaSpecs } from "../shared/constants/navigation";
+import { pageBanners, siteImages } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { Media, PageMediaItem, SiteImagesMap } from "../types";
 
@@ -57,7 +56,7 @@ export async function getPageMedia(page = "about"): Promise<PageMediaItem> {
       subtitle: "",
     };
   }
-  const spec = pageMediaSpecs[page] ?? pageMediaSpecs.about;
+  const spec = pageBanners[page] ?? pageBanners.about;
   return {
     banner: getImageUrl(siteImages[spec.bannerKey]),
     lightBanner: getImageUrl(siteImages[spec.lightBannerKey]),

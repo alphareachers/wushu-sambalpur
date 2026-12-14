@@ -2,6 +2,9 @@ import type { SiteContactData } from "../types";
 
 export const siteContact: SiteContactData = {
   id: "site-contact",
+  brandName: "SAMBALPUR WUSHU",
+  brandSubtitle: "DISTRICT ASSOCIATION",
+  brandLogoAlt: "Sambalpur Wushu District Association crest",
   shortAddress: "Near Kacheri Road, Sambalpur – 768001, Odisha",
   fullAddressPrefix: "Sambalpur Wushu District Association, ",
   fullAddressSuffix: ", India",
