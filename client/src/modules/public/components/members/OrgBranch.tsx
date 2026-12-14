@@ -2,7 +2,7 @@ import { Icon } from "../../../../shared/components/ui/Icon";
 import type { OrgNode } from "./orgTreeUtils";
 
 export function OrgBranch({ node, depth = 0 }: { node: OrgNode; depth?: number }) {
-  const { member, manager, children } = node;
+  const { member, children } = node;
   return (
     <li className={`org-tree-item ${children.length ? "has-children" : ""}`}>
       <article
@@ -14,11 +14,6 @@ export function OrgBranch({ node, depth = 0 }: { node: OrgNode; depth?: number }
         <div className="org-info">
           <span className="org-role-pill">{member.designation}</span>
           <h3>{member.title}</h3>
-          {manager && (
-            <p className="org-reports-to">
-              Reports to: {manager.title} ({manager.designation})
-            </p>
-          )}
           {member.bio && <p>{member.bio}</p>}
         </div>
       </article>
