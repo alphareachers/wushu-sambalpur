@@ -16,15 +16,14 @@ export function WushuChronicle({ items }: Props) {
 
   return (
     <div className="wushu-chronicle">
-      <div className="chronicle-ribbon" role="tablist" aria-label="Wushu historical eras">
+      <div className="chronicle-ribbon" aria-label="Wushu historical eras">
         {items.map((item, idx) => {
           const isActive = item.id === activeId;
           return (
             <button
               key={item.id}
               type="button"
-              role="tab"
-              aria-selected={isActive}
+              aria-pressed={isActive}
               className={`chronicle-step${isActive ? " is-active" : ""}`}
               onClick={() => selectEra(item.id)}
             >
