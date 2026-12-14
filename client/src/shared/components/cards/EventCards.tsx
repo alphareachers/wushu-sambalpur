@@ -39,11 +39,7 @@ export function EventCards({ items, list = false }: { items: EventItem[]; list?:
               <h3 className="one-line">{item.title}</h3>
               {item.venue && <p className="record-venue one-line">{item.venue}</p>}
               {item.summary && <p className="one-line">{item.summary}</p>}
-              <button
-                type="button"
-                className="text-link mt-auto"
-                onClick={() => setActiveItem(item)}
-              >
+              <button type="button" className="text-link" onClick={() => setActiveItem(item)}>
                 Camp &amp; Event Details ↗
               </button>
             </div>

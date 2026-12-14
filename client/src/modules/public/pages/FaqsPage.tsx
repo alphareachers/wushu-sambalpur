@@ -2,7 +2,7 @@ import { FaqList } from "../components/about/FaqList";
 
 export function FaqsPage() {
   return (
-    <div className="mx-auto max-w-[900px]">
+    <div className="narrow-container">
       <FaqList />
     </div>
   );

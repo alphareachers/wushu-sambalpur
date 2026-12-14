@@ -13,10 +13,10 @@ export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video:
   const step = (delta: number) =>
     setIndex((current) => (current + delta + photos.length) % photos.length);
   return (
-    <div className="mt-8">
+    <div className="album-media-wrap">
       <h2>Album media</h2>
       {photos.length ? (
-        <div className="listing-grid mt-5" data-count={gridCount(photos.length)}>
+        <div className="listing-grid album-media-grid" data-count={gridCount(photos.length)}>
           {photos.map((photo, i) => (
             <button
               key={photo.id}
@@ -34,7 +34,7 @@ export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video:
         </div>
       ) : (
         !video && (
-          <div className="listing-grid mt-5">
+          <div className="listing-grid album-media-grid">
             {[1, 2, 3].map((i) => (
               <Slot key={i} className="card-image" label="Photo slot" />
             ))}
@@ -42,7 +42,7 @@ export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video:
         )
       )}
       {!photos.length && !videos.length && (
-        <p className="mt-4">No media has been published for this album.</p>
+        <p className="album-empty">No media has been published for this album.</p>
       )}
       {videos.map((file) => (
         <video key={file.id} className="video-layout" controls src={file.src} aria-label={file.alt}>

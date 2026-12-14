@@ -11,8 +11,8 @@ export function AsyncStatus({
 }) {
   if (loading) {
     return (
-      <output className="wrap block py-12" aria-live="polite">
-        <div className="glass-panel text-center">
+      <output className="wrap status-shell" aria-live="polite">
+        <div className="glass-panel center-card">
           <p>{label}</p>
         </div>
       </output>
@@ -21,11 +21,11 @@ export function AsyncStatus({
 
   if (error) {
     return (
-      <div className="wrap py-12" role="alert">
-        <div className="glass-panel text-center">
+      <div className="wrap status-shell" role="alert">
+        <div className="glass-panel center-card">
           <p>Could not load this section right now. Please try again.</p>
           {onRetry && (
-            <div className="center-cta mt-4">
+            <div className="center-cta">
               <button type="button" className="btn" onClick={onRetry}>
                 Try again
               </button>

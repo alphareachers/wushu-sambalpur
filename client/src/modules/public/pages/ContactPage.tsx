@@ -17,7 +17,7 @@ export function ContactPage() {
         <div className="glass-panel">
           <p className="section-label">{contact.officeSection.eyebrow}</p>
           <h2>{contact.officeSection.title}</h2>
-          <p className="mb-4">{contact.officeSection.subtitle}</p>
+          <p className="contact-subtitle">{contact.officeSection.subtitle}</p>
           <ContactDetails full />
         </div>
         <AssociationMap />
@@ -25,7 +25,7 @@ export function ContactPage() {
       <div className="glass-panel contact-form-panel">
         <p className="section-label">{contact.formSection.eyebrow}</p>
         <h2>{contact.formSection.title}</h2>
-        <p className="mb-4">{contact.formSection.subtitle}</p>
+        <p className="contact-subtitle">{contact.formSection.subtitle}</p>
         <EnquiryForm />
       </div>
     </div>

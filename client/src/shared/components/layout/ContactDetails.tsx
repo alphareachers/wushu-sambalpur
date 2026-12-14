@@ -41,7 +41,7 @@ export function ContactDetails({ full = false }: { full?: boolean }) {
           </div>
         )}
       </dl>
-      {full && <h3 className="mt-5">Official Social Handles</h3>}
+      {full && <h3 className="social-heading">Official Social Handles</h3>}
       <div className="social-actions" aria-label="Social platforms">
         {contact.socialPlatforms.map((platform) => (
           <button
@@ -55,7 +55,7 @@ export function ContactDetails({ full = false }: { full?: boolean }) {
           </button>
         ))}
       </div>
-      <output className="block social-feedback">
+      <output className="social-feedback">
         {social && `A verified ${social} link hasn’t been provided for this prototype.`}
       </output>
     </>

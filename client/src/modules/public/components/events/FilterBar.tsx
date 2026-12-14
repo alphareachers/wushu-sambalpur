@@ -34,7 +34,7 @@ export function FilterBar({
   return (
     <>
       {tabs && (
-        <nav className="filter-links justify-center" aria-label={`${pageTitles[page]} filters`}>
+        <nav className="filter-links" aria-label={`${pageTitles[page]} filters`}>
           {tabs.map(([label, key]) => (
             <Link
               key={label}

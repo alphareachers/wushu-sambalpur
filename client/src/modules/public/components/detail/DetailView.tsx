@@ -78,9 +78,9 @@ export function DetailView({
           <h2>{sub ? "Session information" : "Overview"}</h2>
           <RecordFields group={group} item={item} events={eventsList} />
           {(group === "news" || group === "events" || itemBody) && (
-            <div className="mt-5">
+            <div className="detail-body-block">
               <h3>{group === "news" ? "Article" : "Details"}</h3>
-              <p className="whitespace-pre-wrap">
+              <p className="detail-prose">
                 {itemBody || itemSummary || "Details to be confirmed."}
               </p>
             </div>
@@ -116,7 +116,10 @@ export function DetailView({
             },
           ].filter((block) => block.links.length > 0);
           return eventRelated.length ? (
-            <div className="listing-grid mt-6" data-count={gridCount(eventRelated.length)}>
+            <div
+              className="listing-grid detail-related-grid"
+              data-count={gridCount(eventRelated.length)}
+            >
               {eventRelated.map((block) => (
                 <RelatedLinks key={block.label} label={block.label} links={block.links} />
               ))}
@@ -150,7 +153,10 @@ export function DetailView({
               : []),
           ].filter((block) => block.links.length > 0);
           return mediaRelated.length ? (
-            <div className="listing-grid mt-6" data-count={gridCount(mediaRelated.length)}>
+            <div
+              className="listing-grid detail-related-grid"
+              data-count={gridCount(mediaRelated.length)}
+            >
               {mediaRelated.map((block) => (
                 <RelatedLinks key={block.label} label={block.label} links={block.links} />
               ))}
@@ -158,7 +164,7 @@ export function DetailView({
           ) : null;
         })()}
       <Link
-        className="text-link mt-6"
+        className="text-link detail-back-link"
         to={routePath(sub ? `events/${parent?.id ?? "template"}` : group)}
       >
         ← Back to {sub ? "event" : "listing"}

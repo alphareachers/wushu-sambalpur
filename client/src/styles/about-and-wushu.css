@@ -37,10 +37,16 @@
 }
 
 .pillars-grid .glass-card,
+.pillars-grid .glass-panel,
 .story-grid .glass-card,
 .values-grid .glass-card,
-.pathway-grid .glass-card {
+.pathway-grid .glass-card,
+.type-body {
   text-align: center;
+}
+
+.pillars-grid .glass-panel p:not(.section-label) {
+  margin-inline: auto;
 }
 
 .values-band {

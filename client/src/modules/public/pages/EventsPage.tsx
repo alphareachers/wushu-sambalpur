@@ -78,7 +78,7 @@ export function EventsPage({ view }: { view?: string }) {
           setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
         }
       />
-      <div className="mb-8">
+      <div className="calendar-section-wrap">
         <EventsCalendar events={items} />
       </div>
       <ActivitySections

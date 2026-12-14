@@ -1,7 +1,6 @@
-@import "tailwindcss";
-
 @import "./styles/tokens.css";
 @import "./styles/chrome.css";
+@import "./styles/banners-and-sponsors.css";
 @import "./styles/hero-and-bands.css";
 @import "./styles/glass-and-bands.css";
 @import "./styles/about-and-wushu.css";
@@ -12,6 +11,8 @@
 @import "./styles/members-and-achievements.css";
 @import "./styles/achievements.css";
 @import "./styles/modals-detail-faqs.css";
+@import "./styles/detail-and-lightbox.css";
 @import "./styles/contact-map-footer.css";
+@import "./styles/footer-and-scroll.css";
 @import "./styles/calendar.css";
 @import "./styles/responsive.css";

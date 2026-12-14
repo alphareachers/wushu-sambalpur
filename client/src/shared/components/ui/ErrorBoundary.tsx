@@ -18,11 +18,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
   render() {
     if (this.state.hasError) {
       return (
-        <section className="wrap py-12">
-          <div className="glass-panel text-center">
+        <section className="wrap status-shell">
+          <div className="glass-panel center-card">
             <p className="section-label">Display Notice</p>
             <h2>Something went wrong</h2>
-            <p className="mx-auto">
+            <p>
               We encountered an unexpected display issue. Please reload the page or return to the
               home view.
             </p>

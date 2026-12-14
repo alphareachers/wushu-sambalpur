@@ -17,7 +17,7 @@ export function NotFoundPage() {
   }
 
   return (
-    <div className="glass-panel center-block-card">
+    <div className="glass-panel center-card">
       <p className="section-label">{home.notFound.eyebrow}</p>
       <h2>{home.notFound.title}</h2>
       <p className="not-found-copy">{home.notFound.subtitle}</p>

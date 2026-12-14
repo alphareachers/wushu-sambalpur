@@ -1,0 +1,161 @@
+/* Detail Page Views, Record Field Grids, Empty States & Lightbox */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 28px;
+}
+
+.detail-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
+.detail-body-block {
+  margin-top: 20px;
+}
+
+.detail-prose {
+  white-space: pre-wrap;
+}
+
+.detail-related-grid {
+  margin-top: 24px;
+}
+
+.detail-back-link {
+  margin-top: 24px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px 16px;
+  width: 100%;
+  margin-block: 10px;
+}
+
+.field-grid > div {
+  border-bottom: 1px solid var(--table-row-border);
+  padding-bottom: 6px;
+}
+
+.field-grid dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--glass-accent);
+  font-weight: 700;
+}
+
+.field-grid dd {
+  color: var(--glass-ink);
+  font-size: 13.5px;
+}
+
+.programme-link {
+  display: flex;
+  justify-content: space-between;
+  min-height: 40px;
+  align-items: center;
+  gap: 14px;
+  border-bottom: 1px solid var(--table-row-border);
+  font-weight: 700;
+  color: var(--glass-accent);
+}
+
+.empty-state {
+  min-height: 150px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px;
+  border: 1px dashed var(--glass-border);
+  border-radius: 12px;
+  background: var(--glass-card-bg);
+  color: var(--glass-ink);
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--glass-pill-bg);
+  color: var(--glass-accent);
+}
+
+.content-slot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 16px;
+  background: var(--glass-card-bg);
+  color: var(--glass-muted);
+  border: 1px dashed var(--glass-border);
+  border-radius: 10px;
+}
+
+.album-media-wrap {
+  margin-top: 32px;
+}
+
+.album-media-grid {
+  margin-top: 20px;
+}
+
+.album-empty {
+  margin-top: 16px;
+}
+
+.media-button {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.video-layout {
+  width: min(100%, 860px);
+  aspect-ratio: 16 / 9;
+  margin-top: 16px;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 18px;
+  background: rgba(16, 10, 13, 0.96);
+  color: #fff;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 14px;
+}
+
+.lightbox-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+}
+
+.lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}

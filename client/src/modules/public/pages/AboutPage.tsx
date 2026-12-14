@@ -42,7 +42,7 @@ export function AboutPage() {
 
         <section className="wrap story-grid">
           {pillars.map((pillar) => (
-            <article className="glass-card text-center" key={pillar.id}>
+            <article className="glass-card" key={pillar.id}>
               <span>{pillar.number}</span>
               <h3>{pillar.title}</h3>
               <p>{pillar.body}</p>
@@ -128,7 +128,7 @@ export function AboutPage() {
           </div>
           <div className="pillars-grid">
             {programs.map((prog) => (
-              <article className="glass-card text-center" key={prog.id}>
+              <article className="glass-card" key={prog.id}>
                 <h3>{prog.title}</h3>
                 <p>{prog.body}</p>
               </article>
@@ -154,14 +154,14 @@ export function AboutPage() {
           </div>
           <div className="pathway-grid">
             {pathway.map((item) => (
-              <article className="glass-card text-center" key={item.id}>
+              <article className="glass-card" key={item.id}>
                 <span>{item.step}</span>
                 <h3>{item.title}</h3>
                 <p>{item.detail}</p>
               </article>
             ))}
           </div>
-          <div className="center-cta flex-wrap gap-3">
+          <div className="center-cta">
             <ActionLink to="dojos">{pageCopy.dojosCtaLabel}</ActionLink>
             <ActionLink to="members" secondary>
               {pageCopy.membersCtaLabel}

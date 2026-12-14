@@ -226,6 +226,10 @@
   gap: 6px;
 }
 
+.event-body .text-link {
+  margin-top: auto;
+}
+
 /* 3. GALLERY: Photo-forward overlay tiles */
 .gallery-grid {
   --grid-gap: 22px;

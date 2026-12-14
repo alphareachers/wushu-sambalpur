@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { homeDisplaySettings } from "../../../config/siteSettings";
 import { getAchievementTiers, getMedalWinners } from "../../../services/achievementsService";
 import { getDojos } from "../../../services/dojosService";
@@ -18,6 +17,7 @@ import { FaqList } from "../components/about/FaqList";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
 import { AchievementTiers } from "../components/achievements/AchievementTiers";
 import { EventsCalendar } from "../components/events/EventsCalendar";
+import { HomeHero } from "../components/home/HomeHero";
 import { HomePortal } from "../components/home/HomePortal";
 import { HomePreview } from "../components/home/HomePreview";
 import { HomeScrollDots } from "../components/home/HomeScrollDots";
@@ -25,7 +25,6 @@ import { MemberTree } from "../components/members/MemberTree";
 import { SponsorsSection } from "../components/sponsors/SponsorsSection";
 
 export function HomePage() {
-  const [heroUnavailable, setHeroUnavailable] = useState(false);
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [
       homeContent,
@@ -88,65 +87,15 @@ export function HomePage() {
       {/* Home-only Sponsors section at the top */}
       <SponsorsSection />
 
-      <section id="home-hero" className="hero">
-        {heroUnavailable ? (
-          <div className="empty-hero-pattern" aria-hidden="true" />
-        ) : (
-          <>
-            <img
-              className="hero-image hero-image-dark"
-              src={siteImages.sanda}
-              alt={hero.imageAlt}
-              fetchPriority="high"
-              decoding="async"
-              onError={() => setHeroUnavailable(true)}
-            />
-            <img
-              className="hero-image hero-image-light"
-              src={siteImages.lightHero}
-              alt=""
-              fetchPriority="high"
-              decoding="async"
-            />
-          </>
-        )}
-        <div className="hero-shade" aria-hidden="true" />
-        <div className="wrap hero-content">
-          <div className="hero-glass-box">
-            <p className="hero-kicker">{hero.kicker}</p>
-            <h1 className="populated-headline">
-              {hero.headlineLead} <em>{hero.headlineEmphasis}</em>
-            </h1>
-            <p className="hero-lead">{hero.intro}</p>
-            <div className="hero-actions">
-              <ActionLink to="wushu">{hero.primaryCtaLabel}</ActionLink>
-              <ActionLink to="about" secondary>
-                {hero.secondaryCtaLabel}
-              </ActionLink>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="impact-strip">
-        <dl className="wrap stat-grid">
-          {[
-            {
-              id: "stat-athletes",
-              value: stats.registeredAthletesValue,
-              label: stats.registeredAthletesLabel,
-            },
-            { id: "stat-dojos", value: `${dojos.length}`, label: stats.dojosLabel },
-            { id: "stat-medals", value: `${medalWinners.length}`, label: stats.medalsLabel },
-            { id: "stat-events", value: `${events.length}`, label: stats.eventsLabel },
-          ].map((stat) => (
-            <div key={stat.id}>
-              <dd>{stat.value}</dd>
-              <dt>{stat.label}</dt>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <HomeHero
+        hero={hero}
+        stats={stats}
+        heroImageSrc={siteImages.sanda}
+        lightHeroSrc={siteImages.lightHero}
+        dojoCount={dojos.length}
+        medalCount={medalWinners.length}
+        eventCount={events.length}
+      />
 
       <HomePortal
         id="home-wushu"
@@ -202,7 +151,7 @@ export function HomePage() {
         image={siteImages.camp}
         lightImage={siteImages.lightWave}
         afterCards={
-          <div className="mt-7">
+          <div className="calendar-section-wrap">
             <EventsCalendar events={events} />
           </div>
         }
@@ -275,7 +224,7 @@ export function HomePage() {
             <h2>{sections.faqs.title}</h2>
             <p>{sections.faqs.subtitle}</p>
           </div>
-          <div className="mx-auto max-w-[900px]">
+          <div className="narrow-container">
             <FaqList />
           </div>
           <div className="center-cta">
@@ -291,7 +240,7 @@ export function HomePage() {
         eyebrow={sections.contact.eyebrow}
         title={sections.contact.title}
       >
-        <p className="mx-auto">{sections.contact.subtitle}</p>
+        <p>{sections.contact.subtitle}</p>
         <div className="center-cta">
           <ActionLink to="contact">{sections.contact.ctaLabel}</ActionLink>
         </div>

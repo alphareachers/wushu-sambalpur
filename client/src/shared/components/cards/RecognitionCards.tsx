@@ -17,7 +17,7 @@ export function RecognitionCards({ items }: { items: Recognition[] }) {
             </div>
             <h3>{item.title}</h3>
             {item.summary && <p className="one-line">{item.summary}</p>}
-            <button type="button" className="text-link mt-auto" onClick={() => setActiveItem(item)}>
+            <button type="button" className="text-link" onClick={() => setActiveItem(item)}>
               Read Recognition ↗
             </button>
           </article>

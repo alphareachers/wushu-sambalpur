@@ -86,7 +86,7 @@ export function TopTicker() {
             </div>
           </div>
         ) : (
-          <div className="wrap flex flex-wrap items-center justify-between gap-x-4">
+          <div className="wrap ticker-fallback">
             <span>{fallback?.locationText ?? ""}</span>
             <span>{fallback?.associationText ?? ""}</span>
           </div>

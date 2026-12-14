@@ -5,7 +5,7 @@ export function TestimonialsPage() {
   return (
     <>
       <TestimonialsSection showHeading={false} />
-      <div className="center-cta flex-wrap gap-3">
+      <div className="center-cta">
         <ActionLink to="dojos">Explore Affiliated Dojos</ActionLink>
         <ActionLink to="contact" secondary>
           Share Your Story

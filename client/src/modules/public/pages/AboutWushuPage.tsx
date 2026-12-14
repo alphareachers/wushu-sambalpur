@@ -71,7 +71,7 @@ export function AboutWushuPage() {
                   />
                   <span className="type-badge">{disc.number}</span>
                 </div>
-                <div className="type-body text-center">
+                <div className="type-body">
                   <p className="type-tag">{disc.tag}</p>
                   <h3>{disc.title}</h3>
                   <p>{disc.body}</p>
@@ -92,14 +92,14 @@ export function AboutWushuPage() {
           </div>
           <div className="pillars-grid">
             {indiaOdisha.map((block) => (
-              <article className="glass-panel text-center" key={block.id}>
+              <article className="glass-panel" key={block.id}>
                 <p className="section-label">{block.badge}</p>
                 <h3>{block.title}</h3>
-                <p className="mx-auto">{block.body}</p>
+                <p>{block.body}</p>
               </article>
             ))}
           </div>
-          <div className="center-cta flex-wrap gap-3">
+          <div className="center-cta">
             <ActionLink to="achievements">{pageCopy.achievementsCtaLabel}</ActionLink>
             <ActionLink to="dojos" secondary>
               {pageCopy.dojosCtaLabel}

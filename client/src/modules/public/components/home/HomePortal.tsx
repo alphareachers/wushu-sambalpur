@@ -27,7 +27,7 @@ export function HomePortal({
         <div className="glass-panel">
           <p className="section-label">{eyebrow}</p>
           <h2>{title}</h2>
-          <p className="mx-auto">{text}</p>
+          <p>{text}</p>
           <ActionLink to={to}>{ctaLabel}</ActionLink>
         </div>
       </div>

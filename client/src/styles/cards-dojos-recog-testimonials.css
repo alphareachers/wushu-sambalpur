@@ -164,6 +164,10 @@
   margin-bottom: 6px;
 }
 
+.recognition-card .text-link {
+  margin-top: auto;
+}
+
 /* Default Listing Cards */
 .listing-grid {
   --grid-gap: 24px;
