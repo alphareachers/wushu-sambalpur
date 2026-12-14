@@ -1,0 +1,291 @@
+/* Light Mode — Composition-Aware Wushu + Odisha Showcase Layouts */
+.site:not(.dark-site) .hero-image-light {
+  object-position: right center;
+}
+
+.site:not(.dark-site) .hero-content {
+  padding-block: clamp(48px, 6.5vw, 88px);
+}
+
+.site:not(.dark-site) .hero-glass-box {
+  width: min(540px, 48%);
+}
+
+/* Subtle Odisha Sambalpuri diamond ornament under section headings */
+.site:not(.dark-site) .center-heading::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin: 14px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #173b70 35%,
+    #b68a45 50%,
+    #173b70 65%,
+    transparent
+  );
+}
+
+/* Case B / D+B Portals & CTA Bands (athletes on left, glass text card on right) */
+.site:not(.dark-site) .home-portal.light-align-right,
+.site:not(.dark-site) .scenic-band.light-align-right {
+  min-height: clamp(320px, 34vw, 430px);
+  padding-block: clamp(28px, 3.6vw, 46px);
+}
+
+.site:not(.dark-site) .home-portal.light-align-right .section-backdrop-light,
+.site:not(.dark-site) .scenic-band.light-align-right .section-backdrop-light {
+  object-position: left center;
+}
+
+.site:not(.dark-site) .home-portal.light-align-right::before,
+.site:not(.dark-site) .scenic-band.light-align-right::before {
+  background: linear-gradient(
+    270deg,
+    rgba(245, 248, 255, 0.86) 0%,
+    rgba(245, 248, 255, 0.46) 44%,
+    rgba(245, 248, 255, 0.04) 64%,
+    transparent 100%
+  );
+}
+
+.site:not(.dark-site) .home-portal.light-align-right .glass-panel,
+.site:not(.dark-site) .scenic-band.light-align-right .glass-panel {
+  width: min(470px, 46%);
+  margin-left: auto;
+  margin-right: 0;
+  padding: clamp(22px, 2.6vw, 30px);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  text-align: left;
+}
+
+.site:not(.dark-site) .home-portal.light-align-right .glass-panel p:not(.section-label),
+.site:not(.dark-site) .scenic-band.light-align-right .glass-panel p:not(.section-label) {
+  margin-inline: 0;
+}
+
+.site:not(.dark-site) .home-portal.light-align-right .center-cta,
+.site:not(.dark-site) .scenic-band.light-align-right .center-cta {
+  justify-content: flex-start;
+}
+
+/* Story Pages (About Us right-aligned athlete stage + About Wushu panoramic spear split) */
+.site:not(.dark-site) .story-hero-band {
+  padding-top: 0;
+}
+
+.site:not(.dark-site) .story-hero-band .scenic-band {
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.site:not(.dark-site) .story-hero-band .scenic-band::before,
+.site:not(.dark-site) .story-hero-band .scenic-band .section-backdrop-light {
+  display: block;
+}
+
+.site:not(.dark-site) .story-hero-band .scenic-band.light-align-split::before {
+  background: linear-gradient(135deg, rgba(245, 248, 255, 0.72) 0%, rgba(220, 235, 255, 0.45) 100%);
+}
+
+.split-showcase-frame {
+  display: none;
+}
+
+.site:not(.dark-site) .split-story-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: center;
+}
+
+.site:not(.dark-site) .split-story-banner .glass-panel {
+  width: 100%;
+  margin: 0;
+  padding: clamp(20px, 2.6vw, 28px);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow);
+  text-align: left;
+}
+
+.site:not(.dark-site) .split-story-banner .glass-panel p:not(.section-label) {
+  margin-inline: 0;
+}
+
+.site:not(.dark-site) .split-showcase-frame {
+  display: block;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(182, 138, 69, 0.45);
+  box-shadow: 0 18px 42px rgba(20, 45, 78, 0.14);
+}
+
+.site:not(.dark-site) .split-showcase-frame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8.2;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Inner Directory Page Banners (scoped strictly to header height so card grids below stay clean) */
+.site:not(.dark-site) .inner-content {
+  padding-top: 0;
+}
+
+.site:not(.dark-site) .page-banner.image-banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: clamp(220px, 24vw, 290px);
+  display: flex;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: clamp(28px, 3vw, 42px) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.site:not(.dark-site) .page-banner.image-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.site:not(.dark-site) .page-banner.light-align-right::before {
+  background: linear-gradient(
+    270deg,
+    rgba(245, 248, 255, 0.88) 0%,
+    rgba(245, 248, 255, 0.52) 44%,
+    rgba(245, 248, 255, 0.04) 64%,
+    transparent 100%
+  );
+}
+
+.site:not(.dark-site) .page-banner.light-align-left::before {
+  background: linear-gradient(
+    90deg,
+    rgba(245, 248, 255, 0.88) 0%,
+    rgba(245, 248, 255, 0.52) 44%,
+    rgba(245, 248, 255, 0.04) 64%,
+    transparent 100%
+  );
+}
+
+.site:not(.dark-site) .page-banner.light-align-right .section-backdrop-light {
+  object-position: left center;
+}
+
+.site:not(.dark-site) .page-banner.light-align-left .section-backdrop-light {
+  object-position: right center;
+}
+
+.site:not(.dark-site) .page-banner > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
+.site:not(.dark-site) .page-banner.light-align-right .banner-glass {
+  width: min(490px, 46%);
+  margin-left: auto;
+  margin-right: 0;
+  text-align: right;
+}
+
+.site:not(.dark-site) .page-banner.light-align-left .banner-glass {
+  width: min(490px, 46%);
+  margin-left: 0;
+  margin-right: auto;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .site:not(.dark-site) .hero {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .site:not(.dark-site) .hero-image-light {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: 74% center;
+    z-index: 0;
+  }
+
+  .site:not(.dark-site) .hero-shade {
+    display: none;
+  }
+
+  .site:not(.dark-site) .hero-content {
+    padding-block: 24px 32px;
+    background: linear-gradient(180deg, #edf3fc 0%, #f5f8ff 100%);
+  }
+
+  .site:not(.dark-site) .hero-glass-box,
+  .site:not(.dark-site) .home-portal.light-align-right .glass-panel,
+  .site:not(.dark-site) .scenic-band.light-align-right .glass-panel,
+  .site:not(.dark-site) .page-banner.light-align-right .banner-glass,
+  .site:not(.dark-site) .page-banner.light-align-left .banner-glass {
+    width: 100%;
+    margin: 0;
+    text-align: left;
+  }
+
+  .site:not(.dark-site) .home-portal.light-align-right,
+  .site:not(.dark-site) .scenic-band.light-align-right,
+  .site:not(.dark-site) .page-banner.image-banner {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 0 24px;
+  }
+
+  .site:not(.dark-site) .home-portal.light-align-right .section-backdrop-light,
+  .site:not(.dark-site) .scenic-band.light-align-right .section-backdrop-light,
+  .site:not(.dark-site) .page-banner .section-backdrop-light {
+    position: relative;
+    inset: auto;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    z-index: 0;
+  }
+
+  .site:not(.dark-site) .home-portal.light-align-right .section-backdrop-light,
+  .site:not(.dark-site) .scenic-band.light-align-right .section-backdrop-light,
+  .site:not(.dark-site) .page-banner.light-align-right .section-backdrop-light {
+    object-position: 24% center;
+  }
+
+  .site:not(.dark-site) .page-banner.light-align-left .section-backdrop-light {
+    object-position: 74% center;
+  }
+
+  .site:not(.dark-site) .home-portal.light-align-right::before,
+  .site:not(.dark-site) .scenic-band.light-align-right::before,
+  .site:not(.dark-site) .page-banner.image-banner::before {
+    display: none;
+  }
+
+  .site:not(.dark-site) .home-portal.light-align-right .wrap,
+  .site:not(.dark-site) .scenic-band.light-align-right .wrap,
+  .site:not(.dark-site) .page-banner > .wrap {
+    padding-top: 18px;
+  }
+
+  .site:not(.dark-site) .split-story-banner {
+    grid-template-columns: 1fr;
+  }
+}

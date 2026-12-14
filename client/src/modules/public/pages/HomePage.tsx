@@ -103,7 +103,7 @@ export function HomePage() {
             />
             <img
               className="hero-image hero-image-light"
-              src={siteImages.lightHero}
+              src={siteImages.wushuHeroGirl}
               alt=""
               fetchPriority="high"
               decoding="async"
@@ -156,7 +156,8 @@ export function HomePage() {
         text={portals.wushu.text}
         ctaLabel={portals.wushu.ctaLabel}
         image={siteImages.taolu}
-        lightImage={siteImages.lightEnso}
+        lightImage={siteImages.wushuJianGirl}
+        lightAlign="right"
       />
 
       <HomePortal
@@ -167,7 +168,8 @@ export function HomePage() {
         text={portals.about.text}
         ctaLabel={portals.about.ctaLabel}
         image={siteImages.dojo}
-        lightImage={siteImages.lightWave}
+        lightImage={siteImages.wushuTeamMat}
+        lightAlign="right"
       />
 
       {/* Association Members Tree placed in the middle of Home */}
@@ -189,7 +191,7 @@ export function HomePage() {
         subtitle={sections.news.subtitle}
         items={latestNews}
         image={siteImages.judges}
-        lightImage={siteImages.lightHero}
+        lightImage={siteImages.lightWave}
       />
 
       <HomePreview
@@ -232,7 +234,7 @@ export function HomePage() {
 
       {achievementTierData.some((item) => item.gold + item.silver + item.bronze > 0) && (
         <section id="home-achievements" className="home-block backdrop-section">
-          <SectionBackdrop src={siteImages.arena} lightSrc={siteImages.lightHero} />
+          <SectionBackdrop src={siteImages.arena} lightSrc={siteImages.lightWave} />
           <div className="wrap">
             <AchievementTiers heading={sections.achievements} />
             <div className="center-cta">
@@ -287,7 +289,8 @@ export function HomePage() {
       <ScenicBand
         id="home-contact"
         image={siteImages.taolu}
-        lightImage={siteImages.lightEnso}
+        lightImage={siteImages.wushuHighKick}
+        lightAlign="right"
         eyebrow={sections.contact.eyebrow}
         title={sections.contact.title}
       >

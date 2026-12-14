@@ -164,8 +164,11 @@ export function PageLayout() {
               </section>
             ) : (
               <section className="inner-content backdrop-section">
-                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
-                <div className="page-banner image-banner">
+                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBackdrop} />
+                <div
+                  className={`page-banner image-banner light-align-${meta.lightAlign ?? "right"}`}
+                >
+                  <SectionBackdrop lightSrc={meta.lightBanner} />
                   <div className="wrap">
                     <div className="banner-glass">
                       <h1>{heading}</h1>

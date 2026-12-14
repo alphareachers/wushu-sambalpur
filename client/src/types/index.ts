@@ -24,6 +24,7 @@ export type {
   AboutProgram,
   AboutTimelineItem,
   AboutVisionMission,
+  BannerAlignment,
   EnquiryTopic,
   Faq,
   FooterCopy,

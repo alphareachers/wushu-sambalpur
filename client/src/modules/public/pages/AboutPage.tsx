@@ -30,10 +30,11 @@ export function AboutPage() {
   return (
     <div className="story-page">
       <div className="story-hero-band backdrop-section">
-        <SectionBackdrop src={siteImages.dojo} lightSrc={siteImages.lightHero} />
+        <SectionBackdrop src={siteImages.dojo} lightSrc={siteImages.lightWave} />
         <ScenicBand
           image={siteImages.dojo}
-          lightImage={siteImages.lightHero}
+          lightImage={siteImages.wushuTeamMat}
+          lightAlign="right"
           eyebrow={pageCopy.banner.eyebrow}
           title={pageCopy.banner.title}
         >
