@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { nextFilterSearchParams, pageKeyFromPathname, routePath } from "../shared/utils/routing";
+import {
+  matchesSearchQuery,
+  nextFilterSearchParams,
+  pageKeyFromPathname,
+  routePath,
+} from "../shared/utils/routing";
 
 describe("routing helpers", () => {
   it("builds root-relative paths for home and inner pages", () => {
@@ -22,5 +27,18 @@ describe("routing helpers", () => {
     expect(updated.get("category")).toBeNull();
     expect(updated.get("q")).toBe("sanda");
     expect(updated.get("view")).toBe("list");
+  });
+
+  it("matches multi-word search queries across record fields", () => {
+    const fields = [
+      "Sambalpur District Winter Sanda & Taolu Conditioning Camp",
+      "Camps",
+      "2027-01-12",
+      "District Indoor Hall",
+    ];
+    expect(matchesSearchQuery("", fields)).toBe(true);
+    expect(matchesSearchQuery("winter camp", fields)).toBe(true);
+    expect(matchesSearchQuery("2027 indoor", fields)).toBe(true);
+    expect(matchesSearchQuery("referee 2027", fields)).toBe(false);
   });
 });
