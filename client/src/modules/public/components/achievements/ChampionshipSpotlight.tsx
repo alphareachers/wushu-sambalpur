@@ -13,7 +13,7 @@ export function ChampionshipSpotlight() {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
   return (
-    <article className="championship-spotlight glass-panel mb-10">
+    <article className="championship-spotlight glass-panel">
       <img
         src={achievementHighlight.image.src}
         alt={achievementHighlight.image.alt}
