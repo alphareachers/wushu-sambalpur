@@ -5,7 +5,9 @@ import {
   createSessionToken,
   formatSessionCookie,
   parseCookieHeader,
+  REMEMBER_TTL_SECONDS,
   SESSION_COOKIE_NAME,
+  SESSION_TTL_SECONDS,
   verifySessionToken,
 } from "../auth/tokens.js";
 
@@ -88,6 +90,8 @@ router.post("/login", (req, res) => {
   }
 
   failedAttempts.delete(key);
+  const rememberMe = Boolean(body.rememberMe);
+  const ttlSeconds = rememberMe ? REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
   const user = {
     id: "admin-1",
     name: (process.env.ADMIN_NAME || "District Administrator").trim(),
@@ -95,8 +99,8 @@ router.post("/login", (req, res) => {
     permissions: DISTRICT_ADMIN_PERMISSIONS,
   };
 
-  const token = createSessionToken(user, secret);
-  res.setHeader("Set-Cookie", formatSessionCookie(token));
+  const token = createSessionToken(user, secret, ttlSeconds);
+  res.setHeader("Set-Cookie", formatSessionCookie(token, rememberMe ? ttlSeconds : null));
   res.json({ user });
 });
 

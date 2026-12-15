@@ -4,18 +4,20 @@ export const authContent: AuthContentData = {
   id: "auth-content",
   headerLoginLabel: "Login",
   loginPage: {
-    portalSectionLabel: "Select Access Role",
-    portalHeading: "Association Staff Login",
-    portalSubtitle:
-      "Choose a portal option below. Currently only District Admin login is active for administrative management.",
-    formHeading: "District Admin Sign In",
-    formSubtitle: "Sign in with your server-verified District Administrator credentials.",
+    portalPill: "Sambalpur Wushu District Association",
+    portalHeading: "Welcome Back",
+    portalSubtitle: "Sign in to access your association dashboard",
     emailLabel: "Admin Email",
     emailPlaceholder: "e.g. admin@sambalpurwushu.org",
     passwordLabel: "Password",
-    passwordPlaceholder: "Enter your password",
-    submitLabel: "Sign In to Admin Workspace",
+    passwordPlaceholder: "••••••••••",
+    rememberMeLabel: "Remember me",
+    forgotPasswordLabel: "Forgot password?",
+    forgotPasswordHelp:
+      "Contact the District Administrator or update ADMIN_PASSWORD_HASH in server/.env to reset admin access.",
+    submitLabel: "Login",
     submittingLabel: "Signing in…",
+    switchToAdminLabel: "Switch to Admin Login",
     alreadySignedInTitle: "Signed in to District Admin Workspace",
     openWorkspaceLabel: "Open Admin Workspace",
     signOutLabel: "Sign Out",
@@ -36,33 +38,33 @@ export const authContent: AuthContentData = {
   },
   portals: [
     {
+      id: "portal-student",
+      key: "student",
+      title: "Student",
+      subtitle: "Athlete camp registrations, belt & medal records, and training updates.",
+      badge: "Coming Soon",
+      enabled: false,
+      unavailableNote:
+        "Student dashboard login is planned for an upcoming phase. Only the Admin portal is active right now.",
+    },
+    {
+      id: "portal-instructor",
+      key: "instructor",
+      title: "Instructor",
+      subtitle: "Dojo attendance, camp trial entries, and cohort training schedules.",
+      badge: "Coming Soon",
+      enabled: false,
+      unavailableNote:
+        "Instructor dashboard login is planned for an upcoming phase. Only the Admin portal is active right now.",
+    },
+    {
       id: "portal-district-admin",
       key: "districtAdmin",
-      title: "District Admin",
+      title: "Admin",
       subtitle:
         "Full district oversight across news publishing, camps & events, dojos, media, users, settings, and audit.",
       badge: "Active",
       enabled: true,
-    },
-    {
-      id: "portal-editor",
-      key: "editor",
-      title: "Content Editor",
-      subtitle: "Draft news dispatches, camps & event schedules, and dojo listings.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Content Editor login opens in a future update. Only the District Admin section is active right now.",
-    },
-    {
-      id: "portal-media-manager",
-      key: "mediaManager",
-      title: "Media Manager",
-      subtitle: "Upload camp photography, gallery albums, and district media assets.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Media Manager login opens in a future update. Only the District Admin section is active right now.",
     },
   ],
   modules: [

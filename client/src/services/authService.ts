@@ -13,6 +13,7 @@ export async function loginWithPassword(input: {
   portal: LoginPortalKey;
   email: string;
   password: string;
+  rememberMe?: boolean;
 }): Promise<LoginResult> {
   const email = input.email.trim();
   if (!isValidEmail(email)) {
@@ -31,6 +32,7 @@ export async function loginWithPassword(input: {
         portal: input.portal,
         email,
         password: input.password,
+        rememberMe: Boolean(input.rememberMe),
       }),
     });
     const body = (await response.json().catch(() => ({}))) as {

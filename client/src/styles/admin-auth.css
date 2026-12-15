@@ -1,63 +1,181 @@
 /* Staff Login Portal Selection & Admin Workspace */
-.auth-layout {
+.login-shell {
+  width: min(490px, 100%);
+  margin-inline: auto;
   display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 22px;
-  align-items: start;
+  gap: 20px;
 }
 
-.portal-grid {
+.login-hero-head {
+  text-align: center;
   display: grid;
-  gap: 12px;
-  margin-top: 16px;
+  justify-items: center;
+  gap: 8px;
 }
 
-.portal-card {
-  display: grid;
-  gap: 6px;
-  text-align: left;
-  padding: 15px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--glass-border);
-  background: var(--glass-card-bg);
+.login-context-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+  color: var(--glass-accent);
+}
+
+.login-hero-head h2 {
+  font-size: clamp(28px, 3.6vw, 38px);
   color: var(--glass-ink);
-  transition:
-    border-color 0.16s ease,
-    box-shadow 0.16s ease,
-    transform 0.16s ease;
 }
 
-.portal-card:hover {
-  transform: translateY(-1px);
-  border-color: var(--glass-accent);
-}
-
-.portal-card.is-selected {
-  border-color: var(--pill-active-border);
-  box-shadow: 0 0 0 3px var(--selected-ring);
-}
-
-.portal-card.is-disabled-portal {
-  opacity: 0.78;
-}
-
-.portal-card p {
-  font-size: 13.5px;
+.login-hero-head p {
+  font-size: 15px;
   color: var(--glass-muted);
-  line-height: 1.5;
 }
 
-.portal-card-head {
+.login-card {
+  padding: 28px;
+  border-radius: 20px;
+}
+
+.portal-segmented-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 22px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--glass-pill-bg);
+  border: 1px solid var(--glass-pill-border);
+}
+
+.portal-segment {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--glass-muted);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.portal-segment:hover:not(.is-selected) {
+  color: var(--glass-ink);
+}
+
+.portal-segment.is-selected {
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  box-shadow: 0 4px 12px rgba(20, 45, 78, 0.22);
+}
+
+.login-form {
+  gap: 16px;
+}
+
+.login-form input[type="email"],
+.login-form input[type="password"],
+.login-form input[type="text"] {
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.password-field-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-field-wrap input {
+  width: 100%;
+  padding-right: 46px;
+}
+
+.password-eye-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--glass-muted);
+  transition: color 0.15s ease;
+}
+
+.password-eye-btn:hover {
+  color: var(--glass-ink);
+}
+
+.login-utility-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  margin-top: -2px;
+}
+
+.remember-check {
+  display: inline-flex !important;
+  align-items: center;
   gap: 8px;
+  margin-bottom: 0 !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  color: var(--glass-muted) !important;
+  cursor: pointer;
+}
+
+.remember-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  padding: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.forgot-link-btn {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--glass-accent);
+}
+
+.forgot-link-btn:hover {
+  text-decoration: underline;
+}
+
+.login-forgot-note {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+  font-size: 13px;
+  color: var(--glass-muted);
+  line-height: 1.5;
+}
+
+.login-submit-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  margin-top: 4px !important;
 }
 
 .portal-badge {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   padding: 3px 10px;
   border-radius: 999px;
   font-size: 11px;
@@ -69,46 +187,15 @@
   color: var(--glass-muted);
 }
 
-.portal-badge.is-active {
-  background: var(--pill-active-bg);
-  border-color: var(--pill-active-border);
-  color: var(--pill-active-ink);
-}
-
-.auth-form-panel .auth-form {
-  margin-top: 14px;
-}
-
-.password-input-row {
-  display: flex;
-  gap: 8px;
-  align-items: stretch;
-}
-
-.password-input-row input {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.password-toggle-btn {
-  min-height: 42px;
-  padding: 8px 14px;
-  border-radius: 10px;
-}
-
 .portal-locked-note {
   display: grid;
   gap: 14px;
-  margin-top: 16px;
-  padding: 16px;
+  padding: 18px;
   border-radius: 12px;
   border: 1px dashed var(--glass-border);
   background: var(--glass-card-bg);
   color: var(--glass-muted);
-}
-
-.portal-locked-note .btn {
-  justify-self: start;
+  line-height: 1.55;
 }
 
 .auth-session-card {
@@ -153,6 +240,14 @@
   border-radius: 16px;
 }
 
+.portal-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .admin-module-card h3 {
   font-size: 19px;
   color: var(--glass-ink);
@@ -171,8 +266,8 @@
   margin-top: 12px;
 }
 
-@media (max-width: 900px) {
-  .auth-layout {
-    grid-template-columns: 1fr;
+@media (max-width: 520px) {
+  .login-card {
+    padding: 20px 16px;
   }
 }

@@ -8,6 +8,7 @@ import {
   logoutUser,
 } from "../../../services/authService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { routePath } from "../../../shared/utils/routing";
 import type { LoginPortalKey } from "../../../types";
@@ -22,7 +23,9 @@ export function LoginPage() {
   const [selectedPortal, setSelectedPortal] = useState<LoginPortalKey>("districtAdmin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -32,7 +35,7 @@ export function LoginPage() {
 
   const { content, currentUser } = data;
   const activePortal =
-    content.portals.find((portal) => portal.key === selectedPortal) ?? content.portals[0];
+    content.portals.find((portal) => portal.key === selectedPortal) ?? content.portals[2];
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -44,6 +47,7 @@ export function LoginPage() {
         portal: activePortal.key,
         email,
         password,
+        rememberMe,
       });
       if (!result.ok) {
         setFormError(result.message);
@@ -62,7 +66,7 @@ export function LoginPage() {
 
   if (currentUser) {
     return (
-      <div className="narrow-container">
+      <div className="login-shell">
         <div className="glass-panel auth-session-card">
           <p className="section-label">{content.adminWorkspace.eyebrow}</p>
           <h2>{content.loginPage.alreadySignedInTitle}</h2>
@@ -83,52 +87,40 @@ export function LoginPage() {
   }
 
   return (
-    <div className="auth-layout">
-      <section className="glass-panel" aria-labelledby="login-portal-heading">
-        <p className="section-label">{content.loginPage.portalSectionLabel}</p>
-        <h2 id="login-portal-heading">{content.loginPage.portalHeading}</h2>
-        <p className="contact-subtitle">{content.loginPage.portalSubtitle}</p>
+    <div className="login-shell">
+      <div className="login-hero-head">
+        <span className="login-context-pill">{content.loginPage.portalPill}</span>
+        <h2>{content.loginPage.portalHeading}</h2>
+        <p>{content.loginPage.portalSubtitle}</p>
+      </div>
 
-        <div className="portal-grid">
+      <section className="glass-panel login-card" aria-label="Account sign in">
+        <fieldset className="portal-segmented-bar">
+          <legend className="sr-only">Select portal role</legend>
           {content.portals.map((portal) => {
             const isSelected = portal.key === activePortal.key;
             return (
               <button
                 key={portal.id}
                 type="button"
-                className={`portal-card${isSelected ? " is-selected" : ""}${portal.enabled ? "" : " is-disabled-portal"}`}
+                className={`portal-segment${isSelected ? " is-selected" : ""}`}
                 aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedPortal(portal.key);
                   setFormError("");
+                  setShowForgotHelp(false);
                 }}
               >
-                <div className="portal-card-head">
-                  <strong>{portal.title}</strong>
-                  <span className={`portal-badge${portal.enabled ? " is-active" : ""}`}>
-                    {portal.badge}
-                  </span>
-                </div>
-                <p>{portal.subtitle}</p>
+                {portal.title}
               </button>
             );
           })}
-        </div>
-      </section>
-
-      <section className="glass-panel auth-form-panel" aria-labelledby="login-form-heading">
-        <p className="section-label">{activePortal.badge}</p>
-        <h2 id="login-form-heading">
-          {activePortal.enabled ? content.loginPage.formHeading : activePortal.title}
-        </h2>
-        <p className="contact-subtitle">
-          {activePortal.enabled ? content.loginPage.formSubtitle : activePortal.unavailableNote}
-        </p>
+        </fieldset>
 
         {activePortal.enabled ? (
-          <form className="contact-form auth-form" onSubmit={handleSubmit} noValidate>
+          <form className="contact-form login-form" onSubmit={handleSubmit} noValidate>
             <div>
-              <label htmlFor="admin-login-email">{content.loginPage.emailLabel} *</label>
+              <label htmlFor="admin-login-email">{content.loginPage.emailLabel}</label>
               <input
                 id="admin-login-email"
                 type="email"
@@ -139,9 +131,10 @@ export function LoginPage() {
                 required
               />
             </div>
+
             <div>
-              <label htmlFor="admin-login-password">{content.loginPage.passwordLabel} *</label>
-              <div className="password-input-row">
+              <label htmlFor="admin-login-password">{content.loginPage.passwordLabel}</label>
+              <div className="password-field-wrap">
                 <input
                   id="admin-login-password"
                   type={showPassword ? "text" : "password"}
@@ -153,33 +146,60 @@ export function LoginPage() {
                 />
                 <button
                   type="button"
-                  className="btn outline password-toggle-btn"
+                  className="password-eye-btn"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
-                  {showPassword ? "Hide" : "Show"}
+                  <Icon kind={showPassword ? "eyeOff" : "eye"} />
                 </button>
               </div>
             </div>
+
+            <div className="login-utility-row">
+              <label className="remember-check">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <span>{content.loginPage.rememberMeLabel}</span>
+              </label>
+              <button
+                type="button"
+                className="forgot-link-btn"
+                aria-expanded={showForgotHelp}
+                onClick={() => setShowForgotHelp((prev) => !prev)}
+              >
+                {content.loginPage.forgotPasswordLabel}
+              </button>
+            </div>
+
+            {showForgotHelp && (
+              <p className="login-forgot-note">{content.loginPage.forgotPasswordHelp}</p>
+            )}
+
             {formError && (
               <p role="alert" className="form-error">
                 {formError}
               </p>
             )}
-            <button className="btn primary" type="submit" disabled={submitting}>
+
+            <button className="btn primary login-submit-btn" type="submit" disabled={submitting}>
               {submitting ? content.loginPage.submittingLabel : content.loginPage.submitLabel}{" "}
               <span aria-hidden="true">→</span>
             </button>
           </form>
         ) : (
           <div className="portal-locked-note">
+            <span className="portal-badge">{activePortal.badge}</span>
             <p>{activePortal.unavailableNote}</p>
             <button
               type="button"
-              className="btn outline"
+              className="btn primary login-submit-btn"
               onClick={() => setSelectedPortal("districtAdmin")}
             >
-              Switch to District Admin Login
+              {content.loginPage.switchToAdminLabel} <span aria-hidden="true">→</span>
             </button>
           </div>
         )}

@@ -94,10 +94,13 @@ test("POST /api/auth/login restricts non-admin portals and verifies admin sessio
             portal: "districtAdmin",
             email: "admin@sambalpurwushu.org",
             password: samplePass,
+            rememberMe: true,
           }),
         });
         assert.equal(okLogin.status, 200);
-        const cookie = okLogin.headers.get("set-cookie")?.split(";")[0];
+        const setCookie = okLogin.headers.get("set-cookie") || "";
+        assert.ok(setCookie.includes("Max-Age=604800"));
+        const cookie = setCookie.split(";")[0];
         assert.ok(cookie?.includes("wushu_session="));
 
         const meRes = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });

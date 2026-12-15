@@ -2,18 +2,19 @@ import crypto from "node:crypto";
 
 export const SESSION_COOKIE_NAME = "wushu_session";
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
+const REMEMBER_TTL_SECONDS = 7 * 24 * 60 * 60;
 
 function signPayload(encodedPayload, secret) {
   return crypto.createHmac("sha256", secret).update(encodedPayload).digest("base64url");
 }
 
-export function createSessionToken(user, secret) {
+export function createSessionToken(user, secret, ttlSeconds = SESSION_TTL_SECONDS) {
   const payload = {
     sub: user.id,
     name: user.name,
     email: user.email,
     permissions: user.permissions,
-    exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS,
+    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
   };
   const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
   const signature = signPayload(encodedPayload, secret);
@@ -69,5 +70,8 @@ export function parseCookieHeader(cookieHeader = "") {
 
 export function formatSessionCookie(token, maxAgeSeconds = SESSION_TTL_SECONDS) {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${maxAgeSeconds}${secure}`;
+  const maxAge = typeof maxAgeSeconds === "number" ? `; Max-Age=${maxAgeSeconds}` : "";
+  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/${maxAge}${secure}`;
 }
+
+export { REMEMBER_TTL_SECONDS, SESSION_TTL_SECONDS };

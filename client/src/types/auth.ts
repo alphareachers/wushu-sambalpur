@@ -1,6 +1,6 @@
 import type { Permission } from "../shared/permissions/permissions";
 
-export type LoginPortalKey = "districtAdmin" | "editor" | "mediaManager";
+export type LoginPortalKey = "student" | "instructor" | "districtAdmin";
 
 export type LoginPortalOption = {
   id: string;
@@ -39,17 +39,19 @@ export type AuthContentData = {
   id: string;
   headerLoginLabel: string;
   loginPage: {
-    portalSectionLabel: string;
+    portalPill: string;
     portalHeading: string;
     portalSubtitle: string;
-    formHeading: string;
-    formSubtitle: string;
     emailLabel: string;
     emailPlaceholder: string;
     passwordLabel: string;
     passwordPlaceholder: string;
+    rememberMeLabel: string;
+    forgotPasswordLabel: string;
+    forgotPasswordHelp: string;
     submitLabel: string;
     submittingLabel: string;
+    switchToAdminLabel: string;
     alreadySignedInTitle: string;
     openWorkspaceLabel: string;
     signOutLabel: string;
