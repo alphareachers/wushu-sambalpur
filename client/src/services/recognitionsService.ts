@@ -1,11 +1,13 @@
 import { recognitions } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { Recognition } from "../types";
+import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { resolveRecordMedia } from "./mediaService";
 
 export async function getRecognitions(): Promise<Recognition[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return recognitions.map(resolveRecordMedia);
+  const items = await fetchPublicSectionWithFallback("recognitions", recognitions);
+  return items.map(resolveRecordMedia);
 }
 
 export async function getRecognitionById(id?: string): Promise<Recognition | undefined> {

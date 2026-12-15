@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { resetEnquiryCooldownForTests, submitEnquiry } from "../services/enquiryService";
-import { isSafeUrl, sanitizeTextInput, validateEnquiryPayload } from "../shared/utils/security";
+import {
+  isSafeUrl,
+  isValidEmail,
+  isValidPhoneNumber,
+  sanitizeIndianPhoneDigits,
+  sanitizeTextInput,
+  validateEnquiryPayload,
+} from "../shared/utils/security";
 
 describe("security & enquiry validation", () => {
   beforeEach(() => {
@@ -20,11 +27,36 @@ describe("security & enquiry validation", () => {
     expect(isSafeUrl("")).toBe(false);
   });
 
-  it("strips control characters from user input", () => {
+  it("strips control characters from user input and caps Indian phone digits to 10", () => {
     expect(sanitizeTextInput("  Subham\u0000 Mohanty \u0007 ")).toBe("Subham Mohanty");
+    expect(sanitizeIndianPhoneDigits("+91 98765-43210999")).toBe("9876543210");
+    expect(sanitizeIndianPhoneDigits("abc9876543210xyz")).toBe("9876543210");
   });
 
-  it("rejects invalid phone numbers, invalid optional emails, or short messages", () => {
+  it("enforces 10-digit Indian phone numbers and strict email format", () => {
+    expect(isValidPhoneNumber("+91 98765 43210")).toBe(true);
+    expect(isValidPhoneNumber("9876543210")).toBe(true);
+    expect(isValidPhoneNumber("98765")).toBe(false);
+    expect(isValidPhoneNumber("----------")).toBe(false);
+    expect(isValidPhoneNumber("0000000000")).toBe(false);
+    expect(isValidPhoneNumber("12345678901")).toBe(false);
+
+    expect(isValidEmail("subham@example.com")).toBe(true);
+    expect(isValidEmail("bad-email")).toBe(false);
+    expect(isValidEmail("a..b@example.com")).toBe(false);
+    expect(isValidEmail("user@domain")).toBe(false);
+  });
+
+  it("rejects invalid names, phones, emails, or short messages", () => {
+    expect(
+      validateEnquiryPayload({
+        senderName: "12345",
+        phone: "+91 98765 43210",
+        topic: "General Enquiry",
+        message: "Looking to join the winter conditioning camp.",
+      }),
+    ).toContain("include letters");
+
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
@@ -33,7 +65,7 @@ describe("security & enquiry validation", () => {
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
       }),
-    ).toContain("valid phone number");
+    ).toContain("10-digit phone number");
 
     expect(
       validateEnquiryPayload({

@@ -9,6 +9,7 @@ type FilterBarProps = {
   options: string[];
   search: string;
   category: string;
+  resultCount?: number;
   list?: boolean;
   showLayoutToggle?: boolean;
   onSearchChange: (value: string) => void;
@@ -24,6 +25,7 @@ export function FilterBar({
   options,
   search,
   category,
+  resultCount,
   list = false,
   showLayoutToggle = false,
   onSearchChange,
@@ -31,6 +33,8 @@ export function FilterBar({
   onListChange,
   onClearFilters,
 }: FilterBarProps) {
+  const hasActiveFilter = Boolean(search.trim() || category);
+
   return (
     <>
       {tabs && (
@@ -47,18 +51,24 @@ export function FilterBar({
         </nav>
       )}
       <div className="filter-panel glass-panel-sm">
-        <label>
+        <label htmlFor={`filter-search-${page}`}>
           Search {pageTitles[page].toLowerCase()}
           <input
+            id={`filter-search-${page}`}
             type="search"
+            autoComplete="off"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search…"
           />
         </label>
-        <label>
+        <label htmlFor={`filter-category-${page}`}>
           {page === "dojos" ? "Location" : "Category"}
-          <select value={category} onChange={(e) => onCategoryChange(e.target.value)}>
+          <select
+            id={`filter-category-${page}`}
+            value={category}
+            onChange={(e) => onCategoryChange(e.target.value)}
+          >
             <option value="">{page === "dojos" ? "All locations" : "All categories"}</option>
             {options.map((option) => (
               <option key={option}>{option}</option>
@@ -75,12 +85,18 @@ export function FilterBar({
             </button>
           </div>
         )}
-        {(search || category) && (
+        {hasActiveFilter && (
           <button type="button" className="text-link" onClick={onClearFilters}>
             Clear filters
           </button>
         )}
       </div>
+      {hasActiveFilter && typeof resultCount === "number" && (
+        <p className="filter-results-summary" aria-live="polite">
+          Showing {resultCount} matching {resultCount === 1 ? "result" : "results"}
+          {search.trim() ? ` for “${search.trim()}”` : ""}
+        </p>
+      )}
     </>
   );
 }

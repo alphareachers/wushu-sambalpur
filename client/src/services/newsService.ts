@@ -2,11 +2,13 @@ import { news } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import { sortByDateDesc } from "../shared/utils/dates";
 import type { NewsItem } from "../types";
+import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { resolveRecordMedia } from "./mediaService";
 
 export async function getNews(): Promise<NewsItem[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return news.map(resolveRecordMedia);
+  const items = await fetchPublicSectionWithFallback("news", news);
+  return items.map(resolveRecordMedia);
 }
 
 export async function getNewsById(id?: string): Promise<NewsItem | undefined> {

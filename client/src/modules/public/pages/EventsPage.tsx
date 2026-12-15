@@ -3,7 +3,8 @@ import { getEvents } from "../../../services/eventsService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { categories } from "../../../shared/constants/categories";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
-import { nextFilterSearchParams } from "../../../shared/utils/routing";
+import { formatDateRange } from "../../../shared/utils/dates";
+import { matchesSearchQuery, nextFilterSearchParams } from "../../../shared/utils/routing";
 import { ActivitySections, activityType } from "../components/events/ActivitySections";
 import { EventsCalendar } from "../components/events/EventsCalendar";
 import { FilterBar } from "../components/events/FilterBar";
@@ -25,6 +26,7 @@ export function EventsPage({ view }: { view?: string }) {
   const search = searchParams.get("q") ?? "";
   const category = searchParams.get("category") ?? "";
   const list = searchParams.get("view") === "list";
+  const hasActiveFilter = Boolean(search.trim() || category);
 
   const options = [
     ...new Set([
@@ -33,22 +35,40 @@ export function EventsPage({ view }: { view?: string }) {
     ]),
   ];
 
-  const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
       (!view || item.status === view) &&
       (!category || activityType(item, "events") === category) &&
-      [
+      matchesSearchQuery(search, [
         item.title,
         item.summary,
+        item.body,
         item.location,
         item.venue,
         item.category,
+        item.status,
+        item.startDate,
+        item.endDate,
+        formatDateRange(item.startDate, item.endDate),
         activityType(item, "events"),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
+        ...(item.subEvents ?? []).flatMap((sub) => [sub.title, sub.summary, sub.venue]),
+      ]),
+  );
+
+  const calendarSection = (
+    <div className="calendar-section-wrap">
+      <EventsCalendar key={items.map((item) => item.id).join(",") || "empty"} events={items} />
+    </div>
+  );
+
+  const resultsSection = (
+    <ActivitySections
+      group="events"
+      items={items}
+      types={category ? [category] : options}
+      list={list}
+      video={false}
+    />
   );
 
   return (
@@ -60,34 +80,36 @@ export function EventsPage({ view }: { view?: string }) {
         options={options}
         search={search}
         category={category}
+        resultCount={items.length}
         list={list}
         showLayoutToggle
         onSearchChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: value }), { replace: true })
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: value }), { replace: true })
         }
         onCategoryChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { category: value }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { category: value }))
         }
         onListChange={(nextList) =>
           setSearchParams(
-            nextFilterSearchParams(searchParams, { view: nextList ? "list" : null }),
+            (prev) => nextFilterSearchParams(prev, { view: nextList ? "list" : null }),
             { replace: true },
           )
         }
         onClearFilters={() =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: null, category: null }))
         }
       />
-      <div className="calendar-section-wrap">
-        <EventsCalendar events={items} />
-      </div>
-      <ActivitySections
-        group="events"
-        items={items}
-        types={category ? [category] : options}
-        list={list}
-        video={false}
-      />
+      {hasActiveFilter ? (
+        <>
+          {resultsSection}
+          {calendarSection}
+        </>
+      ) : (
+        <>
+          {calendarSection}
+          {resultsSection}
+        </>
+      )}
     </>
   );
 }

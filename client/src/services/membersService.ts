@@ -1,11 +1,13 @@
 import { members } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { Member } from "../types";
+import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { resolveRecordMedia } from "./mediaService";
 
 export async function getMembers(): Promise<Member[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return members.map(resolveRecordMedia);
+  const items = await fetchPublicSectionWithFallback("members", members);
+  return items.map(resolveRecordMedia);
 }
 
 export async function getMemberById(id?: string): Promise<Member | undefined> {

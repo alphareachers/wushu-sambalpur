@@ -123,15 +123,16 @@ nav {
 }
 
 .brand {
-  gap: 12px;
+  gap: 10px;
   line-height: 1.05;
   min-height: 44px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand-logo {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 9999px;
   object-fit: cover;
@@ -163,25 +164,27 @@ footer .brand-logo {
 }
 
 nav {
-  gap: clamp(2px, 0.45vw, 7px);
+  gap: clamp(3px, 0.5vw, 8px);
   font-size: 13.5px;
   font-weight: 600;
+  align-items: center;
 }
 
 nav a,
 .icon,
 .nav-trigger {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 38px;
   align-items: center;
 }
 
 nav > a,
 .nav-trigger {
   min-height: 36px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
   border: 1px solid transparent;
+  white-space: nowrap;
   transition:
     background 0.18s ease,
     color 0.18s ease,
@@ -266,7 +269,39 @@ nav > a[aria-current="page"],
 
 .header-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+}
+
+.header-login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.header-login-link svg {
+  width: 17px;
+  height: 17px;
+}
+
+.header-login-link:hover,
+.header-login-link[aria-current="page"] {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
 }
 
 .icon {

@@ -1,5 +1,5 @@
 import type { GalleryAlbum } from "../../types";
-import { arena, sparring } from "../media";
+import { arena, sparring, taolu } from "../media";
 
 export const tournamentsGallery: GalleryAlbum[] = [
   {
@@ -29,5 +29,23 @@ export const tournamentsGallery: GalleryAlbum[] = [
       { id: "district-championship-2-photo-2", ...sparring },
     ],
     summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
+  },
+  {
+    id: "district-championship-video-1",
+    title: "Championship Highlights Clip",
+    category: "Tournaments",
+    type: "videos",
+    eventId: "district-championship",
+    date: "2027-02-18",
+    image: taolu,
+    media: [
+      {
+        id: "district-championship-video-1-clip-1",
+        src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        alt: "Sample highlight video clip featured in the Video Gallery",
+        kind: "video",
+      },
+    ],
+    summary: "Sample video clip featured in the Video Gallery section.",
   },
 ];

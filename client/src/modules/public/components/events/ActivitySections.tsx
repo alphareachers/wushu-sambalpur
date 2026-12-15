@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Cards } from "../../../../shared/components/cards/Cards";
 import { Empty } from "../../../../shared/components/ui/MediaHelpers";
 import { routePath } from "../../../../shared/utils/routing";
+import { isSafeUrl } from "../../../../shared/utils/security";
 import type { EventItem, GalleryAlbum } from "../../../../types";
 
 export function linkedEvent(item: GalleryAlbum | EventItem, events: EventItem[] = []) {
@@ -76,12 +77,42 @@ export function ActivitySections(props: ActivitySectionsProps) {
               >
                 {type}
               </h2>
-              {[...eventGroups].map(([key, event]) => (
-                <section key={key} className="activity-event-group">
-                  <h3 className="activity-event-heading">{event.title}</h3>
-                  <Cards group="gallery" items={event.items} />
-                </section>
-              ))}
+              {[...eventGroups].map(([key, event]) => {
+                const videoClips = props.video
+                  ? event.items.flatMap((album) =>
+                      album.media
+                        .filter((asset) => asset.kind === "video" && isSafeUrl(asset.src))
+                        .map((asset) => ({ asset, poster: album.image?.src })),
+                    )
+                  : [];
+                return (
+                  <section key={key} className="activity-event-group">
+                    <h3 className="activity-event-heading">{event.title}</h3>
+                    <Cards group="gallery" items={event.items} />
+                    {videoClips.map(({ asset, poster }) => (
+                      <video
+                        key={asset.id}
+                        className="video-layout"
+                        controls
+                        preload="metadata"
+                        poster={poster && isSafeUrl(poster) ? poster : undefined}
+                        src={asset.src}
+                        aria-label={asset.alt}
+                      >
+                        <track
+                          default
+                          kind="captions"
+                          src={
+                            asset.captions && isSafeUrl(asset.captions) ? asset.captions : undefined
+                          }
+                          srcLang="en"
+                          label="English"
+                        />
+                      </video>
+                    ))}
+                  </section>
+                );
+              })}
             </section>
           );
         }

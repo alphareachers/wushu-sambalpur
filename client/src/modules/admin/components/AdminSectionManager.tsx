@@ -1,0 +1,266 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  createAdminRecord,
+  deleteAdminRecord,
+  listAdminSection,
+  setAdminRecordVisibility,
+  updateAdminRecord,
+  type AdminRecordEnvelope,
+} from "../../../services/adminContentService";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { hasPermission } from "../../../shared/permissions/permissions";
+import { matchesSearchQuery, routePath } from "../../../shared/utils/routing";
+import type { AdminSectionSchema, AuthUser } from "../../../types";
+import { AdminRecordForm } from "./AdminRecordForm";
+
+type ImagePreset = { readonly label: string; readonly value: string };
+
+function recordHeading(item: AdminRecordEnvelope): string {
+  return String(item.title || item.question || item.author || item.quote || item.id);
+}
+
+function recordMeta(item: AdminRecordEnvelope): string {
+  const parts = [
+    item.category,
+    item.locality,
+    item.designation,
+    item.date || item.startDate,
+    item.type,
+    item.tag,
+  ].filter((v): v is string => typeof v === "string" && v.length > 0);
+  return parts.join(" · ");
+}
+
+export function AdminSectionManager({
+  user,
+  schema,
+  imagePresets,
+}: {
+  user: AuthUser;
+  schema: AdminSectionSchema;
+  imagePresets: readonly ImagePreset[];
+}) {
+  const { data, loading, error, retry } = useAsyncData(
+    () => listAdminSection(schema.key),
+    [schema.key],
+  );
+  const [search, setSearch] = useState("");
+  const [editing, setEditing] = useState<AdminRecordEnvelope | null | undefined>(undefined);
+  const [saving, setSaving] = useState(false);
+  const [actionError, setActionError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  if (loading || error || !data) {
+    return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
+  }
+
+  if (!data.ok) {
+    return (
+      <div className="glass-panel">
+        <p role="alert" className="form-error">
+          {data.message}
+        </p>
+        <button type="button" className="btn outline" onClick={retry}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+
+  const canCreate = hasPermission(user, schema.createPermission);
+  const canEdit = hasPermission(user, schema.editPermission);
+  const canHide = hasPermission(user, schema.hidePermission);
+  const canDelete = hasPermission(user, schema.deletePermission);
+
+  const filtered = data.items.filter((item) =>
+    matchesSearchQuery(search, [
+      recordHeading(item),
+      recordMeta(item),
+      typeof item.summary === "string" ? item.summary : undefined,
+      typeof item.bio === "string" ? item.bio : undefined,
+      typeof item.answer === "string" ? item.answer : undefined,
+    ]),
+  );
+
+  async function handleSave(payload: Record<string, unknown>) {
+    setSaving(true);
+    setActionError("");
+    try {
+      const result = editing
+        ? await updateAdminRecord(schema.key, editing.id, payload)
+        : await createAdminRecord(schema.key, payload);
+      if (!result.ok) {
+        setActionError(result.message);
+        return;
+      }
+      setEditing(undefined);
+      setStatusMessage(
+        editing
+          ? `Updated "${recordHeading(result.item)}" in database.`
+          : `Added "${recordHeading(result.item)}" to database.`,
+      );
+      retry();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleToggleVisibility(item: AdminRecordEnvelope) {
+    setStatusMessage("");
+    const result = await setAdminRecordVisibility(schema.key, item.id, !item.hidden);
+    if (!result.ok) {
+      setStatusMessage(result.message);
+      return;
+    }
+    setStatusMessage(
+      result.item.hidden
+        ? `Hidden "${recordHeading(item)}" from visitor site.`
+        : `Published "${recordHeading(item)}" back to visitor site.`,
+    );
+    retry();
+  }
+
+  async function handleDelete(item: AdminRecordEnvelope) {
+    const result = await deleteAdminRecord(schema.key, item.id);
+    setConfirmDeleteId(null);
+    if (!result.ok) {
+      setStatusMessage(result.message);
+      return;
+    }
+    setStatusMessage(`Deleted "${recordHeading(item)}" permanently.`);
+    retry();
+  }
+
+  return (
+    <section className="glass-panel admin-section-panel" aria-labelledby="admin-active-section">
+      <div className="admin-section-header">
+        <div>
+          <h2 id="admin-active-section">{schema.label}</h2>
+          <p className="contact-subtitle">{schema.description}</p>
+        </div>
+        <div className="auth-session-actions">
+          <Link className="btn outline" to={routePath(schema.visitorTarget)}>
+            View Visitor Page ↗
+          </Link>
+          {canCreate && (
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setActionError("");
+                setEditing(null);
+              }}
+            >
+              + Add {schema.singularLabel}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="admin-toolbar">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Search ${schema.label.toLowerCase()}…`}
+          aria-label={`Search ${schema.label}`}
+        />
+        <span className="status-pill">
+          {filtered.length} {filtered.length === 1 ? "item" : "items"}
+        </span>
+      </div>
+
+      {statusMessage && <output className="block form-feedback">{statusMessage}</output>}
+
+      <div className="admin-record-list">
+        {filtered.map((item) => {
+          const meta = recordMeta(item);
+          const isConfirming = confirmDeleteId === item.id;
+          return (
+            <article
+              key={item.id}
+              className={`admin-record-row${item.hidden ? " is-hidden-record" : ""}`}
+            >
+              <div className="admin-record-info">
+                <div className="admin-record-title-line">
+                  <strong>{recordHeading(item)}</strong>
+                  <span className={`portal-badge${item.hidden ? "" : " is-active-status"}`}>
+                    {item.hidden ? "Hidden" : "Live"}
+                  </span>
+                </div>
+                {meta && <p className="admin-record-meta">{meta}</p>}
+              </div>
+
+              <div className="admin-record-actions">
+                {canEdit && (
+                  <button
+                    type="button"
+                    className="btn outline"
+                    onClick={() => {
+                      setActionError("");
+                      setEditing(item);
+                    }}
+                  >
+                    Edit
+                  </button>
+                )}
+                {canHide && (
+                  <button
+                    type="button"
+                    className="btn outline"
+                    onClick={() => handleToggleVisibility(item)}
+                  >
+                    {item.hidden ? "Show" : "Hide"}
+                  </button>
+                )}
+                {canDelete &&
+                  (isConfirming ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn primary"
+                        onClick={() => handleDelete(item)}
+                      >
+                        Confirm Delete
+                      </button>
+                      <button
+                        type="button"
+                        className="btn outline"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn outline"
+                      onClick={() => setConfirmDeleteId(item.id)}
+                    >
+                      Delete
+                    </button>
+                  ))}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {editing !== undefined && (
+        <AdminRecordForm
+          schema={schema}
+          initial={editing ?? undefined}
+          existingRecords={data.items}
+          imagePresets={imagePresets}
+          saving={saving}
+          error={actionError}
+          onCancel={() => setEditing(undefined)}
+          onSave={handleSave}
+        />
+      )}
+    </section>
+  );
+}

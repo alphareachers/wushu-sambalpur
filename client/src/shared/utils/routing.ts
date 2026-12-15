@@ -28,3 +28,11 @@ export function nextFilterSearchParams(
   }
   return next;
 }
+
+/** Checks whether every whitespace-separated search term matches across any provided field. */
+export function matchesSearchQuery(query: string, fields: Array<string | undefined>): boolean {
+  const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!tokens.length) return true;
+  const haystack = fields.filter(Boolean).join(" ").toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
+}

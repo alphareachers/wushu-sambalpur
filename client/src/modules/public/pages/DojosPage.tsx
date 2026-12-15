@@ -4,7 +4,7 @@ import { Cards } from "../../../shared/components/cards/Cards";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { categories } from "../../../shared/constants/categories";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
-import { nextFilterSearchParams } from "../../../shared/utils/routing";
+import { matchesSearchQuery, nextFilterSearchParams } from "../../../shared/utils/routing";
 import { FilterBar } from "../components/events/FilterBar";
 
 export function DojosPage() {
@@ -18,14 +18,19 @@ export function DojosPage() {
   const search = searchParams.get("q") ?? "";
   const category = searchParams.get("category") ?? "";
 
-  const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
       (!category || item.locality === category) &&
-      [item.title, item.summary, item.location, item.locality, item.instructor]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
+      matchesSearchQuery(search, [
+        item.title,
+        item.summary,
+        item.body,
+        item.location,
+        item.locality,
+        item.instructor,
+        item.training,
+        item.contact,
+      ]),
   );
 
   return (
@@ -35,14 +40,15 @@ export function DojosPage() {
         options={categories.dojos}
         search={search}
         category={category}
+        resultCount={items.length}
         onSearchChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: value }), { replace: true })
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: value }), { replace: true })
         }
         onCategoryChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { category: value }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { category: value }))
         }
         onClearFilters={() =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: null, category: null }))
         }
       />
       <Cards group="dojos" items={items} />

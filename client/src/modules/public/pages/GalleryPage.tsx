@@ -4,7 +4,8 @@ import { getGalleryAlbums } from "../../../services/galleryService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { categories } from "../../../shared/constants/categories";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
-import { nextFilterSearchParams } from "../../../shared/utils/routing";
+import { formatDate } from "../../../shared/utils/dates";
+import { matchesSearchQuery, nextFilterSearchParams } from "../../../shared/utils/routing";
 import { ActivitySections, activityType, linkedEvent } from "../components/events/ActivitySections";
 import { FilterBar } from "../components/events/FilterBar";
 
@@ -37,21 +38,21 @@ export function GalleryPage({ view }: { view?: string }) {
     ]),
   ];
 
-  const query = search.trim().toLowerCase();
   const items = records.filter(
     (item) =>
       (!view || (view === "albums" && !!item.eventId) || item.type === view) &&
       (!category || activityType(item, "gallery", events) === category) &&
-      [
+      matchesSearchQuery(search, [
         item.title,
         item.summary,
         item.category,
+        item.type,
+        item.date,
+        formatDate(item.date),
         activityType(item, "gallery", events),
         linkedEvent(item, events)?.title,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(query),
+        ...(item.media ?? []).map((asset) => asset.alt),
+      ]),
   );
 
   return (
@@ -63,14 +64,15 @@ export function GalleryPage({ view }: { view?: string }) {
         options={options}
         search={search}
         category={category}
+        resultCount={items.length}
         onSearchChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: value }), { replace: true })
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: value }), { replace: true })
         }
         onCategoryChange={(value) =>
-          setSearchParams(nextFilterSearchParams(searchParams, { category: value }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { category: value }))
         }
         onClearFilters={() =>
-          setSearchParams(nextFilterSearchParams(searchParams, { q: null, category: null }))
+          setSearchParams((prev) => nextFilterSearchParams(prev, { q: null, category: null }))
         }
       />
       <ActivitySections
