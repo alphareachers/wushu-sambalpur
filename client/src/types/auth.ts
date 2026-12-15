@@ -1,6 +1,6 @@
 import type { Permission } from "../shared/permissions/permissions";
 
-export type LoginPortalKey = "student" | "instructor" | "districtAdmin";
+export type LoginPortalKey = "districtAdmin" | "editor" | "mediaManager";
 
 export type LoginPortalOption = {
   id: string;

@@ -38,33 +38,33 @@ export const authContent: AuthContentData = {
   },
   portals: [
     {
-      id: "portal-student",
-      key: "student",
-      title: "Student",
-      subtitle: "Athlete camp registrations, belt & medal records, and training updates.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Student dashboard login is planned for an upcoming phase. Only the Admin portal is active right now.",
-    },
-    {
-      id: "portal-instructor",
-      key: "instructor",
-      title: "Instructor",
-      subtitle: "Dojo attendance, camp trial entries, and cohort training schedules.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Instructor dashboard login is planned for an upcoming phase. Only the Admin portal is active right now.",
-    },
-    {
       id: "portal-district-admin",
       key: "districtAdmin",
-      title: "Admin",
+      title: "District Admin",
       subtitle:
         "Full district oversight across news publishing, camps & events, dojos, media, users, settings, and audit.",
       badge: "Active",
       enabled: true,
+    },
+    {
+      id: "portal-editor",
+      key: "editor",
+      title: "Content Editor",
+      subtitle: "Draft news dispatches, camps & event schedules, and dojo listings.",
+      badge: "Coming Soon",
+      enabled: false,
+      unavailableNote:
+        "Content Editor login opens in a future update. Only the District Admin section is active right now.",
+    },
+    {
+      id: "portal-media-manager",
+      key: "mediaManager",
+      title: "Media Manager",
+      subtitle: "Upload camp photography, gallery albums, and district media assets.",
+      badge: "Coming Soon",
+      enabled: false,
+      unavailableNote:
+        "Media Manager login opens in a future update. Only the District Admin section is active right now.",
     },
   ],
   modules: [

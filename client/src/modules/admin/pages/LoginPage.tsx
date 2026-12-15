@@ -35,7 +35,7 @@ export function LoginPage() {
 
   const { content, currentUser } = data;
   const activePortal =
-    content.portals.find((portal) => portal.key === selectedPortal) ?? content.portals[2];
+    content.portals.find((portal) => portal.key === selectedPortal) ?? content.portals[0];
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();

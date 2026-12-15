@@ -53,10 +53,11 @@
 
 .portal-segment {
   min-height: 40px;
-  padding: 8px 10px;
+  padding: 8px 8px;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
   color: var(--glass-muted);
   transition:
     background 0.16s ease,

@@ -5,7 +5,11 @@ import { hasPermission } from "../shared/permissions/permissions";
 describe("auth service and admin permissions", () => {
   it("loads three portal options with only districtAdmin enabled", async () => {
     const content = await getAuthContent();
-    expect(content.portals.map((p) => p.title)).toEqual(["Student", "Instructor", "Admin"]);
+    expect(content.portals.map((p) => p.title)).toEqual([
+      "District Admin",
+      "Content Editor",
+      "Media Manager",
+    ]);
     const activePortals = content.portals.filter((p) => p.enabled);
     expect(activePortals.map((p) => p.key)).toEqual(["districtAdmin"]);
     expect(content.modules.length).toBeGreaterThan(0);
