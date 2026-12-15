@@ -4,7 +4,7 @@ import {
   isSafeUrl,
   isValidEmail,
   isValidPhoneNumber,
-  sanitizePhoneInput,
+  sanitizeIndianPhoneDigits,
   sanitizeTextInput,
   validateEnquiryPayload,
 } from "../shared/utils/security";
@@ -27,18 +27,19 @@ describe("security & enquiry validation", () => {
     expect(isSafeUrl("")).toBe(false);
   });
 
-  it("strips control characters from user input and caps phone digits", () => {
+  it("strips control characters from user input and caps Indian phone digits to 10", () => {
     expect(sanitizeTextInput("  Subham\u0000 Mohanty \u0007 ")).toBe("Subham Mohanty");
-    expect(sanitizePhoneInput("abc+91 98765-43210xyz999999")).toBe("+91 98765-43210999");
+    expect(sanitizeIndianPhoneDigits("+91 98765-43210999")).toBe("9876543210");
+    expect(sanitizeIndianPhoneDigits("abc9876543210xyz")).toBe("9876543210");
   });
 
-  it("enforces digit limits on phone numbers and strict email format", () => {
+  it("enforces 10-digit Indian phone numbers and strict email format", () => {
     expect(isValidPhoneNumber("+91 98765 43210")).toBe(true);
     expect(isValidPhoneNumber("9876543210")).toBe(true);
-    expect(isValidPhoneNumber("1234567")).toBe(false);
+    expect(isValidPhoneNumber("98765")).toBe(false);
     expect(isValidPhoneNumber("----------")).toBe(false);
     expect(isValidPhoneNumber("0000000000")).toBe(false);
-    expect(isValidPhoneNumber("1234567890123456")).toBe(false);
+    expect(isValidPhoneNumber("12345678901")).toBe(false);
 
     expect(isValidEmail("subham@example.com")).toBe(true);
     expect(isValidEmail("bad-email")).toBe(false);
@@ -64,7 +65,7 @@ describe("security & enquiry validation", () => {
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
       }),
-    ).toContain("valid phone number");
+    ).toContain("10-digit phone number");
 
     expect(
       validateEnquiryPayload({

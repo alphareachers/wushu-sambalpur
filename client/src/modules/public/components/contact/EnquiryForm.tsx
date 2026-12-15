@@ -6,7 +6,7 @@ import { getEnquiryTopics } from "../../../../services/siteContentService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import {
-  sanitizePhoneInput,
+  sanitizeIndianPhoneDigits,
   validateEnquiryFields,
   type EnquiryFieldName,
 } from "../../../../shared/utils/security";
@@ -15,7 +15,7 @@ export function EnquiryForm() {
   const { data: topics, loading, error: topicsError, retry } = useAsyncData(getEnquiryTopics);
   const [senderName, setSenderName] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
+  const [phoneDigits, setPhoneDigits] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("");
   const [dojoDetails, setDojoDetails] = useState("");
   const [message, setMessage] = useState("");
@@ -30,8 +30,23 @@ export function EnquiryForm() {
 
   const activeTopic = selectedTopic || topics[0]?.label || "";
   const isDojoFeature = topics.some((t) => t.label === activeTopic && t.isDojoFeature);
-  const payload = { senderName, email, phone, topic: activeTopic, dojoDetails, message };
+  const fullPhone = phoneDigits ? `${enquiryLimits.phoneCountryCode} ${phoneDigits}` : "";
+  const payload = {
+    senderName,
+    email,
+    phone: fullPhone,
+    topic: activeTopic,
+    dojoDetails,
+    message,
+  };
   const fieldErrors = validateEnquiryFields(payload);
+
+  const showPhoneStatus = Boolean(touched.phone || phoneDigits.length > 0);
+  const showEmailStatus = Boolean(touched.email || email.trim().length > 0);
+  const isPhoneValid = Boolean(
+    phoneDigits.length === enquiryLimits.phoneDigitsLength && !fieldErrors.phone,
+  );
+  const isEmailValid = Boolean(email.trim().length > 0 && !fieldErrors.email);
 
   const markTouched = (field: EnquiryFieldName) =>
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -59,7 +74,7 @@ export function EnquiryForm() {
       setSubmitted(result.message);
       setSenderName("");
       setEmail("");
-      setPhone("");
+      setPhoneDigits("");
       setDojoDetails("");
       setMessage("");
       setTouched({});
@@ -77,8 +92,12 @@ export function EnquiryForm() {
           type="text"
           maxLength={enquiryLimits.maxNameLength}
           value={senderName}
-          onChange={(e) => setSenderName(e.target.value)}
+          onChange={(e) => {
+            setSenderName(e.target.value);
+            markTouched("senderName");
+          }}
           onBlur={() => markTouched("senderName")}
+          className={touched.senderName && fieldErrors.senderName ? "is-invalid" : undefined}
           aria-invalid={Boolean(touched.senderName && fieldErrors.senderName)}
           aria-describedby={touched.senderName && fieldErrors.senderName ? "err-name" : undefined}
           placeholder="e.g. Subham Mohanty"
@@ -90,33 +109,53 @@ export function EnquiryForm() {
           </p>
         )}
       </div>
+
       <div>
-        <label htmlFor="enquiry-phone">Phone *</label>
-        <input
-          id="enquiry-phone"
-          type="tel"
-          inputMode="tel"
-          maxLength={enquiryLimits.maxPhoneLength}
-          value={phone}
-          onChange={(e) => setPhone(sanitizePhoneInput(e.target.value))}
-          onBlur={() => markTouched("phone")}
-          aria-invalid={Boolean(touched.phone && fieldErrors.phone)}
-          aria-describedby={
-            touched.phone && fieldErrors.phone ? "err-phone hint-phone" : "hint-phone"
-          }
-          placeholder="e.g. +91 98765 43210"
-          required
-        />
+        <label htmlFor="enquiry-phone">Phone ({enquiryLimits.phoneDigitsLength} digits) *</label>
+        <div
+          className={`phone-input-group${
+            showPhoneStatus && fieldErrors.phone ? " is-invalid" : isPhoneValid ? " is-valid" : ""
+          }`}
+        >
+          <span className="phone-prefix" aria-hidden="true">
+            {enquiryLimits.phoneCountryCode}
+          </span>
+          <input
+            id="enquiry-phone"
+            type="tel"
+            inputMode="numeric"
+            maxLength={enquiryLimits.phoneDigitsLength}
+            value={phoneDigits}
+            onChange={(e) => {
+              setPhoneDigits(sanitizeIndianPhoneDigits(e.target.value));
+              markTouched("phone");
+            }}
+            onBlur={() => markTouched("phone")}
+            aria-invalid={Boolean(showPhoneStatus && fieldErrors.phone)}
+            aria-describedby={
+              showPhoneStatus && fieldErrors.phone ? "err-phone hint-phone" : "hint-phone"
+            }
+            placeholder="9876543210"
+            required
+          />
+        </div>
         <p id="hint-phone" className="form-hint">
-          {enquiryLimits.minPhoneDigits}–{enquiryLimits.maxPhoneDigits} digits only (digits, spaces,
-          +, -, parentheses).
+          {enquiryLimits.phoneCountryCode} is pre-filled for India — enter{" "}
+          {enquiryLimits.phoneDigitsLength} digits only ({phoneDigits.length}/
+          {enquiryLimits.phoneDigitsLength}).
         </p>
-        {touched.phone && fieldErrors.phone && (
-          <p id="err-phone" className="form-error form-field-error">
+        {showPhoneStatus && fieldErrors.phone && (
+          <output id="err-phone" className="block form-error form-field-error">
             {fieldErrors.phone}
-          </p>
+          </output>
+        )}
+        {isPhoneValid && (
+          <output className="block form-valid form-field-error">
+            ✓ Valid {enquiryLimits.phoneDigitsLength}-digit mobile number ({fullPhone})
+          </output>
         )}
       </div>
+
       <div>
         <label htmlFor="enquiry-email">Email</label>
         <input
@@ -124,18 +163,32 @@ export function EnquiryForm() {
           type="email"
           maxLength={enquiryLimits.maxEmailLength}
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            markTouched("email");
+          }}
           onBlur={() => markTouched("email")}
-          aria-invalid={Boolean(touched.email && fieldErrors.email)}
-          aria-describedby={touched.email && fieldErrors.email ? "err-email" : undefined}
+          className={
+            showEmailStatus && fieldErrors.email
+              ? "is-invalid"
+              : isEmailValid
+                ? "is-valid"
+                : undefined
+          }
+          aria-invalid={Boolean(showEmailStatus && fieldErrors.email)}
+          aria-describedby={showEmailStatus && fieldErrors.email ? "err-email" : undefined}
           placeholder="e.g. email@example.com"
         />
-        {touched.email && fieldErrors.email && (
-          <p id="err-email" className="form-error form-field-error">
+        {showEmailStatus && fieldErrors.email && (
+          <output id="err-email" className="block form-error form-field-error">
             {fieldErrors.email}
-          </p>
+          </output>
+        )}
+        {isEmailValid && (
+          <output className="block form-valid form-field-error">✓ Valid email address</output>
         )}
       </div>
+
       <div>
         <label htmlFor="enquiry-topic">Topic *</label>
         <select
@@ -156,6 +209,7 @@ export function EnquiryForm() {
           </p>
         )}
       </div>
+
       {isDojoFeature && (
         <div>
           <label htmlFor="enquiry-dojo">Dojo Name &amp; Locality</label>
@@ -164,7 +218,10 @@ export function EnquiryForm() {
             type="text"
             maxLength={enquiryLimits.maxDojoLength}
             value={dojoDetails}
-            onChange={(e) => setDojoDetails(e.target.value)}
+            onChange={(e) => {
+              setDojoDetails(e.target.value);
+              markTouched("dojoDetails");
+            }}
             onBlur={() => markTouched("dojoDetails")}
             placeholder="e.g. Hirakud Wushu Centre, Hirakud"
           />
@@ -173,6 +230,7 @@ export function EnquiryForm() {
           )}
         </div>
       )}
+
       <div>
         <label htmlFor="enquiry-message">Message *</label>
         <textarea
@@ -180,8 +238,12 @@ export function EnquiryForm() {
           rows={4}
           maxLength={enquiryLimits.maxMessageLength}
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            markTouched("message");
+          }}
           onBlur={() => markTouched("message")}
+          className={touched.message && fieldErrors.message ? "is-invalid" : undefined}
           aria-invalid={Boolean(touched.message && fieldErrors.message)}
           aria-describedby={
             touched.message && fieldErrors.message ? "err-message hint-message" : "hint-message"
@@ -203,6 +265,7 @@ export function EnquiryForm() {
           </p>
         )}
       </div>
+
       {error && (
         <p role="alert" className="form-error">
           {error}

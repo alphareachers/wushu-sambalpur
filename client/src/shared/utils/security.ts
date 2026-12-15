@@ -43,48 +43,33 @@ export type EnquiryPayload = {
   message: string;
 };
 
-/** Strips disallowed phone characters and enforces the maximum digit cap while preserving a leading `+`. */
-export function sanitizePhoneInput(value: string): string {
-  const cleaned = sanitizeTextInputPreserveEdgeSpaces(value);
-  let result = "";
-  let digits = 0;
-
-  for (let i = 0; i < cleaned.length; i += 1) {
-    const ch = cleaned[i];
-    if (ch >= "0" && ch <= "9") {
-      if (digits >= enquiryLimits.maxPhoneDigits) continue;
-      digits += 1;
-      result += ch;
-    } else if (ch === "+" && result.length === 0) {
-      result += ch;
-    } else if (ch === " " || ch === "-" || ch === "(" || ch === ")") {
-      result += ch;
-    }
+/** Normalizes a typed or pasted phone string into up to 10 local Indian digits (stripping +91 if pasted). */
+export function sanitizeIndianPhoneDigits(value: string): string {
+  let digits = value.replace(/\D/g, "");
+  if (digits.length > enquiryLimits.phoneDigitsLength && digits.startsWith("91")) {
+    digits = digits.slice(2);
   }
-
-  return result.slice(0, enquiryLimits.maxPhoneLength);
+  return digits.slice(0, enquiryLimits.phoneDigitsLength);
 }
 
-function sanitizeTextInputPreserveEdgeSpaces(value: string): string {
-  return [...value]
-    .filter((ch) => {
-      const code = ch.charCodeAt(0);
-      return code >= 32 && code !== 127;
-    })
-    .join("");
-}
-
-/** Checks that a phone string uses only phone characters and has 10 to 15 non-trivial digits. */
-export function isValidPhoneNumber(phone: string): boolean {
+function extractIndianLocalDigits(phone: string): string | null {
   const trimmed = sanitizeTextInput(phone);
-  if (trimmed.length > enquiryLimits.maxPhoneLength || !PHONE_CHARS_RE.test(trimmed)) {
-    return false;
+  if (!trimmed || trimmed.length > enquiryLimits.maxPhoneLength || !PHONE_CHARS_RE.test(trimmed)) {
+    return null;
   }
-  const digits = trimmed.replace(/\D/g, "");
-  if (
-    digits.length < enquiryLimits.minPhoneDigits ||
-    digits.length > enquiryLimits.maxPhoneDigits
-  ) {
+  let digits = trimmed.replace(/\D/g, "");
+  if (trimmed.startsWith("+91")) {
+    digits = digits.slice(2);
+  } else if (digits.length === 12 && digits.startsWith("91")) {
+    digits = digits.slice(2);
+  }
+  return digits;
+}
+
+/** Checks that a phone string is a valid non-trivial 10-digit Indian phone number (with optional +91). */
+export function isValidPhoneNumber(phone: string): boolean {
+  const digits = extractIndianLocalDigits(phone);
+  if (!digits || digits.length !== enquiryLimits.phoneDigitsLength) {
     return false;
   }
   return !REPEATED_DIGITS_RE.test(digits);
@@ -119,10 +104,13 @@ export function validateEnquiryFields(
     errors.senderName = `Name must be ${enquiryLimits.minNameLength}–${enquiryLimits.maxNameLength} characters and include letters.`;
   }
 
-  if (!phone) {
-    errors.phone = "Please enter your phone number.";
-  } else if (!isValidPhoneNumber(phone)) {
-    errors.phone = `Enter a valid phone number (${enquiryLimits.minPhoneDigits}–${enquiryLimits.maxPhoneDigits} digits).`;
+  const localDigits = extractIndianLocalDigits(phone);
+  if (!phone || !localDigits) {
+    errors.phone = `Please enter a valid ${enquiryLimits.phoneDigitsLength}-digit phone number.`;
+  } else if (localDigits.length !== enquiryLimits.phoneDigitsLength) {
+    errors.phone = `Enter ${enquiryLimits.phoneDigitsLength} digits after ${enquiryLimits.phoneCountryCode} (${localDigits.length}/${enquiryLimits.phoneDigitsLength} entered).`;
+  } else if (REPEATED_DIGITS_RE.test(localDigits)) {
+    errors.phone = `Enter a valid ${enquiryLimits.phoneDigitsLength}-digit mobile number.`;
   }
 
   if (email && !isValidEmail(email)) {
