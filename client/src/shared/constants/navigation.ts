@@ -26,10 +26,10 @@ export const navLinks = [
   ["news"],
   ["events"],
   ["gallery"],
-  ["achievements"],
   ["dojos"],
   [
     "More",
+    "Achievements|achievements",
     "Association Members Info|members",
     "Recognitions of the Association|recognitions",
     "Our Testimonials|testimonials",
