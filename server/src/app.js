@@ -1,7 +1,9 @@
 import cors from "cors";
 import express from "express";
 import adminRouter from "./routes/admin.js";
+import adminContentRouter from "./routes/adminContent.js";
 import authRouter from "./routes/auth.js";
+import contentRouter from "./routes/content.js";
 import healthRouter from "./routes/health.js";
 
 export function createApp() {
@@ -11,6 +13,8 @@ export function createApp() {
   app.use(express.json({ limit: "100kb" }));
   app.use("/api/health", healthRouter);
   app.use("/api/auth", authRouter);
+  app.use("/api/content", contentRouter);
+  app.use("/api/admin/content", adminContentRouter);
   app.use("/api/admin", adminRouter);
 
   app.use((err, _req, res, _next) => {

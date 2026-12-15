@@ -1,0 +1,298 @@
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const SAFE_SCHEMES = new Set(["http:", "https:"]);
+
+export const SECTION_PERMISSIONS = {
+  news: {
+    view: "news.create",
+    create: "news.create",
+    edit: "news.publish",
+    hide: "news.publish",
+    delete: "news.publish",
+  },
+  events: {
+    view: "events.manage",
+    create: "events.manage",
+    edit: "events.manage",
+    hide: "events.manage",
+    delete: "events.manage",
+  },
+  gallery: {
+    view: "media.upload",
+    create: "media.upload",
+    edit: "media.upload",
+    hide: "media.upload",
+    delete: "media.upload",
+  },
+  dojos: {
+    view: "dojos.manage",
+    create: "dojos.manage",
+    edit: "dojos.manage",
+    hide: "dojos.manage",
+    delete: "dojos.manage",
+  },
+  members: {
+    view: "users.manage",
+    create: "users.manage",
+    edit: "users.manage",
+    hide: "users.manage",
+    delete: "users.manage",
+  },
+  recognitions: {
+    view: "settings.edit",
+    create: "settings.edit",
+    edit: "settings.edit",
+    hide: "settings.edit",
+    delete: "settings.edit",
+  },
+  testimonials: {
+    view: "news.publish",
+    create: "news.publish",
+    edit: "news.publish",
+    hide: "news.publish",
+    delete: "news.publish",
+  },
+  faqs: {
+    view: "settings.edit",
+    create: "settings.edit",
+    edit: "settings.edit",
+    hide: "settings.edit",
+    delete: "settings.edit",
+  },
+};
+
+export function cleanText(value, maxLen = 4000) {
+  if (typeof value !== "string") return "";
+  return [...value]
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return code === 10 || (code >= 32 && code !== 127);
+    })
+    .join("")
+    .trim()
+    .slice(0, maxLen);
+}
+
+export function isValidIsoDate(value) {
+  if (typeof value !== "string" || !ISO_DATE_RE.test(value.trim())) return false;
+  const parsed = Date.parse(`${value.trim()}T00:00:00Z`);
+  return !Number.isNaN(parsed);
+}
+
+export function isSafeMediaOrLink(raw) {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("/") || /^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(trimmed)) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return SAFE_SCHEMES.has(parsed.protocol);
+  } catch {
+    return false;
+  }
+}
+
+export function makeRecordId(base) {
+  const slug = cleanText(base, 60)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return `${slug || "item"}-${Date.now().toString(36)}`;
+}
+
+function normalizeImage(raw, fallbackAlt) {
+  if (!raw || typeof raw !== "object") return undefined;
+  const src = cleanText(raw.src, 500);
+  if (!src) return undefined;
+  if (!isSafeMediaOrLink(src)) {
+    throw new Error("Image URL must be an https/http link or a valid image path.");
+  }
+  return {
+    src,
+    alt: cleanText(raw.alt, 220) || fallbackAlt,
+    kind: raw.kind === "video" ? "video" : "photo",
+  };
+}
+
+function normalizeNews(raw, id) {
+  const title = cleanText(raw.title, 180);
+  const date = cleanText(raw.date, 20);
+  const summary = cleanText(raw.summary, 400);
+  const body = cleanText(raw.body, 4000);
+  if (!title || !summary) throw new Error("Title and summary are required.");
+  if (!isValidIsoDate(date)) throw new Error("Date must be in YYYY-MM-DD format.");
+  const image = normalizeImage(raw.image, title);
+  const medals = Array.isArray(raw.medals)
+    ? raw.medals
+        .map((m) => ({
+          athlete: cleanText(m.athlete, 120),
+          medal: ["Gold", "Silver", "Bronze"].includes(m.medal) ? m.medal : "Bronze",
+          tier: ["International", "National", "State"].includes(m.tier) ? m.tier : "State",
+          event: cleanText(m.event, 200),
+          trainingCentre: cleanText(m.trainingCentre, 140),
+          coach: cleanText(m.coach, 120),
+          year: cleanText(m.year, 10) || date.slice(0, 4),
+        }))
+        .filter((m) => m.athlete)
+    : undefined;
+  return {
+    id,
+    title,
+    date,
+    summary,
+    body: body || summary,
+    ...(image ? { image } : {}),
+    ...(medals?.length ? { medals } : {}),
+  };
+}
+
+function normalizeEvent(raw, id) {
+  const title = cleanText(raw.title, 180);
+  const category = cleanText(raw.category, 60) || "Camps";
+  const startDate = cleanText(raw.startDate, 20);
+  const endDate = cleanText(raw.endDate, 20);
+  const venue = cleanText(raw.venue, 180);
+  const location = cleanText(raw.location, 180);
+  const summary = cleanText(raw.summary, 400);
+  const body = cleanText(raw.body, 4000);
+  if (!title || !venue || !summary) throw new Error("Title, venue, and summary are required.");
+  if (!isValidIsoDate(startDate)) throw new Error("Start date must be in YYYY-MM-DD format.");
+  if (endDate && (!isValidIsoDate(endDate) || endDate < startDate)) {
+    throw new Error("End date must be valid and on or after start date.");
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  const status = (endDate || startDate) >= today ? "upcoming" : "past";
+  const image = normalizeImage(raw.image, title);
+  return {
+    id,
+    title,
+    category,
+    status,
+    registration: Boolean(raw.registration),
+    startDate,
+    ...(endDate ? { endDate } : {}),
+    venue,
+    ...(location ? { location } : {}),
+    summary,
+    body: body || summary,
+    ...(image ? { image } : {}),
+  };
+}
+
+function normalizeGallery(raw, id) {
+  const title = cleanText(raw.title, 180);
+  const category = cleanText(raw.category, 60) || "Camps";
+  const type = raw.type === "videos" ? "videos" : "photos";
+  const date = cleanText(raw.date, 20);
+  const summary = cleanText(raw.summary, 400);
+  const eventId = cleanText(raw.eventId, 80);
+  if (!title || !summary) throw new Error("Album title and summary are required.");
+  if (!isValidIsoDate(date)) throw new Error("Date must be in YYYY-MM-DD format.");
+  const image = normalizeImage(raw.image, title) || {
+    src: "sections/camp.webp",
+    alt: title,
+    kind: "photo",
+  };
+  const rawMedia = Array.isArray(raw.media) ? raw.media : [];
+  const media = rawMedia
+    .map((m, idx) => {
+      const src = cleanText(m.src, 500);
+      if (!src) return null;
+      if (!isSafeMediaOrLink(src))
+        throw new Error("Media URL must be safe (https/http or local asset path).");
+      return {
+        id: cleanText(m.id, 100) || `${id}-item-${idx + 1}`,
+        src,
+        alt: cleanText(m.alt, 220) || title,
+        kind: m.kind === "video" || type === "videos" ? "video" : "photo",
+      };
+    })
+    .filter(Boolean);
+  return {
+    id,
+    title,
+    category,
+    type,
+    ...(eventId ? { eventId } : {}),
+    date,
+    image,
+    media: media.length
+      ? media
+      : [{ id: `${id}-item-1`, ...image, kind: type === "videos" ? "video" : "photo" }],
+    summary,
+  };
+}
+
+function normalizeDojo(raw, id) {
+  const title = cleanText(raw.title, 160);
+  const locality = cleanText(raw.locality, 80);
+  const location = cleanText(raw.location, 240);
+  const instructor = cleanText(raw.instructor, 120);
+  const contact = cleanText(raw.contact, 40);
+  const training = cleanText(raw.training, 400);
+  if (!title || !locality || !location || !instructor || !contact || !training) {
+    throw new Error(
+      "Dojo name, locality, address, instructor, contact, and schedule are required.",
+    );
+  }
+  const image = normalizeImage(raw.image, title) || {
+    src: "sections/dojo.webp",
+    alt: title,
+    kind: "photo",
+  };
+  return { id, title, locality, location, instructor, contact, training, image };
+}
+
+function normalizeMember(raw, id) {
+  const title = cleanText(raw.title, 140);
+  const designation = cleanText(raw.designation, 100);
+  const reportsTo = cleanText(raw.reportsTo, 80);
+  const bio = cleanText(raw.bio, 500);
+  if (!title || !designation || !bio)
+    throw new Error("Name, designation, and individual role bio are required.");
+  if (reportsTo && reportsTo === id) throw new Error("A member cannot report to themselves.");
+  return { id, title, designation, ...(reportsTo ? { reportsTo } : {}), bio };
+}
+
+function normalizeRecognition(raw, id) {
+  const title = cleanText(raw.title, 180);
+  const summary = cleanText(raw.summary, 400);
+  const body = cleanText(raw.body, 3000);
+  const documentUrl = cleanText(raw.documentUrl, 500);
+  if (!title || !summary) throw new Error("Organisation title and summary are required.");
+  if (documentUrl && !isSafeMediaOrLink(documentUrl))
+    throw new Error("Document URL must be http/https or local path.");
+  return { id, title, summary, body: body || summary, ...(documentUrl ? { documentUrl } : {}) };
+}
+
+function normalizeTestimonial(raw, id) {
+  const quote = cleanText(raw.quote, 800);
+  const author = cleanText(raw.author, 120);
+  const role = cleanText(raw.role, 140);
+  const tag = cleanText(raw.tag, 60);
+  if (!quote || !author || !role || !tag)
+    throw new Error("Quote, author, role, and tag are required.");
+  return { id, quote, author, role, tag };
+}
+
+function normalizeFaq(raw, id) {
+  const question = cleanText(raw.question, 300);
+  const answer = cleanText(raw.answer, 2000);
+  if (!question || !answer) throw new Error("Question and answer are required.");
+  return { id, question, answer };
+}
+
+export function normalizeSectionPayload(section, raw, id) {
+  const handlers = {
+    news: normalizeNews,
+    events: normalizeEvent,
+    gallery: normalizeGallery,
+    dojos: normalizeDojo,
+    members: normalizeMember,
+    recognitions: normalizeRecognition,
+    testimonials: normalizeTestimonial,
+    faqs: normalizeFaq,
+  };
+  const fn = handlers[section];
+  if (!fn) throw new Error("Unsupported content section.");
+  return fn(raw || {}, id);
+}
