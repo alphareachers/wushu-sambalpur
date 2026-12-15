@@ -111,7 +111,7 @@ export function EnquiryForm() {
       </div>
 
       <div>
-        <label htmlFor="enquiry-phone">Phone ({enquiryLimits.phoneDigitsLength} digits) *</label>
+        <label htmlFor="enquiry-phone">Phone *</label>
         <div
           className={`phone-input-group${
             showPhoneStatus && fieldErrors.phone ? " is-invalid" : isPhoneValid ? " is-valid" : ""
@@ -132,18 +132,11 @@ export function EnquiryForm() {
             }}
             onBlur={() => markTouched("phone")}
             aria-invalid={Boolean(showPhoneStatus && fieldErrors.phone)}
-            aria-describedby={
-              showPhoneStatus && fieldErrors.phone ? "err-phone hint-phone" : "hint-phone"
-            }
+            aria-describedby={showPhoneStatus && fieldErrors.phone ? "err-phone" : undefined}
             placeholder="9876543210"
             required
           />
         </div>
-        <p id="hint-phone" className="form-hint">
-          {enquiryLimits.phoneCountryCode} is pre-filled for India — enter{" "}
-          {enquiryLimits.phoneDigitsLength} digits only ({phoneDigits.length}/
-          {enquiryLimits.phoneDigitsLength}).
-        </p>
         {showPhoneStatus && fieldErrors.phone && (
           <output id="err-phone" className="block form-error form-field-error">
             {fieldErrors.phone}
@@ -245,9 +238,7 @@ export function EnquiryForm() {
           onBlur={() => markTouched("message")}
           className={touched.message && fieldErrors.message ? "is-invalid" : undefined}
           aria-invalid={Boolean(touched.message && fieldErrors.message)}
-          aria-describedby={
-            touched.message && fieldErrors.message ? "err-message hint-message" : "hint-message"
-          }
+          aria-describedby={touched.message && fieldErrors.message ? "err-message" : undefined}
           placeholder={
             isDojoFeature
               ? "Share your training disciplines (Taolu/Sanda), camp schedule, coach details, and contact number…"
@@ -255,10 +246,6 @@ export function EnquiryForm() {
           }
           required
         />
-        <p id="hint-message" className="form-hint">
-          {message.trim().length} / {enquiryLimits.maxMessageLength} characters (minimum{" "}
-          {enquiryLimits.minMessageLength}).
-        </p>
         {touched.message && fieldErrors.message && (
           <p id="err-message" className="form-error form-field-error">
             {fieldErrors.message}
