@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getAuthContent, loginWithPassword } from "../services/authService";
+import { getAdminSectionConfig, getAuthContent, loginWithPassword } from "../services/authService";
 import { hasPermission } from "../shared/permissions/permissions";
 
 describe("auth service and admin permissions", () => {
@@ -32,11 +32,17 @@ describe("auth service and admin permissions", () => {
   });
 
   it("checks admin workspace modules strictly via permissions", async () => {
-    const content = await getAuthContent();
+    const [content, config] = await Promise.all([getAuthContent(), getAdminSectionConfig()]);
     const limitedSubject = { permissions: ["public.view", "media.upload"] as const };
     const permitted = content.modules.filter((m) =>
       hasPermission(limitedSubject, m.requiredPermission),
     );
     expect(permitted.map((m) => m.id)).toEqual(["mod-media"]);
+
+    const permittedSchemas = config.schemas.filter((s) =>
+      hasPermission(limitedSubject, s.viewPermission),
+    );
+    expect(permittedSchemas.map((s) => s.key)).toEqual(["gallery"]);
+    expect(config.schemas.length).toBe(8);
   });
 });

@@ -1,0 +1,119 @@
+import { env } from "../config/env";
+import type { AdminSectionKey } from "../types";
+
+export type AdminRecordEnvelope<T = Record<string, unknown>> = T & {
+  id: string;
+  hidden?: boolean;
+};
+
+type ApiItemResult<T> = { ok: true; item: AdminRecordEnvelope<T> } | { ok: false; message: string };
+
+type ApiDeleteResult = { ok: true } | { ok: false; message: string };
+
+async function readErrorMessage(response: Response, fallback: string): Promise<string> {
+  const body = (await response.json().catch(() => ({}))) as { error?: string };
+  return body.error || fallback;
+}
+
+export async function listAdminSection(
+  section: AdminSectionKey,
+): Promise<{ ok: true; items: AdminRecordEnvelope[] } | { ok: false; message: string }> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
+      credentials: "include",
+    });
+    if (!response.ok) {
+      return { ok: false, message: await readErrorMessage(response, "Unable to load records.") };
+    }
+    const body = (await response.json()) as { items?: AdminRecordEnvelope[] };
+    return { ok: true, items: Array.isArray(body.items) ? body.items : [] };
+  } catch {
+    return { ok: false, message: "Backend server unreachable. Check port 4000 and try again." };
+  }
+}
+
+export async function createAdminRecord(
+  section: AdminSectionKey,
+  payload: Record<string, unknown>,
+): Promise<ApiItemResult<Record<string, unknown>>> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      return { ok: false, message: await readErrorMessage(response, "Unable to save record.") };
+    }
+    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    return { ok: true, item: body.item };
+  } catch {
+    return { ok: false, message: "Backend server unreachable while saving record." };
+  }
+}
+
+export async function updateAdminRecord(
+  section: AdminSectionKey,
+  id: string,
+  payload: Record<string, unknown>,
+): Promise<ApiItemResult<Record<string, unknown>>> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      return { ok: false, message: await readErrorMessage(response, "Unable to update record.") };
+    }
+    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    return { ok: true, item: body.item };
+  } catch {
+    return { ok: false, message: "Backend server unreachable while updating record." };
+  }
+}
+
+export async function setAdminRecordVisibility(
+  section: AdminSectionKey,
+  id: string,
+  hidden: boolean,
+): Promise<ApiItemResult<Record<string, unknown>>> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}/visibility`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ hidden }),
+    });
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await readErrorMessage(response, "Unable to change record visibility."),
+      };
+    }
+    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    return { ok: true, item: body.item };
+  } catch {
+    return { ok: false, message: "Backend server unreachable while updating visibility." };
+  }
+}
+
+export async function deleteAdminRecord(
+  section: AdminSectionKey,
+  id: string,
+): Promise<ApiDeleteResult> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+    if (!response.ok) {
+      return { ok: false, message: await readErrorMessage(response, "Unable to delete record.") };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, message: "Backend server unreachable while deleting record." };
+  }
+}

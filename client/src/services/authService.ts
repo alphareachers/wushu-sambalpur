@@ -1,12 +1,25 @@
 import { env } from "../config/env";
-import { authContent } from "../data";
+import { adminImagePresets, adminSectionSchemas, authContent } from "../data";
 import { isValidEmail } from "../shared/utils/security";
-import type { AdminOverviewData, AuthContentData, AuthUser, LoginPortalKey } from "../types";
+import type {
+  AdminOverviewData,
+  AdminSectionSchema,
+  AuthContentData,
+  AuthUser,
+  LoginPortalKey,
+} from "../types";
 
 export type LoginResult = { ok: true; user: AuthUser } | { ok: false; message: string };
 
 export async function getAuthContent(): Promise<AuthContentData> {
   return authContent;
+}
+
+export async function getAdminSectionConfig(): Promise<{
+  schemas: readonly AdminSectionSchema[];
+  imagePresets: typeof adminImagePresets;
+}> {
+  return { schemas: adminSectionSchemas, imagePresets: adminImagePresets };
 }
 
 export async function loginWithPassword(input: {

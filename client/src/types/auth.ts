@@ -19,8 +19,55 @@ export type AuthUser = {
   permissions: readonly Permission[];
 };
 
+export type AdminSectionKey =
+  | "news"
+  | "events"
+  | "gallery"
+  | "dojos"
+  | "members"
+  | "recognitions"
+  | "testimonials"
+  | "faqs";
+
+export type AdminFieldType =
+  | "text"
+  | "textarea"
+  | "date"
+  | "select"
+  | "checkbox"
+  | "url"
+  | "image"
+  | "reportsTo"
+  | "mediaItem";
+
+export type AdminFieldSpec = {
+  key: string;
+  label: string;
+  type: AdminFieldType;
+  required?: boolean;
+  maxLength?: number;
+  placeholder?: string;
+  options?: readonly string[];
+};
+
+export type AdminSectionSchema = {
+  key: AdminSectionKey;
+  label: string;
+  singularLabel: string;
+  description: string;
+  visitorTarget: string;
+  viewPermission: Permission;
+  createPermission: Permission;
+  editPermission: Permission;
+  hidePermission: Permission;
+  deletePermission: Permission;
+  supportsMedals?: boolean;
+  fields: readonly AdminFieldSpec[];
+};
+
 export type AdminModuleSpec = {
   id: string;
+  sectionKey?: AdminSectionKey;
   title: string;
   description: string;
   requiredPermission: Permission;

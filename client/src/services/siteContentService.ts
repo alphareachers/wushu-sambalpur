@@ -29,6 +29,7 @@ import type {
   WushuContentData,
 } from "../types";
 import { getAchievementById } from "./achievementsService";
+import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { getDojoById } from "./dojosService";
 import { getEventById } from "./eventsService";
 import { getGalleryAlbumById } from "./galleryService";
@@ -72,7 +73,7 @@ export async function getAboutContent(): Promise<AboutContentData> {
 
 export async function getFaqs(): Promise<Faq[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return faqs;
+  return fetchPublicSectionWithFallback("faqs", faqs);
 }
 
 export async function getWushuContent(): Promise<WushuContentData> {

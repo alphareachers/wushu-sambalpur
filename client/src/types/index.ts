@@ -1,6 +1,10 @@
 export type {
+  AdminFieldSpec,
+  AdminFieldType,
   AdminModuleSpec,
   AdminOverviewData,
+  AdminSectionKey,
+  AdminSectionSchema,
   AuthContentData,
   AuthUser,
   LoginPortalKey,
