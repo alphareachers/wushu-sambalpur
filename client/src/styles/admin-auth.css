@@ -271,4 +271,10 @@
   .login-card {
     padding: 20px 16px;
   }
+  .portal-segment {
+    white-space: normal;
+    font-size: 12px;
+    padding: 6px;
+    line-height: 1.2;
+  }
 }
