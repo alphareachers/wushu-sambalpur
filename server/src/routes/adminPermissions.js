@@ -1,0 +1,90 @@
+import { Router } from "express";
+import { recordAuditEvent } from "../auth/auditLogger.js";
+import { PERMISSION_CATEGORIES, SUPER_ADMIN_GUARDED_IDS } from "../auth/permissionRegistry.js";
+import { requireAuth, requirePermission, requireSuperAdmin } from "../auth/permissions.js";
+import {
+  listPermissionsWithRoles,
+  setRolesForPermission,
+  updatePermissionMetadata,
+} from "../auth/rbacStore.js";
+
+const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+const router = Router();
+
+router.get(
+  "/",
+  requireAuth,
+  requirePermission("permissions.view"),
+  wrap(async (req, res) => {
+    const includeSuper = Boolean(req.user.isSuperAdmin);
+    const items = await listPermissionsWithRoles({ includeSuperAdmin: includeSuper });
+    const visibleCategories = includeSuper
+      ? PERMISSION_CATEGORIES
+      : PERMISSION_CATEGORIES.filter((cat) => items.some((i) => i.category === cat));
+    res.json({ categories: visibleCategories, items });
+  }),
+);
+
+router.patch(
+  "/:key/meta",
+  requireAuth,
+  requireSuperAdmin,
+  requirePermission("permissions.edit_meta"),
+  wrap(async (req, res) => {
+    const result = await updatePermissionMetadata(req.params.key, {
+      name: req.body?.name,
+      description: req.body?.description,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+
+    await recordAuditEvent({
+      actor: req.user,
+      action: "permission.meta_updated",
+      targetType: "permission",
+      targetId: req.params.key,
+      targetLabel: result.permission.name,
+    });
+
+    res.json({ item: result.permission });
+  }),
+);
+
+router.put(
+  "/:key/roles",
+  requireAuth,
+  requirePermission("permissions.assign"),
+  requirePermission("permissions.remove"),
+  wrap(async (req, res) => {
+    if (SUPER_ADMIN_GUARDED_IDS.has(req.params.key) && !req.user.isSuperAdmin) {
+      res.status(403).json({
+        error: "Only Platform Admin can assign or remove protected system permissions.",
+      });
+      return;
+    }
+    const result = await setRolesForPermission(req.params.key, req.body?.roleIds, {
+      preserveSuperAdmin: !req.user.isSuperAdmin,
+    });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+
+    for (const change of result.changes) {
+      await recordAuditEvent({
+        actor: req.user,
+        action: change.action === "assigned" ? "permission.assigned" : "permission.removed",
+        targetType: "permission",
+        targetId: req.params.key,
+        targetLabel: `${req.params.key} -> ${change.roleName}`,
+        metadata: { roleId: change.roleId, roleName: change.roleName },
+      });
+    }
+
+    res.json({ ok: true, key: result.key, changes: result.changes });
+  }),
+);
+
+export default router;

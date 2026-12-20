@@ -10,6 +10,7 @@ export const siteImages = {
   judges: "sections/judges.webp",
   camp: "sections/camp.webp",
   lightHero: "sections/light-hero.webp",
+  lightSandaHero: "hero/sanda-light.webp",
   lightWave: "sections/light-wave.webp",
   lightEnso: "sections/light-enso.webp",
 };

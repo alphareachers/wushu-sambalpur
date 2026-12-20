@@ -1,0 +1,134 @@
+import mongoose from "mongoose";
+import { EnquiryModel } from "../models/Enquiry.js";
+import { cleanText } from "./validators.js";
+
+const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const HAS_LETTER_RE = /[A-Za-z]/;
+const REPEATED_DIGITS_RE = /^(\d)\1+$/;
+
+const memoryEnquiries = new Map();
+let memSeq = 1;
+
+function useMongo() {
+  return mongoose.connection.readyState === 1;
+}
+
+function normalizeIndianPhone(raw) {
+  const cleaned = cleanText(raw, 30);
+  if (!cleaned) return "";
+  let digits = cleaned.replace(/\D/g, "");
+  if (cleaned.startsWith("+91")) digits = digits.slice(2);
+  else if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length !== 10 || REPEATED_DIGITS_RE.test(digits)) return "";
+  return `+91 ${digits}`;
+}
+
+export function validateEnquiryBody(body) {
+  const senderName = cleanText(body?.senderName, 100);
+  const email = cleanText(body?.email, 120).toLowerCase();
+  const normalizedPhone = normalizeIndianPhone(body?.phone);
+  const topic = cleanText(body?.topic || "General Enquiry", 80);
+  const dojoDetails = cleanText(body?.dojoDetails, 140);
+  const message = cleanText(body?.message, 1500);
+
+  if (!senderName || senderName.length < 2 || !HAS_LETTER_RE.test(senderName)) {
+    return { ok: false, error: "Please enter a valid full name." };
+  }
+  if (!normalizedPhone) {
+    return { ok: false, error: "Please enter a valid 10-digit Indian phone number." };
+  }
+  if (email && (email.includes("..") || !EMAIL_RE.test(email))) {
+    return { ok: false, error: "Please enter a valid email address." };
+  }
+  if (!message || message.length < 10) {
+    return { ok: false, error: "Message must be between 10 and 1500 characters." };
+  }
+
+  return {
+    ok: true,
+    data: {
+      senderName,
+      phone: normalizedPhone,
+      email,
+      topic: topic || "General Enquiry",
+      dojoDetails,
+      message,
+    },
+  };
+}
+
+export async function createEnquiryRecord(validData) {
+  if (useMongo()) {
+    const created = await EnquiryModel.create({
+      ...validData,
+      status: "new",
+      notes: "",
+    });
+    const obj = created.toObject();
+    return { ...obj, id: String(obj._id), createdAt: created.createdAt?.toISOString() };
+  }
+  const id = `enq-${memSeq++}`;
+  const doc = {
+    id,
+    ...validData,
+    status: "new",
+    notes: "",
+    createdAt: new Date().toISOString(),
+  };
+  memoryEnquiries.set(id, doc);
+  return doc;
+}
+
+export async function listEnquiryRecords() {
+  if (useMongo()) {
+    const items = await EnquiryModel.find({}).sort({ createdAt: -1 }).lean();
+    return items.map((d) => ({
+      ...d,
+      id: String(d._id),
+      createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : undefined,
+    }));
+  }
+  return [...memoryEnquiries.values()].toSorted((a, b) =>
+    (b.createdAt || "").localeCompare(a.createdAt || ""),
+  );
+}
+
+export async function updateEnquiryRecord(id, { status, notes }) {
+  if (useMongo()) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const updated = await EnquiryModel.findByIdAndUpdate(
+      id,
+      { status, notes },
+      { new: true },
+    ).lean();
+    if (!updated) return null;
+    return {
+      ...updated,
+      id: String(updated._id),
+      createdAt: updated.createdAt ? new Date(updated.createdAt).toISOString() : undefined,
+    };
+  }
+  const existing = memoryEnquiries.get(id);
+  if (!existing) return null;
+  const updated = { ...existing, status, notes };
+  memoryEnquiries.set(id, updated);
+  return updated;
+}
+
+export async function deleteEnquiryRecord(id) {
+  if (useMongo()) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const deleted = await EnquiryModel.findByIdAndDelete(id).lean();
+    if (!deleted) return null;
+    return { ...deleted, id: String(deleted._id) };
+  }
+  const target = memoryEnquiries.get(id);
+  if (!target) return null;
+  memoryEnquiries.delete(id);
+  return target;
+}
+
+export function resetEnquiriesForTests() {
+  memoryEnquiries.clear();
+  memSeq = 1;
+}

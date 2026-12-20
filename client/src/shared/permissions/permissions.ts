@@ -1,56 +1,152 @@
-/**
- * Permission-based access control foundation (SOP 5c).
- * Features always check a permission key via `hasPermission`, never a role name.
- */
 export type Permission =
   | "public.view"
   | "enquiry.submit"
+  | "dashboard.view"
+  | "dashboard.analytics"
+  | "audit.view"
+  | "news.view"
   | "news.create"
+  | "news.edit"
   | "news.publish"
-  | "events.manage"
-  | "media.upload"
-  | "dojos.manage"
-  | "users.manage"
-  | "settings.edit"
-  | "audit.view";
+  | "news.unpublish"
+  | "news.delete"
+  | "events.view"
+  | "events.create"
+  | "events.edit"
+  | "events.publish"
+  | "events.unpublish"
+  | "events.delete"
+  | "gallery.view"
+  | "gallery.upload_images"
+  | "gallery.upload_videos"
+  | "gallery.edit"
+  | "gallery.delete"
+  | "members.view"
+  | "members.create"
+  | "members.edit"
+  | "members.delete"
+  | "dojos.view"
+  | "dojos.create"
+  | "dojos.edit"
+  | "dojos.delete"
+  | "recognitions.view"
+  | "recognitions.create"
+  | "recognitions.edit"
+  | "recognitions.delete"
+  | "testimonials.manage"
+  | "faqs.manage"
+  | "enquiries.view"
+  | "enquiries.manage"
+  | "enquiries.delete"
+  | "admins.view"
+  | "admins.create"
+  | "admins.edit"
+  | "admins.deactivate"
+  | "admins.delete"
+  | "admins.assign_role"
+  | "roles.view"
+  | "roles.create"
+  | "roles.edit"
+  | "roles.delete"
+  | "permissions.view"
+  | "permissions.assign"
+  | "permissions.remove"
+  | "permissions.edit_meta"
+  | "settings.view"
+  | "settings.edit";
 
 export type PermissionSubject = {
   permissions: readonly Permission[];
-};
-
-export const DEFAULT_ROLE_PERMISSIONS = {
-  visitor: ["public.view", "enquiry.submit"] as const,
-  mediaManager: ["public.view", "enquiry.submit", "media.upload"] as const,
-  editor: [
-    "public.view",
-    "enquiry.submit",
-    "news.create",
-    "news.publish",
-    "events.manage",
-    "dojos.manage",
-  ] as const,
-  districtAdmin: [
-    "public.view",
-    "enquiry.submit",
-    "news.create",
-    "news.publish",
-    "events.manage",
-    "media.upload",
-    "dojos.manage",
-    "users.manage",
-    "settings.edit",
-    "audit.view",
-  ] as const,
+  isSuperAdmin?: boolean;
 };
 
 export const visitorSubject: PermissionSubject = {
-  permissions: DEFAULT_ROLE_PERMISSIONS.visitor,
+  permissions: ["public.view", "enquiry.submit"],
 };
 
+export const DEFAULT_ROLE_PERMISSIONS = {
+  visitor: visitorSubject.permissions,
+  editor: [
+    "dashboard.view",
+    "news.view",
+    "news.create",
+    "news.edit",
+    "news.publish",
+    "events.view",
+    "events.create",
+    "events.edit",
+  ] as readonly Permission[],
+  mediaManager: [
+    "dashboard.view",
+    "gallery.view",
+    "gallery.upload_images",
+    "gallery.upload_videos",
+    "gallery.edit",
+    "gallery.delete",
+  ] as readonly Permission[],
+  districtAdmin: [
+    "dashboard.view",
+    "dashboard.analytics",
+    "audit.view",
+    "news.view",
+    "news.create",
+    "news.edit",
+    "news.publish",
+    "news.unpublish",
+    "news.delete",
+    "events.view",
+    "events.create",
+    "events.edit",
+    "events.publish",
+    "events.unpublish",
+    "events.delete",
+    "gallery.view",
+    "gallery.upload_images",
+    "gallery.upload_videos",
+    "gallery.edit",
+    "gallery.delete",
+    "members.view",
+    "members.create",
+    "members.edit",
+    "members.delete",
+    "dojos.view",
+    "dojos.create",
+    "dojos.edit",
+    "dojos.delete",
+    "recognitions.view",
+    "recognitions.create",
+    "recognitions.edit",
+    "recognitions.delete",
+    "testimonials.manage",
+    "faqs.manage",
+    "enquiries.view",
+    "enquiries.manage",
+    "enquiries.delete",
+    "admins.view",
+    "admins.create",
+    "admins.edit",
+    "admins.deactivate",
+    "admins.delete",
+    "admins.assign_role",
+    "roles.view",
+    "roles.create",
+    "roles.edit",
+    "roles.delete",
+    "permissions.view",
+    "permissions.assign",
+    "permissions.remove",
+    "permissions.edit_meta",
+    "settings.view",
+    "settings.edit",
+  ] as readonly Permission[],
+};
+
+/** Permission check guard (SOP 5c) used for conditional UI and action gating. */
 export function hasPermission(
   subject: PermissionSubject | null | undefined,
   permission: Permission,
 ): boolean {
-  if (!subject) return false;
+  if (!subject || !Array.isArray(subject.permissions)) return false;
+  if (subject.isSuperAdmin) return true;
   return subject.permissions.includes(permission);
 }

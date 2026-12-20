@@ -40,20 +40,35 @@
   border-radius: 20px;
 }
 
-.portal-segmented-bar {
+.login-role-block {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0 0 22px;
-  padding: 5px;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.login-role-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--glass-muted);
+}
+
+.portal-segmented-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 6px;
   border-radius: 14px;
   background: var(--glass-pill-bg);
   border: 1px solid var(--glass-pill-border);
 }
 
 .portal-segment {
-  min-height: 40px;
-  padding: 8px 8px;
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 8px 12px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 700;

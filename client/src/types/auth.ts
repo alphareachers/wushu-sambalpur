@@ -1,8 +1,10 @@
 import type { Permission } from "../shared/permissions/permissions";
 
+export type { Permission };
+
 export type LoginPortalKey = "districtAdmin" | "editor" | "mediaManager";
 
-export type LoginPortalOption = {
+export interface LoginPortalOption {
   id: string;
   key: LoginPortalKey;
   title: string;
@@ -10,14 +12,21 @@ export type LoginPortalOption = {
   badge: string;
   enabled: boolean;
   unavailableNote?: string;
-};
+}
 
-export type AuthUser = {
+export interface AuthUser {
   id: string;
   name: string;
   email: string;
-  permissions: readonly Permission[];
-};
+  roleId?: string;
+  roleName?: string;
+  roleSlug?: string;
+  isSuperAdmin?: boolean;
+  mustChangePassword?: boolean;
+  permissions: Permission[];
+  lastLoginAt?: string | null;
+  createdAt?: string | null;
+}
 
 export type AdminSectionKey =
   | "news"
@@ -29,18 +38,27 @@ export type AdminSectionKey =
   | "testimonials"
   | "faqs";
 
+export type AdminPanelKey =
+  | "profile"
+  | "admins"
+  | "roles"
+  | "permissions"
+  | "audit"
+  | "settings"
+  | "enquiries";
+
 export type AdminFieldType =
   | "text"
   | "textarea"
   | "date"
   | "select"
-  | "checkbox"
   | "url"
   | "image"
+  | "mediaItem"
   | "reportsTo"
-  | "mediaItem";
+  | "checkbox";
 
-export type AdminFieldSpec = {
+export interface AdminFieldSpec {
   key: string;
   label: string;
   type: AdminFieldType;
@@ -48,9 +66,10 @@ export type AdminFieldSpec = {
   maxLength?: number;
   placeholder?: string;
   options?: readonly string[];
-};
+  helperText?: string;
+}
 
-export type AdminSectionSchema = {
+export interface AdminSectionSchema {
   key: AdminSectionKey;
   label: string;
   singularLabel: string;
@@ -63,26 +82,114 @@ export type AdminSectionSchema = {
   deletePermission: Permission;
   supportsMedals?: boolean;
   fields: readonly AdminFieldSpec[];
-};
+}
 
-export type AdminModuleSpec = {
+export interface AdminModuleSpec {
   id: string;
   sectionKey?: AdminSectionKey;
+  panelKey?: AdminPanelKey;
   title: string;
   description: string;
   requiredPermission: Permission;
   visitorTarget: string;
   statusLabel: string;
-};
+}
 
-export type AdminOverviewData = {
-  dbState: "connected" | "disconnected";
+export interface SectionCountSummary {
+  total: number;
+  published: number;
+  hidden: number;
+}
+
+export interface AdminOverviewData {
+  dbState: string;
   userEmail: string;
+  roleName?: string;
+  isSuperAdmin?: boolean;
   permissionCount: number;
-  permissions: readonly Permission[];
-};
+  permissions: Permission[];
+  smtpConfigured?: boolean;
+  adminCount?: number | null;
+  roleCount?: number | null;
+  contentCounts?: Record<string, SectionCountSummary>;
+  recentActivity?: AuditLogEntry[];
+}
 
-export type AuthContentData = {
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  roleId: string;
+  roleName: string;
+  roleSlug: string;
+  isSuperAdmin: boolean;
+  isActive: boolean;
+  status: "active" | "pending_invite" | "inactive";
+  lastLoginAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface RbacRole {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  permissions: Permission[];
+  isSystemRole: boolean;
+  isSuperAdmin: boolean;
+  assignedCount: number;
+  createdAt: string | null;
+  updatedAt: string | null;
+}
+
+export interface RegistryPermission {
+  id: Permission;
+  name: string;
+  description: string;
+  category: string;
+  isProtected: boolean;
+  roleCount: number;
+  roles: { id: string; name: string; isSuperAdmin: boolean }[];
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actorId: string;
+  actorEmail: string;
+  actorName: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  targetLabel: string;
+  metadata: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface WebsiteSettingsData {
+  key: string;
+  tickerEnabled: boolean;
+  tickerLabel: string;
+  sponsorBarEnabled: boolean;
+  contactPhone: string;
+  contactEmail: string;
+  officeAddress: string;
+}
+
+export interface AdminEnquiryItem {
+  id: string;
+  senderName: string;
+  phone: string;
+  email: string;
+  topic: string;
+  dojoDetails: string;
+  message: string;
+  status: "new" | "in_review" | "resolved";
+  notes: string;
+  createdAt?: string;
+}
+
+export interface AuthContentData {
   id: string;
   headerLoginLabel: string;
   loginPage: {
@@ -115,6 +222,6 @@ export type AuthContentData = {
     permissionsHeading: string;
     visitPageLabel: string;
   };
-  portals: LoginPortalOption[];
-  modules: AdminModuleSpec[];
-};
+  portals: readonly LoginPortalOption[];
+  modules: readonly AdminModuleSpec[];
+}

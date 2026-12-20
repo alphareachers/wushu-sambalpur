@@ -42,6 +42,11 @@ const ContactPage = lazy(() =>
 const LoginPage = lazy(() =>
   import("./modules/admin/pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
+const ResetPasswordPage = lazy(() =>
+  import("./modules/admin/pages/ResetPasswordPage").then((m) => ({
+    default: m.ResetPasswordPage,
+  })),
+);
 const AdminDashboardPage = lazy(() =>
   import("./modules/admin/pages/AdminDashboardPage").then((m) => ({
     default: m.AdminDashboardPage,
@@ -86,6 +91,8 @@ export default function App() {
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage mode="reset" />} />
+        <Route path="/activate-account" element={<ResetPasswordPage mode="activate" />} />
         <Route path="/admin" element={<AdminDashboardPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

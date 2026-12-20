@@ -1,21 +1,66 @@
 import mongoose from "mongoose";
-import { ContentRecordModel, SeedMetaModel } from "../models/ContentRecord.js";
+import { getSectionModel, SECTION_MODELS, SeedMetaModel } from "../models/ContentRecord.js";
 import { INITIAL_SECTION_SEED } from "./seedData.js";
 import { makeRecordId, normalizeSectionPayload, SECTION_PERMISSIONS } from "./validators.js";
 
 const memoryStore = new Map();
+const seededSections = new Set();
+const publicSectionCache = new Map();
+const PUBLIC_CACHE_TTL_MS = 60 * 1000;
+let legacyMigrationPromise = null;
 
 function isDbConnected() {
   return mongoose.connection.readyState === 1;
 }
 
+function getDocObjectId(doc) {
+  return Reflect.get(doc || {}, "_id");
+}
+
+function extractCleanItem(doc, includeHidden = false) {
+  const base = doc?.payload && typeof doc.payload === "object" ? doc.payload : doc || {};
+  const copy = { ...base };
+  Reflect.deleteProperty(copy, "_id");
+  Reflect.deleteProperty(copy, "__v");
+  Reflect.deleteProperty(copy, "sortOrder");
+  Reflect.deleteProperty(copy, "createdAt");
+  Reflect.deleteProperty(copy, "updatedAt");
+  Reflect.deleteProperty(copy, "section");
+  Reflect.deleteProperty(copy, "recordId");
+  Reflect.deleteProperty(copy, "payload");
+  if (!copy.id) {
+    const rawId = doc?.recordId || getDocObjectId(doc);
+    if (rawId) copy.id = String(rawId);
+  }
+  if (includeHidden) {
+    copy.hidden = Boolean(doc?.hidden);
+  } else {
+    Reflect.deleteProperty(copy, "hidden");
+  }
+  return copy;
+}
+
+function buildRecordFilter(id) {
+  if (mongoose.isValidObjectId(id)) {
+    return { $or: [{ id }, { _id: new mongoose.Types.ObjectId(id) }] };
+  }
+  return { id };
+}
+
+export function invalidateSectionCache(section) {
+  if (section) {
+    publicSectionCache.delete(section);
+    return;
+  }
+  publicSectionCache.clear();
+}
+
 function getMemorySection(section) {
   if (!memoryStore.has(section)) {
     const initial = (INITIAL_SECTION_SEED[section] || []).map((item, idx) => ({
-      recordId: item.id,
+      ...structuredClone(item),
       hidden: false,
       sortOrder: idx,
-      payload: structuredClone(item),
     }));
     memoryStore.set(section, initial);
   }
@@ -24,33 +69,112 @@ function getMemorySection(section) {
 
 export function resetMemoryStoreForTests() {
   memoryStore.clear();
+  seededSections.clear();
+  publicSectionCache.clear();
+  legacyMigrationPromise = null;
+}
+
+/**
+ * Migrates documents from the legacy combined `contentrecords` collection into
+ * individual per-section collections (`news`, `events`, `gallery`, etc.), then drops
+ * `contentrecords` once all known records are safely transferred.
+ */
+export async function migrateLegacyContentCollections() {
+  if (!isDbConnected() || !mongoose.connection.db) return;
+  if (legacyMigrationPromise) return legacyMigrationPromise;
+
+  legacyMigrationPromise = (async () => {
+    const db = mongoose.connection.db;
+    const cols = await db.listCollections({ name: "contentrecords" }).toArray();
+    if (cols.length === 0) return;
+
+    const legacyCollection = db.collection("contentrecords");
+    const legacyDocs = await legacyCollection.find({}).toArray();
+    const touchedSections = new Set();
+
+    for (const legacyDoc of legacyDocs) {
+      const section = legacyDoc.section;
+      const Model = getSectionModel(section);
+      if (!Model) continue;
+
+      const cleanPayload = extractCleanItem(legacyDoc, false);
+      const recordId = cleanPayload.id || legacyDoc.recordId || String(getDocObjectId(legacyDoc));
+      const sortOrder = typeof legacyDoc.sortOrder === "number" ? legacyDoc.sortOrder : 0;
+
+      await Model.collection.updateOne(
+        { id: recordId },
+        {
+          $setOnInsert: {
+            ...cleanPayload,
+            id: recordId,
+            hidden: Boolean(legacyDoc.hidden),
+            sortOrder,
+            createdAt: legacyDoc.createdAt || new Date(),
+            updatedAt: legacyDoc.updatedAt || new Date(),
+          },
+        },
+        { upsert: true },
+      );
+      touchedSections.add(section);
+    }
+
+    for (const sec of touchedSections) {
+      await SeedMetaModel.updateOne(
+        { section: sec },
+        { $setOnInsert: { section: sec } },
+        { upsert: true },
+      );
+      seededSections.add(sec);
+    }
+
+    const supportedSections = Object.keys(SECTION_MODELS);
+    await legacyCollection.deleteMany({ section: { $in: supportedSections } });
+    const remaining = await legacyCollection.countDocuments();
+    if (remaining === 0) {
+      await db.dropCollection("contentrecords").catch(() => {});
+    }
+  })().catch((err) => {
+    legacyMigrationPromise = null;
+    throw err;
+  });
+
+  return legacyMigrationPromise;
 }
 
 async function ensureSeeded(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) {
     throw new Error("Unsupported content section.");
   }
-  if (!isDbConnected()) return;
+  const Model = getSectionModel(section);
+  if (!Model || !isDbConnected() || seededSections.has(section)) return;
+
+  await migrateLegacyContentCollections();
+
+  const existingCount = await Model.countDocuments();
+  if (existingCount > 0) {
+    await SeedMetaModel.updateOne({ section }, { $setOnInsert: { section } }, { upsert: true });
+    seededSections.add(section);
+    return;
+  }
 
   const alreadySeeded = await SeedMetaModel.findOne({ section }).lean();
-  if (alreadySeeded) return;
+  if (alreadySeeded) {
+    seededSections.add(section);
+    return;
+  }
 
-  const existingCount = await ContentRecordModel.countDocuments({ section });
-  if (existingCount === 0) {
-    const seedItems = INITIAL_SECTION_SEED[section] || [];
-    if (seedItems.length > 0) {
-      await ContentRecordModel.insertMany(
-        seedItems.map((item, idx) => ({
-          section,
-          recordId: item.id,
-          hidden: false,
-          sortOrder: idx,
-          payload: item,
-        })),
-      );
-    }
+  const seedItems = INITIAL_SECTION_SEED[section] || [];
+  if (seedItems.length > 0) {
+    await Model.insertMany(
+      seedItems.map((item, idx) => ({
+        ...item,
+        hidden: false,
+        sortOrder: idx,
+      })),
+    );
   }
   await SeedMetaModel.updateOne({ section }, { $setOnInsert: { section } }, { upsert: true });
+  seededSections.add(section);
 }
 
 export async function listPublicSection(section) {
@@ -58,28 +182,68 @@ export async function listPublicSection(section) {
   if (!isDbConnected()) {
     return getMemorySection(section)
       .filter((entry) => !entry.hidden)
-      .map((entry) => structuredClone(entry.payload));
+      .map((entry) => extractCleanItem(entry, false));
+  }
+  const cached = publicSectionCache.get(section);
+  if (cached && cached.expiresAt > Date.now()) {
+    return structuredClone(cached.items);
   }
   await ensureSeeded(section);
-  const docs = await ContentRecordModel.find({ section, hidden: false })
+  const Model = getSectionModel(section);
+  const docs = await Model.find({ hidden: { $ne: true } })
     .sort({ sortOrder: 1, createdAt: 1 })
     .lean();
-  return docs.map((doc) => doc.payload);
+  const items = docs.map((doc) => extractCleanItem(doc, false));
+  publicSectionCache.set(section, {
+    items: structuredClone(items),
+    expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS,
+  });
+  return items;
+}
+
+export async function warmPublicContentCache() {
+  if (!isDbConnected()) return;
+  await migrateLegacyContentCollections();
+  await Promise.all(Object.keys(SECTION_PERMISSIONS).map((s) => listPublicSection(s)));
+}
+
+export async function getSectionCounts() {
+  const sections = Object.keys(SECTION_PERMISSIONS);
+  const counts = {};
+  for (const s of sections) counts[s] = { total: 0, published: 0, hidden: 0 };
+
+  if (!isDbConnected()) {
+    for (const s of sections) {
+      const list = getMemorySection(s);
+      const hidden = list.filter((e) => e.hidden).length;
+      counts[s] = { total: list.length, published: list.length - hidden, hidden };
+    }
+    return counts;
+  }
+
+  await Promise.all(
+    sections.map(async (s) => {
+      await ensureSeeded(s);
+      const Model = getSectionModel(s);
+      const [total, hidden] = await Promise.all([
+        Model.countDocuments(),
+        Model.countDocuments({ hidden: true }),
+      ]);
+      counts[s] = { total, published: Math.max(0, total - hidden), hidden };
+    }),
+  );
+  return counts;
 }
 
 export async function listAdminSection(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
   if (!isDbConnected()) {
-    return getMemorySection(section).map((entry) => ({
-      ...structuredClone(entry.payload),
-      hidden: entry.hidden,
-    }));
+    return getMemorySection(section).map((entry) => extractCleanItem(entry, true));
   }
   await ensureSeeded(section);
-  const docs = await ContentRecordModel.find({ section })
-    .sort({ sortOrder: 1, createdAt: 1 })
-    .lean();
-  return docs.map((doc) => ({ ...doc.payload, hidden: Boolean(doc.hidden) }));
+  const Model = getSectionModel(section);
+  const docs = await Model.find({}).sort({ sortOrder: 1, createdAt: 1 }).lean();
+  return docs.map((doc) => extractCleanItem(doc, true));
 }
 
 export async function createSectionItem(section, rawInput) {
@@ -90,22 +254,23 @@ export async function createSectionItem(section, rawInput) {
 
   if (!isDbConnected()) {
     const list = getMemorySection(section);
-    const entry = { recordId: id, hidden: false, sortOrder: list.length, payload };
+    const minSort = list.reduce((min, e) => Math.min(min, e.sortOrder ?? 0), 0);
+    const entry = { ...structuredClone(payload), hidden: false, sortOrder: minSort - 1 };
     list.unshift(entry);
-    return { ...structuredClone(payload), hidden: false };
+    return extractCleanItem(entry, true);
   }
 
   await ensureSeeded(section);
-  const minDoc = await ContentRecordModel.findOne({ section }).sort({ sortOrder: 1 }).lean();
-  const sortOrder = minDoc ? minDoc.sortOrder - 1 : 0;
-  const created = await ContentRecordModel.create({
-    section,
-    recordId: id,
+  const Model = getSectionModel(section);
+  const minDoc = await Model.findOne().sort({ sortOrder: 1 }).lean();
+  const sortOrder = minDoc ? (minDoc.sortOrder ?? 0) - 1 : 0;
+  const created = await Model.create({
+    ...payload,
     hidden: false,
     sortOrder,
-    payload,
   });
-  return { ...created.payload, hidden: Boolean(created.hidden) };
+  invalidateSectionCache(section);
+  return extractCleanItem(created.toObject(), true);
 }
 
 export async function updateSectionItem(section, id, rawInput) {
@@ -114,20 +279,34 @@ export async function updateSectionItem(section, id, rawInput) {
 
   if (!isDbConnected()) {
     const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.recordId === id);
+    const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
-    list[idx] = { ...list[idx], payload };
-    return { ...structuredClone(payload), hidden: list[idx].hidden };
+    const prev = list[idx];
+    list[idx] = {
+      ...structuredClone(payload),
+      hidden: Boolean(prev.hidden),
+      sortOrder: prev.sortOrder,
+    };
+    return extractCleanItem(list[idx], true);
   }
 
   await ensureSeeded(section);
-  const updated = await ContentRecordModel.findOneAndUpdate(
-    { section, recordId: id },
-    { $set: { payload } },
-    { returnDocument: "after" },
-  ).lean();
-  if (!updated) return undefined;
-  return { ...updated.payload, hidden: Boolean(updated.hidden) };
+  const Model = getSectionModel(section);
+  const filter = buildRecordFilter(id);
+  const existing = await Model.findOne(filter).lean();
+  if (!existing) return undefined;
+
+  const replacement = {
+    ...payload,
+    id: existing.id || payload.id,
+    hidden: Boolean(existing.hidden),
+    sortOrder: typeof existing.sortOrder === "number" ? existing.sortOrder : 0,
+    createdAt: existing.createdAt || new Date(),
+    updatedAt: new Date(),
+  };
+  await Model.replaceOne({ _id: getDocObjectId(existing) }, replacement);
+  invalidateSectionCache(section);
+  return extractCleanItem(replacement, true);
 }
 
 export async function setSectionItemVisibility(section, id, hidden) {
@@ -135,20 +314,22 @@ export async function setSectionItemVisibility(section, id, hidden) {
 
   if (!isDbConnected()) {
     const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.recordId === id);
+    const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
     list[idx].hidden = Boolean(hidden);
-    return { ...structuredClone(list[idx].payload), hidden: list[idx].hidden };
+    return extractCleanItem(list[idx], true);
   }
 
   await ensureSeeded(section);
-  const updated = await ContentRecordModel.findOneAndUpdate(
-    { section, recordId: id },
+  const Model = getSectionModel(section);
+  const updated = await Model.findOneAndUpdate(
+    buildRecordFilter(id),
     { $set: { hidden: Boolean(hidden) } },
     { returnDocument: "after" },
   ).lean();
   if (!updated) return undefined;
-  return { ...updated.payload, hidden: Boolean(updated.hidden) };
+  invalidateSectionCache(section);
+  return extractCleanItem(updated, true);
 }
 
 export async function deleteSectionItem(section, id) {
@@ -156,13 +337,15 @@ export async function deleteSectionItem(section, id) {
 
   if (!isDbConnected()) {
     const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.recordId === id);
+    const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return false;
     list.splice(idx, 1);
     return true;
   }
 
   await ensureSeeded(section);
-  const result = await ContentRecordModel.deleteOne({ section, recordId: id });
+  const Model = getSectionModel(section);
+  const result = await Model.deleteOne(buildRecordFilter(id));
+  if (result.deletedCount > 0) invalidateSectionCache(section);
   return result.deletedCount > 0;
 }

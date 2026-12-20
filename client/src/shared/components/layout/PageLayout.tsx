@@ -121,6 +121,17 @@ export function PageLayout() {
   }
 
   const meta = pageMediaState.data ?? { banner: "", backdrop: "", subtitle: "" };
+  const isAdminWorkspace = page === "admin";
+
+  function toggleDarkMode() {
+    const next = !dark;
+    setDark(next);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
+    } catch {
+      // Ignore storage access errors in restricted privacy contexts
+    }
+  }
 
   return (
     <div className={`site ${dark ? "dark-site" : ""}`}>
@@ -136,40 +147,41 @@ export function PageLayout() {
         Skip to content
       </a>
 
-      <TopTicker />
+      {!isAdminWorkspace && <TopTicker />}
 
-      <SiteHeader
-        headerRef={header}
-        triggerRef={trigger}
-        hamburgerRef={hamburger}
-        route={pathname}
-        page={page}
-        dark={dark}
-        menu={menu}
-        dropdown={dropdown}
-        shareStatus={shareStatus}
-        onToggleDark={() => {
-          const next = !dark;
-          setDark(next);
-          try {
-            window.localStorage.setItem(THEME_STORAGE_KEY, next ? "dark" : "light");
-          } catch {
-            // Ignore storage access errors in restricted privacy contexts
-          }
-        }}
-        onShare={share}
-        onToggleMenu={() => {
-          setMenu(!menu);
-          setDropdown("");
-        }}
-        onSetMenu={setMenu}
-        onSetDropdown={setDropdown}
-      />
+      {!isAdminWorkspace && (
+        <SiteHeader
+          headerRef={header}
+          triggerRef={trigger}
+          hamburgerRef={hamburger}
+          route={pathname}
+          page={page}
+          dark={dark}
+          menu={menu}
+          dropdown={dropdown}
+          shareStatus={shareStatus}
+          onToggleDark={toggleDarkMode}
+          onShare={share}
+          onToggleMenu={() => {
+            setMenu(!menu);
+            setDropdown("");
+          }}
+          onSetMenu={setMenu}
+          onSetDropdown={setDropdown}
+        />
+      )}
 
       <main ref={main} id="main-content" tabIndex={-1}>
         <ErrorBoundary>
           <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
-            {page === "home" ? (
+            {isAdminWorkspace ? (
+              <section className="inner-content backdrop-section admin-portal-frame">
+                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
+                <div className="wrap">
+                  <Outlet context={{ dark, onToggleDark: toggleDarkMode }} />
+                </div>
+              </section>
+            ) : page === "home" ? (
               <Outlet />
             ) : page === "about" || page === "wushu" ? (
               <section className="story-wrapper">
@@ -182,7 +194,7 @@ export function PageLayout() {
                   <div className="wrap">
                     <div className="banner-glass">
                       <h1>{heading}</h1>
-                      {!isDetail && isKnownPage && (
+                      {!isDetail && isKnownPage && meta.subtitle && (
                         <p className="banner-subtitle">{meta.subtitle}</p>
                       )}
                     </div>
@@ -197,7 +209,7 @@ export function PageLayout() {
         </ErrorBoundary>
       </main>
 
-      <SiteFooter />
+      {!isAdminWorkspace && <SiteFooter />}
     </div>
   );
 }

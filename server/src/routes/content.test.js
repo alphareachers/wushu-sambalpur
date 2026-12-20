@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
+import {
+  createAdminAccount,
+  createRoleRecord,
+  resetRbacMemoryForTests,
+} from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
 import { resetMemoryStoreForTests } from "../content/store.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
@@ -113,39 +118,80 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 
 test("admin content API enforces permission keys and rejects unsafe URLs or bad dates", async () => {
   resetMemoryStoreForTests();
+  resetRbacMemoryForTests();
   const secret = "test-content-secret-key";
-  await withEnv({ AUTH_SECRET: secret }, () =>
-    withServer(async (baseUrl) => {
-      const mediaOnlyToken = createSessionToken(
-        {
-          id: "u2",
-          name: "Media",
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword("SuperPass#2026"),
+      AUTH_SECRET: secret,
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const mediaRole = await createRoleRecord({
+          name: "Gallery Contributor",
+          description: "Can upload gallery images only",
+          permissions: ["gallery.view", "gallery.upload_images"],
+        });
+        assert.equal(mediaRole.ok, true);
+
+        const mediaUser = await createAdminAccount({
+          name: "Media User",
           email: "m@test.org",
-          permissions: ["public.view", "media.upload"],
-        },
-        secret,
-      );
-      const mediaCookie = formatSessionCookie(mediaOnlyToken).split(";")[0];
+          roleId: mediaRole.role.id,
+          isActive: true,
+          passwordHash: hashPassword("MediaPass#2026"),
+        });
+        assert.equal(mediaUser.ok, true);
 
-      const forbiddenNews = await fetch(`${baseUrl}/api/admin/content/news`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: mediaCookie },
-        body: JSON.stringify({ title: "No Perm", date: "2026-12-20", summary: "Blocked" }),
-      });
-      assert.equal(forbiddenNews.status, 403);
+        const mediaOnlyToken = createSessionToken(
+          { id: mediaUser.admin.id, email: mediaUser.admin.email, tokenVersion: 0 },
+          secret,
+        );
+        const mediaCookie = formatSessionCookie(mediaOnlyToken).split(";")[0];
 
-      const unsafeUrl = ["java", "script:alert(1)"].join("");
-      const unsafeGallery = await fetch(`${baseUrl}/api/admin/content/gallery`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Cookie: mediaCookie },
-        body: JSON.stringify({
-          title: "Bad URL",
-          date: "2026-12-20",
-          summary: "Unsafe script link",
-          image: { src: unsafeUrl },
-        }),
-      });
-      assert.equal(unsafeGallery.status, 400);
-    }),
+        const forbiddenNews = await fetch(`${baseUrl}/api/admin/content/news`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          body: JSON.stringify({ title: "No Perm", date: "2026-12-20", summary: "Blocked" }),
+        });
+        assert.equal(forbiddenNews.status, 403);
+
+        const forbiddenVideo = await fetch(`${baseUrl}/api/admin/content/gallery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          body: JSON.stringify({
+            title: "Blocked Video",
+            date: "2026-12-20",
+            summary: "Missing upload_videos perm",
+            kind: "video",
+            videoUrl: "https://example.com/video.mp4",
+          }),
+        });
+        assert.equal(forbiddenVideo.status, 403);
+
+        const unsafeUrl = ["java", "script:alert(1)"].join("");
+        const unsafeGallery = await fetch(`${baseUrl}/api/admin/content/gallery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          body: JSON.stringify({
+            title: "Bad URL",
+            date: "2026-12-20",
+            summary: "Unsafe script link",
+            image: { src: unsafeUrl },
+          }),
+        });
+        assert.equal(unsafeGallery.status, 400);
+      }),
   );
+});
+
+test("each website content section maps to its own dedicated MongoDB collection", async () => {
+  const { getSectionModel, SECTION_COLLECTION_CONFIG } = await import("../models/ContentRecord.js");
+  for (const [section, cfg] of Object.entries(SECTION_COLLECTION_CONFIG)) {
+    const Model = getSectionModel(section);
+    assert.ok(Model, `Missing model for ${section}`);
+    assert.equal(Model.collection.name, cfg.collectionName);
+    assert.equal(Model.collection.name, section);
+  }
 });

@@ -19,14 +19,12 @@ export const siteContact: SiteContactData = {
   officeSection: {
     eyebrow: "Office Info",
     title: "District Office",
-    subtitle:
-      "Visit, call, or email our Sambalpur office for dojo affiliation, camps, and enquiries.",
+    subtitle: "Visit or contact our Sambalpur office.",
   },
   formSection: {
-    eyebrow: "Enquiry Form",
+    eyebrow: "Enquiry",
     title: "Send a Message",
-    subtitle:
-      "Select a topic, including featuring your dojo on Explore Dojos, and write to our team.",
+    subtitle: "Write to our district association team.",
   },
   mapSection: {
     eyebrow: "Directions",

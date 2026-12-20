@@ -23,90 +23,83 @@ export const homeContent: HomeContentData = {
     wushu: {
       eyebrow: "The Sport",
       title: "About Wushu",
-      text: "Explore Taolu forms, Sanda combat, Traditional Kung Fu, Group Wushu, and India & Odisha’s rise.",
+      text: "Taolu forms, Sanda combat, Traditional Kung Fu, and Group Wushu.",
       ctaLabel: "Discover More",
     },
     about: {
       eyebrow: "Who We Are",
       title: "About Our Association",
-      text: "A district platform built for the podium: our timeline, vision, mission, values, and athlete pathway.",
+      text: "History, vision, leadership, and athlete pathway across Sambalpur.",
       ctaLabel: "Discover More",
     },
   },
   sections: {
     members: {
-      eyebrow: "Executive Leadership",
+      eyebrow: "Leadership",
       title: "Association Members",
-      subtitle:
-        "The dedicated leadership guiding training, camps, officiating, and Wushu growth across Sambalpur.",
-      ctaLabel: "Meet the Association Team",
+      subtitle: "Executive committee and technical leadership.",
+      ctaLabel: "View All Members",
     },
     news: {
       eyebrow: "Latest Updates",
       title: "News",
-      subtitle: "Pulse of the mat. Click any headline below to read the full announcement.",
+      subtitle: "Official announcements and championship highlights.",
     },
     events: {
-      eyebrow: "Schedule & Trials",
+      eyebrow: "Schedule",
       title: "Camps & Events",
-      subtitle: "Upcoming conditioning camps, referee workshops, and tournaments across Sambalpur.",
+      subtitle: "Upcoming camps, seminars, and tournaments.",
     },
     gallery: {
-      eyebrow: "Visual Chronicle",
+      eyebrow: "Media",
       title: "Gallery",
-      subtitle:
-        "Highlights from district conditioning camps, officiating seminars, and podium finishes.",
+      subtitle: "Championships, training camps, and events.",
     },
     dojos: {
       eyebrow: "Training Centres",
       title: "Explore Dojos",
-      subtitle: "Expand any dojo below to view coach, timings, and contact details.",
+      subtitle: "Affiliated training halls across Sambalpur.",
     },
     achievements: {
       eyebrow: "Medal Tally",
       title: "Achievements",
-      subtitle: "Precision in motion, victory in the making.",
-      ctaLabel: "Explore Full Medal Tally & Winners",
+      subtitle: "International, national, and state podium honours.",
+      ctaLabel: "View Full Medal Tally",
     },
     medalWinners: {
       eyebrow: "Roll of Honour",
       title: "Medal Winners",
-      subtitle: "Champions of the Lei Tai and Taolu mat representing Sambalpur.",
+      subtitle: "Champions representing Sambalpur.",
     },
     recognitions: {
       eyebrow: "Affiliations",
       title: "Recognitions",
-      subtitle:
-        "Connected to official state, national, and Olympic-affiliated Wushu governing bodies.",
+      subtitle: "Recognised state and national Wushu bodies.",
       ctaLabel: "View All Recognitions",
     },
     testimonials: {
-      eyebrow: "Voices from the Mat",
+      eyebrow: "Testimonials",
       title: "Our Testimonials",
-      subtitle:
-        "Forged in sweat, spoken with pride. Stories from Sambalpur athletes, parents, and coaches.",
+      subtitle: "From our athletes, parents, and coaches.",
       ctaLabel: "View All Testimonials",
     },
     faqs: {
-      eyebrow: "Common Questions",
+      eyebrow: "FAQs",
       title: "FAQs",
-      subtitle:
-        "Start informed and step onto the mat ready: answers for students, parents, and coaches.",
+      subtitle: "Common questions for athletes, parents, and coaches.",
       ctaLabel: "View All FAQs",
     },
     contact: {
-      eyebrow: "Get in Touch",
+      eyebrow: "Contact",
       title: "Contact Us",
-      subtitle:
-        "Your Wushu journey begins here. Reach out for dojo admissions, conditioning camps, and championship trials.",
-      ctaLabel: "Contact the Association",
+      subtitle: "Enquiries for admissions, camps, and tournaments.",
+      ctaLabel: "Contact Us",
     },
   },
   notFound: {
     eyebrow: "404",
     title: "Page Not Found",
-    subtitle:
-      "The page you requested does not exist or may have moved. Use the links below to continue exploring Sambalpur Wushu.",
+    subtitle: "This page could not be found.",
   },
   footer: {
     tagline: "Official district governing body for Taolu & Sanda Wushu in Sambalpur, Odisha.",

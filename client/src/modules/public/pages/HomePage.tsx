@@ -91,7 +91,7 @@ export function HomePage() {
         hero={hero}
         stats={stats}
         heroImageSrc={siteImages.sanda}
-        lightHeroSrc={siteImages.lightHero}
+        lightHeroSrc={siteImages.lightSandaHero}
         dojoCount={dojos.length}
         medalCount={medalWinners.length}
         eventCount={events.length}

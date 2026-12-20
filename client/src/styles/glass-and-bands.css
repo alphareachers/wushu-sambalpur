@@ -60,16 +60,17 @@
 }
 
 .site:not(.dark-site) .hero-image-light {
-  object-position: center center;
+  object-position: right 24%;
 }
 
 .site:not(.dark-site) .hero-shade {
   background: linear-gradient(
     90deg,
-    rgba(245, 248, 255, 0.84) 0%,
-    rgba(245, 248, 255, 0.56) 44%,
-    rgba(245, 248, 255, 0.14) 76%,
-    rgba(220, 235, 255, 0.04) 100%
+    rgba(245, 248, 255, 0.92) 0%,
+    rgba(245, 248, 255, 0.78) 34%,
+    rgba(245, 248, 255, 0.24) 58%,
+    rgba(220, 235, 255, 0.04) 80%,
+    transparent 100%
   );
 }
 
@@ -166,6 +167,8 @@
 
 .home-portal.centered .glass-panel p:not(.section-label),
 .scenic-band.centered .glass-panel p:not(.section-label) {
+  font-family: var(--font-desc);
+  font-weight: 600;
   margin-inline: auto;
 }
 
@@ -184,9 +187,7 @@
 }
 
 .glass-card > span {
-  font:
-    800 26px/1 "Barlow Condensed",
-    sans-serif;
+  font: 800 24px/1 var(--font-display);
   color: var(--glass-sub-accent);
 }
 
