@@ -33,10 +33,7 @@
 }
 
 .testimonial-quote-mark {
-  font:
-    800 40px/0.7 "Barlow Condensed",
-    Georgia,
-    serif;
+  font: 800 38px/0.7 var(--font-display);
   color: var(--glass-accent);
   opacity: 0.85;
 }

@@ -15,6 +15,8 @@
 @import "./styles/contact-map-footer.css";
 @import "./styles/admin-auth.css";
 @import "./styles/admin-cms.css";
+@import "./styles/admin-rbac.css";
+@import "./styles/admin-overview.css";
 @import "./styles/footer-and-scroll.css";
 @import "./styles/calendar.css";
 @import "./styles/responsive.css";

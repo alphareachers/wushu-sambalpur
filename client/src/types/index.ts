@@ -1,14 +1,22 @@
 export type {
+  AdminAccount,
+  AdminEnquiryItem,
   AdminFieldSpec,
   AdminFieldType,
   AdminModuleSpec,
   AdminOverviewData,
+  AdminPanelKey,
   AdminSectionKey,
   AdminSectionSchema,
+  AuditLogEntry,
   AuthContentData,
   AuthUser,
   LoginPortalKey,
   LoginPortalOption,
+  Permission,
+  RbacRole,
+  RegistryPermission,
+  WebsiteSettingsData,
 } from "./auth";
 export type {
   AchievementHighlight,

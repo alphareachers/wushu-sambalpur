@@ -1,0 +1,275 @@
+/* Organized Admin Workspace Layout, Three-Line Sidebar Toggle & Balanced Card Grids */
+.admin-portal-frame {
+  padding-top: 24px;
+  padding-bottom: 52px;
+  min-height: 100vh;
+}
+
+.admin-portal-frame .wrap {
+  width: min(1320px, calc(100% - 32px));
+}
+
+.admin-portal-frame .rbac-shell-layout {
+  width: 100%;
+  gap: 20px;
+}
+
+.admin-portal-frame .admin-header-card {
+  padding: 18px 24px;
+  gap: 16px;
+}
+
+.admin-header-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-header-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-header-title-row h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 27px);
+  line-height: 1.15;
+}
+
+.admin-header-identity .contact-subtitle {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.admin-portal-frame .auth-session-actions {
+  margin-top: 0;
+  gap: 10px;
+  align-items: center;
+}
+
+.admin-portal-frame .btn.btn-icon {
+  min-height: 34px;
+  width: 36px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-portal-frame .rbac-dashboard-grid {
+  grid-template-columns: 256px minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.admin-portal-frame .rbac-dashboard-grid.is-sidebar-collapsed {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+
+.admin-portal-frame .rbac-sidebar {
+  top: 24px;
+  padding: 18px;
+  gap: 18px;
+}
+
+.admin-sidebar-rail {
+  position: sticky;
+  top: 24px;
+  padding: 14px 10px;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.rbac-sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rbac-sidebar-head .rbac-nav-heading {
+  margin: 0;
+}
+
+.admin-sidebar-rail .rbac-sidebar-head {
+  justify-content: center;
+}
+
+.admin-rail-label {
+  display: none;
+}
+
+.admin-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+  color: var(--glass-ink);
+  flex-shrink: 0;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+
+.admin-sidebar-toggle:hover {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-border);
+  color: var(--pill-active-ink);
+}
+
+.admin-portal-frame .rbac-panel {
+  padding: 24px;
+  gap: 18px;
+}
+
+.admin-portal-frame .rbac-section-head {
+  align-items: center;
+  gap: 14px;
+}
+
+.admin-portal-frame .rbac-section-head h3 {
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.15;
+}
+
+.admin-portal-frame .section-sub {
+  margin-top: 6px;
+  max-width: 68ch;
+  line-height: 1.5;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-pill-border);
+  background: var(--glass-pill-bg);
+  color: var(--glass-ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rbac-overview-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.rbac-kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 128px;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+  color: var(--glass-ink);
+  transition:
+    transform 0.16s ease,
+    border-color 0.16s ease;
+}
+
+button.rbac-kpi-card {
+  cursor: pointer;
+}
+
+button.rbac-kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--pill-active-border);
+}
+
+.rbac-kpi-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--glass-muted);
+  line-height: 1.35;
+}
+
+.rbac-kpi-value {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.rbac-kpi-sub {
+  font-size: 12.5px;
+  color: var(--glass-muted);
+  line-height: 1.35;
+}
+
+.admin-portal-frame .rbac-split-grid {
+  align-items: start;
+}
+
+.admin-portal-frame .rbac-profile-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 20px;
+}
+
+.admin-portal-frame .rbac-table th,
+.admin-portal-frame .rbac-table td {
+  padding: 13px 16px;
+  line-height: 1.45;
+  vertical-align: middle;
+}
+
+.admin-portal-frame .rbac-table code {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--glass-pill-bg);
+  font-size: 12px;
+}
+
+.admin-portal-frame .admin-record-row {
+  padding: 16px 20px;
+}
+
+@media (max-width: 1080px) {
+  .rbac-overview-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .admin-portal-frame .rbac-dashboard-grid,
+  .admin-portal-frame .rbac-dashboard-grid.is-sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-portal-frame .rbac-sidebar,
+  .admin-sidebar-rail {
+    position: static;
+    justify-items: stretch;
+    padding: 14px 16px;
+  }
+
+  .admin-sidebar-rail .rbac-sidebar-head {
+    justify-content: flex-start;
+  }
+
+  .admin-rail-label {
+    display: block;
+    margin: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .rbac-overview-kpis,
+  .admin-portal-frame .rbac-profile-list {
+    grid-template-columns: 1fr;
+  }
+}

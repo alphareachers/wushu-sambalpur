@@ -145,14 +145,16 @@
   .org-children > .org-tree-item::after {
     display: none;
   }
-  .org-tree-item {
-    padding-top: 0;
+  .org-tree-item,
+  .org-children > .org-tree-item:only-child {
+    padding: 0;
     align-items: stretch;
     width: 100%;
   }
   .org-card,
   .org-root {
     width: 100%;
+    min-height: 0;
   }
   .map-frame-wrap {
     aspect-ratio: 16 / 9;

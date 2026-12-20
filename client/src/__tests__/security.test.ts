@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetEnquiryCooldownForTests, submitEnquiry } from "../services/enquiryService";
 import {
   isSafeUrl,
@@ -87,7 +87,26 @@ describe("security & enquiry validation", () => {
     ).toContain("between 10 and");
   });
 
-  it("returns honest demo mode response and enforces cooldown", async () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("delivers validated enquiries to backend and enforces cooldown", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(
+        async () =>
+          new Response(
+            JSON.stringify({
+              ok: true,
+              id: "enq-1",
+              message: "Thank you! Your enquiry has been sent to the district administration.",
+            }),
+            { status: 201, headers: { "Content-Type": "application/json" } },
+          ),
+      ),
+    );
+
     const valid = {
       senderName: "Subham Mohanty",
       phone: "+91 98765 43210",
@@ -97,15 +116,15 @@ describe("security & enquiry validation", () => {
     };
 
     const first = await submitEnquiry(valid, 100_000);
-    expect(first.ok).toBe(false);
-    expect(first.message).toContain("Demo mode");
+    expect(first.ok).toBe(true);
+    expect(first.message).toContain("sent to the district administration");
 
     const secondTooSoon = await submitEnquiry(valid, 102_000);
     expect(secondTooSoon.ok).toBe(false);
     expect(secondTooSoon.message).toContain("wait");
 
     const afterCooldown = await submitEnquiry(valid, 110_000);
-    expect(afterCooldown.ok).toBe(false);
-    expect(afterCooldown.message).toContain("Demo mode");
+    expect(afterCooldown.ok).toBe(true);
+    expect(afterCooldown.message).toContain("sent to the district administration");
   });
 });

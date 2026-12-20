@@ -1,77 +1,95 @@
 import crypto from "node:crypto";
 
 export const SESSION_COOKIE_NAME = "wushu_session";
-const SESSION_TTL_SECONDS = 8 * 60 * 60;
-const REMEMBER_TTL_SECONDS = 7 * 24 * 60 * 60;
+export const SESSION_TTL_SECONDS = 60 * 60 * 8;
+export const REMEMBER_TTL_SECONDS = 60 * 60 * 24 * 7;
 
-function signPayload(encodedPayload, secret) {
-  return crypto.createHmac("sha256", secret).update(encodedPayload).digest("base64url");
+function sign(payloadB64, secret) {
+  return crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");
 }
 
 export function createSessionToken(user, secret, ttlSeconds = SESSION_TTL_SECONDS) {
+  const nowMs = Date.now();
+  const nowSec = Math.floor(nowMs / 1000);
   const payload = {
-    sub: user.id,
-    name: user.name,
+    sub: String(user.id),
     email: user.email,
-    permissions: user.permissions,
-    exp: Math.floor(Date.now() / 1000) + ttlSeconds,
+    tv: typeof user.tokenVersion === "number" ? user.tokenVersion : 0,
+    sid: crypto.randomUUID(),
+    iat: nowSec,
+    iatMs: nowMs,
+    exp: nowSec + ttlSeconds,
   };
-  const encodedPayload = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
-  const signature = signPayload(encodedPayload, secret);
-  return `${encodedPayload}.${signature}`;
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signature = sign(body, secret);
+  return `${body}.${signature}`;
 }
 
 export function verifySessionToken(token, secret) {
-  if (!token || !secret || typeof token !== "string") return null;
+  if (typeof token !== "string" || typeof secret !== "string" || !secret) return null;
   const parts = token.split(".");
   if (parts.length !== 2) return null;
-  const [encodedPayload, signature] = parts;
-  if (!encodedPayload || !signature) return null;
+  const [body, signature] = parts;
+  if (!body || !signature) return null;
 
-  const expected = signPayload(encodedPayload, secret);
-  const sigBuf = Buffer.from(signature, "utf8");
-  const expectedBuf = Buffer.from(expected, "utf8");
-  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+  const expected = sign(body, secret);
+  const sigBuf = Buffer.from(signature);
+  const expBuf = Buffer.from(expected);
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
     return null;
   }
 
   try {
-    const parsed = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"));
-    if (!parsed || typeof parsed.exp !== "number" || parsed.exp * 1000 <= Date.now()) {
+    const parsed = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!parsed || typeof parsed.sub !== "string" || typeof parsed.exp !== "number") {
       return null;
     }
-    if (!Array.isArray(parsed.permissions)) return null;
+    if (parsed.exp <= nowSec) return null;
     return {
-      id: String(parsed.sub || ""),
-      name: String(parsed.name || ""),
-      email: String(parsed.email || ""),
-      permissions: parsed.permissions,
+      sub: parsed.sub,
+      email: typeof parsed.email === "string" ? parsed.email : "",
+      tv: typeof parsed.tv === "number" ? parsed.tv : 0,
+      sid: typeof parsed.sid === "string" ? parsed.sid : "",
+      iat: typeof parsed.iat === "number" ? parsed.iat : 0,
+      iatMs: typeof parsed.iatMs === "number" ? parsed.iatMs : (parsed.iat || 0) * 1000,
+      exp: parsed.exp,
     };
   } catch {
     return null;
   }
 }
 
-export function parseCookieHeader(cookieHeader = "") {
-  const cookies = {};
+export function parseCookieHeader(cookieHeader) {
+  if (!cookieHeader || typeof cookieHeader !== "string") return {};
+  const result = {};
   for (const part of cookieHeader.split(";")) {
-    const eqIndex = part.indexOf("=");
-    if (eqIndex <= 0) continue;
-    const key = part.slice(0, eqIndex).trim();
-    const value = part.slice(eqIndex + 1).trim();
+    const idx = part.indexOf("=");
+    if (idx <= 0) continue;
+    const key = part.slice(0, idx).trim();
+    const val = part.slice(idx + 1).trim();
+    if (!key) continue;
     try {
-      cookies[key] = decodeURIComponent(value);
+      result[key] = decodeURIComponent(val);
     } catch {
-      cookies[key] = value;
+      result[key] = val;
     }
   }
-  return cookies;
+  return result;
 }
 
-export function formatSessionCookie(token, maxAgeSeconds = SESSION_TTL_SECONDS) {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  const maxAge = typeof maxAgeSeconds === "number" ? `; Max-Age=${maxAgeSeconds}` : "";
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/${maxAge}${secure}`;
+export function formatSessionCookie(token, maxAgeSeconds) {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Lax",
+  ];
+  if (typeof maxAgeSeconds === "number") {
+    parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
+  }
+  if (process.env.NODE_ENV === "production") {
+    parts.push("Secure");
+  }
+  return parts.join("; ");
 }
-
-export { REMEMBER_TTL_SECONDS, SESSION_TTL_SECONDS };

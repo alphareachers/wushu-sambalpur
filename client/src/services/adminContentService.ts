@@ -1,5 +1,6 @@
 import { env } from "../config/env";
 import type { AdminSectionKey } from "../types";
+import { invalidatePublicSectionCache } from "./contentApiClient";
 
 export type AdminRecordEnvelope<T = Record<string, unknown>> = T & {
   id: string;
@@ -47,6 +48,7 @@ export async function createAdminRecord(
       return { ok: false, message: await readErrorMessage(response, "Unable to save record.") };
     }
     const body = (await response.json()) as { item: AdminRecordEnvelope };
+    invalidatePublicSectionCache(section);
     return { ok: true, item: body.item };
   } catch {
     return { ok: false, message: "Backend server unreachable while saving record." };
@@ -69,6 +71,7 @@ export async function updateAdminRecord(
       return { ok: false, message: await readErrorMessage(response, "Unable to update record.") };
     }
     const body = (await response.json()) as { item: AdminRecordEnvelope };
+    invalidatePublicSectionCache(section);
     return { ok: true, item: body.item };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating record." };
@@ -94,6 +97,7 @@ export async function setAdminRecordVisibility(
       };
     }
     const body = (await response.json()) as { item: AdminRecordEnvelope };
+    invalidatePublicSectionCache(section);
     return { ok: true, item: body.item };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating visibility." };
@@ -112,6 +116,7 @@ export async function deleteAdminRecord(
     if (!response.ok) {
       return { ok: false, message: await readErrorMessage(response, "Unable to delete record.") };
     }
+    invalidatePublicSectionCache(section);
     return { ok: true };
   } catch {
     return { ok: false, message: "Backend server unreachable while deleting record." };

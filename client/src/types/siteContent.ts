@@ -114,6 +114,7 @@ export type SiteImagesMap = {
   judges: string;
   camp: string;
   lightHero: string;
+  lightSandaHero: string;
   lightWave: string;
   lightEnso: string;
 };

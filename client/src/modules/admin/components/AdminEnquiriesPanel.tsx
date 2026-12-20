@@ -1,0 +1,137 @@
+import { useState } from "react";
+import {
+  deleteAdminEnquiry,
+  listAdminEnquiries,
+  updateAdminEnquiry,
+} from "../../../services/rbacService";
+import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { hasPermission } from "../../../shared/permissions/permissions";
+import type { AdminEnquiryItem, AuthUser } from "../../../types";
+
+export interface AdminEnquiriesPanelProps {
+  user: AuthUser;
+}
+
+export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) {
+  const {
+    data: items,
+    loading,
+    error: loadError,
+    retry,
+  } = useAsyncData(() => listAdminEnquiries(), []);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const canManage = hasPermission(user, "enquiries.manage");
+  const canDelete = hasPermission(user, "enquiries.delete");
+
+  async function handleStatusChange(item: AdminEnquiryItem, status: AdminEnquiryItem["status"]) {
+    setActionError(null);
+    try {
+      await updateAdminEnquiry(item.id, { status, notes: item.notes });
+      retry();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to update enquiry.");
+    }
+  }
+
+  async function handleDelete(item: AdminEnquiryItem) {
+    if (!window.confirm(`Delete enquiry from "${item.senderName}"?`)) return;
+    setActionError(null);
+    try {
+      await deleteAdminEnquiry(item.id);
+      retry();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : "Failed to delete enquiry.");
+    }
+  }
+
+  if (loading || loadError || !items) {
+    return <AsyncStatus loading={loading} error={loadError} onRetry={retry} />;
+  }
+
+  return (
+    <section className="glass-panel rbac-panel">
+      <div className="rbac-section-head">
+        <div>
+          <h3>Enquiries</h3>
+          <p className="section-sub">Submitted enquiries and status updates.</p>
+        </div>
+        <button type="button" className="btn outline btn-sm" onClick={retry}>
+          Refresh
+        </button>
+      </div>
+
+      {actionError && (
+        <p className="form-error" role="alert">
+          {actionError}
+        </p>
+      )}
+
+      {items.length === 0 ? (
+        <p className="muted">No enquiry records found in the database yet.</p>
+      ) : (
+        <div className="rbac-table-wrap">
+          <table className="rbac-table">
+            <thead>
+              <tr>
+                <th>Received</th>
+                <th>Sender</th>
+                <th>Topic</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.id}>
+                  <td>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td>
+                  <td>
+                    <strong>{item.senderName}</strong>
+                    <div className="muted">{item.phone}</div>
+                    {item.email && <div className="muted">{item.email}</div>}
+                  </td>
+                  <td>
+                    {item.topic}
+                    {item.dojoDetails && <div className="muted">{item.dojoDetails}</div>}
+                  </td>
+                  <td>{item.message}</td>
+                  <td>
+                    <span className="tag-chip">{item.status}</span>
+                  </td>
+                  <td className="rbac-actions-cell">
+                    {canManage && (
+                      <select
+                        value={item.status}
+                        aria-label={`Status for ${item.senderName}`}
+                        onChange={(e) =>
+                          void handleStatusChange(
+                            item,
+                            e.target.value as AdminEnquiryItem["status"],
+                          )
+                        }
+                      >
+                        <option value="new">New</option>
+                        <option value="in_review">In Review</option>
+                        <option value="resolved">Resolved</option>
+                      </select>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        className="btn outline btn-sm rbac-danger-btn"
+                        onClick={() => void handleDelete(item)}
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}

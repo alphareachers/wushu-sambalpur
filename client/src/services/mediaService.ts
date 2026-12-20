@@ -44,6 +44,7 @@ export async function getSiteImages(): Promise<SiteImagesMap> {
     judges: getImageUrl(siteImages.judges),
     camp: getImageUrl(siteImages.camp),
     lightHero: getImageUrl(siteImages.lightHero),
+    lightSandaHero: getImageUrl(siteImages.lightSandaHero),
     lightWave: getImageUrl(siteImages.lightWave),
     lightEnso: getImageUrl(siteImages.lightEnso),
   };

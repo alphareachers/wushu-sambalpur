@@ -148,10 +148,8 @@ footer .brand-logo {
 
 .brand strong {
   display: block;
-  font:
-    800 20px/0.95 "Barlow Condensed",
-    sans-serif;
-  letter-spacing: 0.03em;
+  font: 700 18px/1.05 var(--font-display);
+  letter-spacing: 0.02em;
 }
 
 .brand small {

@@ -124,9 +124,7 @@
 }
 
 .milestone-marker span {
-  font:
-    800 14px/1 "Barlow Condensed",
-    sans-serif;
+  font: 800 14px/1 var(--font-display);
   color: var(--glass-accent);
 }
 
@@ -144,9 +142,7 @@
 }
 
 .milestone-year {
-  font:
-    800 13px/1 Inter,
-    sans-serif;
+  font: 800 13px/1 var(--font-subhead);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--glass-accent);
@@ -211,9 +207,7 @@
 .type-badge {
   position: relative;
   z-index: 2;
-  font:
-    800 22px/1 "Barlow Condensed",
-    sans-serif;
+  font: 800 20px/1 var(--font-display);
   color: #f4c17a;
   background: rgba(18, 12, 15, 0.72);
   border: 1px solid rgba(244, 193, 122, 0.45);

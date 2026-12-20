@@ -49,10 +49,8 @@
 }
 
 .chronicle-step strong {
-  font:
-    800 18px/1 "Barlow Condensed",
-    sans-serif;
-  letter-spacing: 0.02em;
+  font: 800 17px/1.1 var(--font-subhead);
+  letter-spacing: 0.01em;
 }
 
 .chronicle-step small {
@@ -189,9 +187,7 @@
 .chronicle-diamond span {
   display: block;
   transform: rotate(-45deg);
-  font:
-    800 15px/1 "Barlow Condensed",
-    sans-serif;
+  font: 800 14px/1 var(--font-display);
 }
 
 .chronicle-row.is-active .chronicle-diamond,
@@ -223,10 +219,8 @@
 }
 
 .chronicle-year-display {
-  font:
-    800 clamp(36px, 3.8vw, 52px) / 0.94 "Barlow Condensed",
-    sans-serif;
-  letter-spacing: 0.02em;
+  font: 800 clamp(32px, 3.4vw, 46px) / 1 var(--font-display);
+  letter-spacing: 0.01em;
   color: var(--glass-accent);
   transition: color 0.22s ease;
 }

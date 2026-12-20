@@ -10,12 +10,13 @@ describe("permission-based access control", () => {
     expect(hasPermission(visitorSubject, "public.view")).toBe(true);
     expect(hasPermission(visitorSubject, "enquiry.submit")).toBe(true);
     expect(hasPermission(visitorSubject, "news.create")).toBe(false);
-    expect(hasPermission(visitorSubject, "settings.edit")).toBe(false);
+    expect(hasPermission(visitorSubject, "admins.view")).toBe(false);
+    expect(hasPermission(visitorSubject, "roles.create")).toBe(false);
   });
 
-  it("denies null/undefined subjects", () => {
+  it("denies null and undefined subjects", () => {
     expect(hasPermission(null, "public.view")).toBe(false);
-    expect(hasPermission(undefined, "enquiry.submit")).toBe(false);
+    expect(hasPermission(undefined, "public.view")).toBe(false);
   });
 
   it("maps editor, media manager, and admin permissions cleanly", () => {
@@ -23,10 +24,14 @@ describe("permission-based access control", () => {
     const editor = { permissions: DEFAULT_ROLE_PERMISSIONS.editor };
     const admin = { permissions: DEFAULT_ROLE_PERMISSIONS.districtAdmin };
 
-    expect(hasPermission(media, "media.upload")).toBe(true);
+    expect(hasPermission(media, "gallery.upload_images")).toBe(true);
+    expect(hasPermission(media, "gallery.upload_videos")).toBe(true);
     expect(hasPermission(media, "news.publish")).toBe(false);
-    expect(hasPermission(editor, "news.publish")).toBe(true);
-    expect(hasPermission(editor, "users.manage")).toBe(false);
+    expect(hasPermission(editor, "news.create")).toBe(true);
+    expect(hasPermission(editor, "roles.edit")).toBe(false);
+    expect(hasPermission(admin, "admins.create")).toBe(true);
+    expect(hasPermission(admin, "roles.create")).toBe(true);
+    expect(hasPermission(admin, "permissions.assign")).toBe(true);
     expect(hasPermission(admin, "audit.view")).toBe(true);
   });
 });

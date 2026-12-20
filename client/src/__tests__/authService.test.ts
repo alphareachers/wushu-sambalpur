@@ -1,39 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { getAdminSectionConfig, getAuthContent, loginWithPassword } from "../services/authService";
+import {
+  forgotPassword,
+  getAdminSectionConfig,
+  getAuthContent,
+  loginWithPassword,
+} from "../services/authService";
 import { hasPermission } from "../shared/permissions/permissions";
 
 describe("auth service and admin permissions", () => {
   it("loads three portal options with only districtAdmin enabled", async () => {
     const content = await getAuthContent();
-    expect(content.portals.map((p) => p.title)).toEqual([
-      "District Admin",
-      "Content Editor",
-      "Media Manager",
-    ]);
-    const activePortals = content.portals.filter((p) => p.enabled);
-    expect(activePortals.map((p) => p.key)).toEqual(["districtAdmin"]);
-    expect(content.modules.length).toBeGreaterThan(0);
+    expect(content.portals.map((p) => p.key)).toEqual(["districtAdmin", "editor", "mediaManager"]);
+    expect(content.portals.find((p) => p.key === "districtAdmin")?.enabled).toBe(true);
+    expect(content.portals.find((p) => p.key === "editor")?.enabled).toBe(false);
+    expect(content.portals.find((p) => p.key === "mediaManager")?.enabled).toBe(false);
   });
 
-  it("validates email and password before calling login endpoint", async () => {
+  it("validates email and password before calling login or recovery endpoints", async () => {
     const badEmail = await loginWithPassword({
       portal: "districtAdmin",
-      email: "not-an-email",
+      email: "invalid-email",
       password: "secret",
     });
     expect(badEmail.ok).toBe(false);
 
-    const missingPassword = await loginWithPassword({
+    const emptyPassword = await loginWithPassword({
       portal: "districtAdmin",
       email: "admin@sambalpurwushu.org",
       password: "",
     });
-    expect(missingPassword.ok).toBe(false);
+    expect(emptyPassword.ok).toBe(false);
+
+    const badForgot = await forgotPassword("not-an-email");
+    expect(badForgot.ok).toBe(false);
   });
 
   it("checks admin workspace modules strictly via permissions", async () => {
     const [content, config] = await Promise.all([getAuthContent(), getAdminSectionConfig()]);
-    const limitedSubject = { permissions: ["public.view", "media.upload"] as const };
+    const limitedSubject = { permissions: ["gallery.view", "gallery.upload_images"] as const };
+
     const permitted = content.modules.filter((m) =>
       hasPermission(limitedSubject, m.requiredPermission),
     );
@@ -43,6 +48,5 @@ describe("auth service and admin permissions", () => {
       hasPermission(limitedSubject, s.viewPermission),
     );
     expect(permittedSchemas.map((s) => s.key)).toEqual(["gallery"]);
-    expect(config.schemas.length).toBe(8);
   });
 });

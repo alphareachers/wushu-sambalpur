@@ -6,76 +6,65 @@ export const aboutPageContent: AboutPageContentData = {
     banner: {
       eyebrow: "District Body",
       title: "About Our Association",
-      subtitle:
-        "Rooted in Sambalpur and built for the next champion across Sanda, Taolu, seasonal camps, and state-to-national selection pathways.",
+      subtitle: "Governance, training standards, and state-to-national athlete pathways.",
     },
     visionMission: {
-      eyebrow: "Purpose & Direction",
+      eyebrow: "Purpose",
       title: "Vision & Mission",
-      subtitle:
-        "Where Sambalpur Wushu is heading and how we nurture disciplined, podium-ready athletes.",
+      subtitle: "Developing disciplined, podium-ready Wushu athletes.",
     },
     coreValues: {
-      eyebrow: "What Guides Us",
+      eyebrow: "Principles",
       title: "Core Values",
-      subtitle:
-        "The guiding principles shaping every training camp, referee decision, and championship bout.",
+      subtitle: "Standards guiding every camp, referee, and championship.",
     },
     timeline: {
-      eyebrow: "Our Evolution",
+      eyebrow: "History",
       title: "Our Timeline",
-      subtitle:
-        "How Sambalpur Wushu started, evolved over the years, and grew into today’s 450+ athlete network.",
+      subtitle: "Milestones across our district growth.",
     },
     pillars: {
-      eyebrow: "How We Train",
+      eyebrow: "Training",
       title: "Operating Pillars",
-      subtitle:
-        "Train with purpose and compete with integrity across grassroots and technical camps.",
+      subtitle: "Structured training across grassroots and technical camps.",
     },
     pathway: {
-      eyebrow: "Athlete Progression",
+      eyebrow: "Progression",
       title: "Athlete Pathway",
-      subtitle:
-        "A transparent progression from neighborhood dojos to Odisha State and Indian national arenas.",
+      subtitle: "From local dojos to state and national championships.",
     },
-    dojosCtaLabel: "Find a Training Dojo",
-    membersCtaLabel: "View Leadership Tree",
+    dojosCtaLabel: "Explore Dojos",
+    membersCtaLabel: "Association Members",
   },
   wushu: {
     banner: {
-      eyebrow: "Know the Sport",
+      eyebrow: "The Sport",
       title: "About Wushu",
-      subtitle:
-        "Where ancient Chinese martial tradition ignites modern competitive motion across Taolu, Sanda, Traditional Kung Fu, and Group synchronized forms.",
+      subtitle: "Taolu, Sanda, Traditional Kung Fu, and Group disciplines.",
     },
     origins: {
-      eyebrow: "Centuries in Motion",
-      title: "Wushu Heritage Timeline",
-      subtitle:
-        "Trace Wushu from ancient Chinese river-basin lineages to IWUF standardization, India & Odisha mats, and the Youth Olympic stage.",
+      eyebrow: "Heritage",
+      title: "Wushu Timeline",
+      subtitle: "From traditional origins to IWUF and Youth Olympic competition.",
     },
     disciplines: {
       eyebrow: "Disciplines",
       title: "Types of Wushu",
-      subtitle:
-        "Four expressions, one martial spirit: Taolu forms, Sanda combat, Traditional Kung Fu, and Group Wushu.",
+      subtitle: "Taolu forms, Sanda combat, Traditional Kung Fu, and Group Wushu.",
     },
     indiaOdisha: {
-      eyebrow: "National & State Standing",
+      eyebrow: "National Standing",
       title: "India & Odisha in Wushu",
-      subtitle:
-        "A rising force on Asian and national mats with Odisha and Sambalpur athletes on the podium.",
+      subtitle: "Growing presence across Asian and national championships.",
     },
-    achievementsCtaLabel: "See Sambalpur Podiums",
-    dojosCtaLabel: "Start Training Today",
+    achievementsCtaLabel: "View Achievements",
+    dojosCtaLabel: "Explore Dojos",
   },
   faqs: {
     cta: {
-      eyebrow: "Direct Support",
+      eyebrow: "Contact",
       title: "Still Have Questions?",
-      subtitle:
-        "Didn’t find what you were looking for? Write directly to our Sambalpur office via our enquiry form.",
+      subtitle: "Write directly to our district office.",
       ctaLabel: "Go to Enquiry Form",
     },
   },
