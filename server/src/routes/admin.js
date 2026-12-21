@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { listAuditLogs } from "../auth/auditLogger.js";
+import { isCloudinaryConfigured } from "../auth/cloudinary.js";
 import { isMailerConfigured } from "../auth/mailer.js";
 import { denyIfMustChangePassword, hasPermission, requireAuth } from "../auth/permissions.js";
 import { listAdmins, listRoles } from "../auth/rbacStore.js";
@@ -70,6 +71,7 @@ router.get(
       permissionCount: req.user.permissions.length,
       permissions: req.user.permissions,
       smtpConfigured: isMailerConfigured(),
+      cloudinaryConfigured: isCloudinaryConfigured(),
       adminCount: showAnalytics ? visibleAdmins.length : null,
       roleCount: showAnalytics ? visibleRoles.length : null,
       contentCounts,

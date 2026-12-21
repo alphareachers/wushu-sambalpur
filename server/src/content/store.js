@@ -13,6 +13,15 @@ function isDbConnected() {
   return mongoose.connection.readyState === 1;
 }
 
+function assertMemoryFallbackAllowed() {
+  if (isDbConnected()) return;
+  if (process.env.NODE_ENV !== "test") {
+    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+    err.status = 503;
+    throw err;
+  }
+}
+
 function getDocObjectId(doc) {
   return Reflect.get(doc || {}, "_id");
 }
@@ -180,6 +189,7 @@ async function ensureSeeded(section) {
 export async function listPublicSection(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     return getMemorySection(section)
       .filter((entry) => !entry.hidden)
       .map((entry) => extractCleanItem(entry, false));
@@ -213,6 +223,7 @@ export async function getSectionCounts() {
   for (const s of sections) counts[s] = { total: 0, published: 0, hidden: 0 };
 
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     for (const s of sections) {
       const list = getMemorySection(s);
       const hidden = list.filter((e) => e.hidden).length;
@@ -238,6 +249,7 @@ export async function getSectionCounts() {
 export async function listAdminSection(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     return getMemorySection(section).map((entry) => extractCleanItem(entry, true));
   }
   await ensureSeeded(section);
@@ -253,6 +265,7 @@ export async function createSectionItem(section, rawInput) {
   const payload = normalizeSectionPayload(section, rawInput, id);
 
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     const list = getMemorySection(section);
     const minSort = list.reduce((min, e) => Math.min(min, e.sortOrder ?? 0), 0);
     const entry = { ...structuredClone(payload), hidden: false, sortOrder: minSort - 1 };
@@ -278,6 +291,7 @@ export async function updateSectionItem(section, id, rawInput) {
   const payload = normalizeSectionPayload(section, rawInput, id);
 
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     const list = getMemorySection(section);
     const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
@@ -313,6 +327,7 @@ export async function setSectionItemVisibility(section, id, hidden) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
 
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     const list = getMemorySection(section);
     const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
@@ -336,6 +351,7 @@ export async function deleteSectionItem(section, id) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
 
   if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
     const list = getMemorySection(section);
     const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return false;

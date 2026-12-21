@@ -109,6 +109,7 @@ export interface AdminOverviewData {
   permissionCount: number;
   permissions: Permission[];
   smtpConfigured?: boolean;
+  cloudinaryConfigured?: boolean;
   adminCount?: number | null;
   roleCount?: number | null;
   contentCounts?: Record<string, SectionCountSummary>;

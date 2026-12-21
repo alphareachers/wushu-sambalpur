@@ -12,8 +12,12 @@ import type {
 async function apiJson<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetch(`${env.apiBaseUrl}${path}`, {
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(options.headers ?? {}) },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      "X-Requested-With": "fetch",
+      ...(options.headers ?? {}),
+    },
   });
   const body = (await response.json().catch(() => ({}))) as T & { error?: string };
   if (!response.ok) {

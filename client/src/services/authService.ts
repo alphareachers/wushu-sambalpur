@@ -19,6 +19,8 @@ export type ActionResult = {
 
 export type LoginRoleOption = { id: string; name: string; slug: string };
 
+const CSRF_HEADER = { "X-Requested-With": "fetch" } as const;
+
 export async function getAuthContent(): Promise<AuthContentData> {
   return authContent;
 }
@@ -26,6 +28,7 @@ export async function getAuthContent(): Promise<AuthContentData> {
 export async function getLoginRoles(): Promise<LoginRoleOption[]> {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/roles`, {
+      headers: CSRF_HEADER,
       credentials: "include",
     });
     if (!response.ok) return [];
@@ -61,7 +64,7 @@ export async function loginWithPassword(input: {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       credentials: "include",
       body: JSON.stringify({
         portal: input.portal ?? "districtAdmin",
@@ -100,6 +103,7 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
         ? AbortSignal.timeout(5000)
         : undefined;
     const response = await fetch(`${env.apiBaseUrl}/auth/me`, {
+      headers: CSRF_HEADER,
       credentials: "include",
       signal,
     });
@@ -118,6 +122,7 @@ export async function logoutUser(): Promise<boolean> {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/logout`, {
       method: "POST",
+      headers: CSRF_HEADER,
       credentials: "include",
     });
     return response.ok;
@@ -134,7 +139,7 @@ export async function changePassword(input: {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/change-password`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       credentials: "include",
       body: JSON.stringify(input),
     });
@@ -166,7 +171,7 @@ export async function forgotPassword(email: string): Promise<ActionResult> {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/forgot-password`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       body: JSON.stringify({ email: email.trim() }),
     });
     const body = (await response.json().catch(() => ({}))) as {
@@ -192,7 +197,7 @@ export async function resetPasswordWithToken(input: {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/reset-password`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       body: JSON.stringify(input),
     });
     const body = (await response.json().catch(() => ({}))) as {
@@ -216,7 +221,7 @@ export async function acceptAdminInvite(input: {
   try {
     const response = await fetch(`${env.apiBaseUrl}/auth/accept-invite`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       body: JSON.stringify(input),
     });
     const body = (await response.json().catch(() => ({}))) as {
@@ -239,6 +244,7 @@ export async function getAdminOverview(): Promise<AdminOverviewData | null> {
         ? AbortSignal.timeout(6000)
         : undefined;
     const response = await fetch(`${env.apiBaseUrl}/admin/overview`, {
+      headers: CSRF_HEADER,
       credentials: "include",
       signal,
     });

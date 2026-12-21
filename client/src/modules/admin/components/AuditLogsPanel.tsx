@@ -45,6 +45,7 @@ export default function AuditLogsPanel() {
         >
           <option value="">All Resource Types</option>
           <option value="auth">Authentication & Passwords</option>
+          <option value="media">Cloudinary Media</option>
           <option value="security">Permission Denials</option>
           <option value="admin">Admin Accounts</option>
           <option value="role">Roles</option>

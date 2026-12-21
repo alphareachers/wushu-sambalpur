@@ -65,6 +65,60 @@
   color: var(--glass-sub-accent);
 }
 
+.consent-field {
+  margin-top: 2px;
+}
+
+.consent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--glass-muted);
+  cursor: pointer;
+}
+
+.consent-check input[type="checkbox"] {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  border-radius: 4px;
+  accent-color: var(--accent-solid);
+}
+
+.consent-check a {
+  color: var(--glass-accent);
+  text-decoration: underline;
+}
+
+.privacy-sections {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.privacy-card {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+}
+
+.privacy-list {
+  display: grid;
+  gap: 6px;
+  padding-left: 18px;
+  margin: 0;
+  color: var(--glass-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
 .form-error {
   color: #dc2626;
   font-size: 13.5px;

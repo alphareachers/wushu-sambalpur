@@ -268,3 +268,21 @@ export type EnquiryTopic = {
   label: string;
   isDojoFeature?: boolean;
 };
+
+export type PrivacyPolicySection = {
+  id: string;
+  badge: string;
+  title: string;
+  points: string[];
+};
+
+export type PrivacyPolicyData = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  lastUpdated: string;
+  intro: string;
+  sections: PrivacyPolicySection[];
+  grievanceHeading: string;
+  grievanceBody: string;
+};

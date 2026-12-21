@@ -87,7 +87,11 @@ test("Authentication lifecycle: change password invalidates old sessions, forgot
         // 3. Change password inside sessionA invalidates sessionB while refreshing sessionA
         const badCurrent = await fetch(`${baseUrl}/api/auth/change-password`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: sessionA.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: sessionA.cookie,
+          },
           body: JSON.stringify({
             currentPassword: "WrongPass#1",
             newPassword: nextPass,
@@ -98,7 +102,11 @@ test("Authentication lifecycle: change password invalidates old sessions, forgot
 
         const changed = await fetch(`${baseUrl}/api/auth/change-password`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: sessionA.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: sessionA.cookie,
+          },
           body: JSON.stringify({
             currentPassword: initialPass,
             newPassword: nextPass,
@@ -229,7 +237,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Creating a role without mandatory assignee name/email/password must fail (400)
         const missingAssigneeRole = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "No Login Role",
             permissions: ["dashboard.view"],
@@ -240,7 +252,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Create custom role (News Editor) & another role (Temp Viewer) with mandatory credentials
         const createEditorRole = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "News Editor",
             description: "Creates and edits news dispatches only",
@@ -258,7 +274,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const createViewerRole = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Temp Viewer",
             description: "Temporary read role",
@@ -279,7 +299,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Invalid / unregistered permission key must be rejected
         const invalidPermRole = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Rogue Role",
             permissions: ["super.hack_everything"],
@@ -290,7 +314,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Invite new admin with News Editor role and activate account via invite token
         const createAdminRes = await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Rohan Das",
             email: "rohan@sambalpurwushu.org",
@@ -322,7 +350,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Verify News Editor can create news, cannot delete news, cannot manage roles or admins
         const allowedNews = await fetch(`${baseUrl}/api/admin/content/news`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: rohanCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: rohanCookie,
+          },
           body: JSON.stringify({
             title: "Rohan Dispatch",
             date: "2026-12-22",
@@ -334,20 +366,28 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const deniedDelete = await fetch(`${baseUrl}/api/admin/content/news/${createdNewsId}`, {
           method: "DELETE",
-          headers: { Cookie: rohanCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: rohanCookie },
         });
         assert.equal(deniedDelete.status, 403);
 
         const deniedRoleCreate = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: rohanCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: rohanCookie,
+          },
           body: JSON.stringify({ name: "Escalated", permissions: ALL_PERMISSION_IDS }),
         });
         assert.equal(deniedRoleCreate.status, 403);
 
         const deniedSelfRoleUpgrade = await fetch(`${baseUrl}/api/admin/users/${rohanAdmin.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Cookie: rohanCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: rohanCookie,
+          },
           body: JSON.stringify({ roleId: superLogin.user.roleId }),
         });
         assert.equal(deniedSelfRoleUpgrade.status, 403);
@@ -355,7 +395,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Live permission inheritance: update News Editor role to add news.delete -> takes effect immediately!
         const updateRoleRes = await fetch(`${baseUrl}/api/admin/roles/${editorRole.id}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "News Editor",
             permissions: ["dashboard.view", "news.view", "news.create", "news.edit", "news.delete"],
@@ -370,14 +414,18 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const nowAllowedDelete = await fetch(`${baseUrl}/api/admin/content/news/${createdNewsId}`, {
           method: "DELETE",
-          headers: { Cookie: rohanCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: rohanCookie },
         });
         assert.equal(nowAllowedDelete.status, 200);
 
         // Permission Matrix toggle endpoint assigns/removes permission from role cleanly
         const assignEventsPerm = await fetch(`${baseUrl}/api/admin/permissions/events.view/roles`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({ roleIds: [superLogin.user.roleId, editorRole.id] }),
         });
         assert.equal(assignEventsPerm.status, 200);
@@ -385,40 +433,48 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Prevent deletion of assigned role (News Editor); allow deletion of unassigned role (Temp Viewer)
         const deleteAssignedRole = await fetch(`${baseUrl}/api/admin/roles/${editorRole.id}`, {
           method: "DELETE",
-          headers: { Cookie: superCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: superCookie },
         });
         assert.equal(deleteAssignedRole.status, 409);
 
         const removeTempUser = await fetch(`${baseUrl}/api/admin/users/${tempViewerAdminId}`, {
           method: "DELETE",
-          headers: { Cookie: superCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: superCookie },
         });
         assert.equal(removeTempUser.status, 200);
 
         const deleteUnassignedRole = await fetch(`${baseUrl}/api/admin/roles/${viewerRole.id}`, {
           method: "DELETE",
-          headers: { Cookie: superCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: superCookie },
         });
         assert.equal(deleteUnassignedRole.status, 200);
 
         // Prevent modifying Super Admin role or deactivating/deleting last Super Admin
         const stripSuperRole = await fetch(`${baseUrl}/api/admin/roles/${superLogin.user.roleId}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({ permissions: ["dashboard.view"] }),
         });
         assert.equal(stripSuperRole.status, 403);
 
         const deleteSuperRole = await fetch(
           `${baseUrl}/api/admin/roles/${superLogin.user.roleId}`,
-          { method: "DELETE", headers: { Cookie: superCookie } },
+          { method: "DELETE", headers: { "X-Requested-With": "fetch", Cookie: superCookie } },
         );
         assert.equal(deleteSuperRole.status, 403);
 
         // Deactivate Rohan -> immediate 401 on existing session and 403 on fresh login
         const deactivateRohan = await fetch(`${baseUrl}/api/admin/users/${rohanAdmin.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({ isActive: false }),
         });
         assert.equal(deactivateRohan.status, 200);
@@ -434,14 +490,18 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Delete Rohan
         const deleteRohan = await fetch(`${baseUrl}/api/admin/users/${rohanAdmin.id}`, {
           method: "DELETE",
-          headers: { Cookie: superCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: superCookie },
         });
         assert.equal(deleteRohan.status, 200);
 
         // Verify last active Super Admin cannot be demoted by creating second super admin vs demoting last
         const promoteRoleCheck = await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Inactive Super",
             email: "super2@sambalpurwushu.org",
@@ -456,7 +516,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
           `${baseUrl}/api/admin/users/${superLogin.user.id}`,
           {
             method: "PATCH",
-            headers: { "Content-Type": "application/json", Cookie: superCookie },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: superCookie,
+            },
             body: JSON.stringify({ isActive: false }),
           },
         );
@@ -465,7 +529,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Permission metadata update succeeds and preserves system key
         const permMetaRes = await fetch(`${baseUrl}/api/admin/permissions/news.create/meta`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({ description: "Updated editorial news creation description" }),
         });
         assert.equal(permMetaRes.status, 200);
@@ -476,7 +544,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const viewerRole2 = await (
           await fetch(`${baseUrl}/api/admin/roles`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", Cookie: superCookie },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: superCookie,
+            },
             body: JSON.stringify({
               name: "Audit Viewer",
               permissions: ["dashboard.view", "audit.view"],
@@ -493,7 +565,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
           `${baseUrl}/api/admin/users/${promoteRoleCheck.json ? (await (await fetch(`${baseUrl}/api/admin/users?search=super2`, { headers: { Cookie: superCookie } })).json()).items[0].id : ""}`,
           {
             method: "PATCH",
-            headers: { "Content-Type": "application/json", Cookie: superCookie },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: superCookie,
+            },
             body: JSON.stringify({ roleId: viewerRole2.item.id }),
           },
         );
@@ -502,7 +578,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Create role with mandatory initialAdmin credentials -> first login locked to Change Password
         const roleWithLoginRes = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Events Coordinator",
             description: "Manages camps and events",
@@ -523,7 +603,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Same email cannot be registered again under ANY role (case-insensitive)
         const dupRoleEmailRes = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Another Role",
             permissions: ["dashboard.view"],
@@ -539,7 +623,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const dupUserEmailRes = await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Duplicate Super Email",
             email: "Admin@SambalpurWushu.org",
@@ -567,7 +655,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         assert.equal(blockedOverview.status, 403);
         const blockedEventsWrite = await fetch(`${baseUrl}/api/admin/content/events`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: eventsFirstLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: eventsFirstLogin.cookie,
+          },
           body: JSON.stringify({ title: "Should Block" }),
         });
         assert.equal(blockedEventsWrite.status, 403);
@@ -576,7 +668,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const priyaNewPass = "PriyaNewPass#2026";
         const eventsPwdChange = await fetch(`${baseUrl}/api/auth/change-password`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: eventsFirstLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: eventsFirstLogin.cookie,
+          },
           body: JSON.stringify({
             currentPassword: "EventsPass#2026",
             newPassword: priyaNewPass,
@@ -606,7 +702,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Create admin user directly with password (mustChangePassword=true) -> change -> re-login
         const directUserRes = await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Dojo Lead",
             email: "dojo@sambalpurwushu.org",
@@ -623,7 +723,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const dojoNewPass = "DojoNewPass#2026";
         const dojoPwdChange = await fetch(`${baseUrl}/api/auth/change-password`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: dojoFirstLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: dojoFirstLogin.cookie,
+          },
           body: JSON.stringify({
             currentPassword: "DojoPass#2026",
             newPassword: dojoNewPass,
@@ -686,7 +790,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const delegatedRole = await (
           await fetch(`${baseUrl}/api/admin/roles`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", Cookie: superCookie },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: superCookie,
+            },
             body: JSON.stringify({
               name: "District Delegate",
               permissions: [
@@ -713,7 +821,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         ).json();
         await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({
             name: "Delegate Admin",
             email: "delegate@sambalpurwushu.org",
@@ -732,7 +844,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const delegateNewPass = "DelegateNewPass#2026";
         await fetch(`${baseUrl}/api/auth/change-password`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: delegateFirstLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: delegateFirstLogin.cookie,
+          },
           body: JSON.stringify({
             currentPassword: "DelegatePass#2026",
             newPassword: delegateNewPass,
@@ -749,7 +865,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Delegate can create custom role with content permissions and assign it to a new user
         const customByDelegate = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: delegateLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: delegateLogin.cookie,
+          },
           body: JSON.stringify({
             name: "Gallery Helper",
             permissions: ["dashboard.view", "gallery.view", "gallery.upload_images"],
@@ -766,7 +886,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         // Delegate CANNOT assign Platform Admin (Super Admin) role or protected system permissions
         const assignSuperBlocked = await fetch(`${baseUrl}/api/admin/users`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: delegateLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: delegateLogin.cookie,
+          },
           body: JSON.stringify({
             name: "Sneaky PA",
             email: "sneaky@sambalpurwushu.org",
@@ -780,7 +904,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const protectedRoleBlocked = await fetch(`${baseUrl}/api/admin/roles`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: delegateLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: delegateLogin.cookie,
+          },
           body: JSON.stringify({
             name: "Illegal Escalation",
             permissions: ["dashboard.view", "roles.create"],
@@ -837,7 +965,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         const customHelperId = (await customByDelegate.json()).item.id;
         const delegatePermAssign = await fetch(`${baseUrl}/api/admin/permissions/news.view/roles`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Cookie: delegateLogin.cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: delegateLogin.cookie,
+          },
           body: JSON.stringify({ roleIds: [customHelperId] }),
         });
         assert.equal(delegatePermAssign.status, 200);
@@ -863,7 +995,7 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         assert.ok(superAuditAll.items.some((e) => e.action === "permission.assigned"));
         assert.ok(superAuditAll.items.some((e) => e.action === "content.deleted"));
 
-        // Public POST /api/enquiries validates & stores enquiries for Admin inbox
+        // Public POST /api/enquiries validates fields, DPDP consent, & stores enquiries for Admin inbox
         const badEnquiry = await fetch(`${baseUrl}/api/enquiries`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -872,9 +1004,37 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
             phone: "123",
             topic: "General Enquiry",
             message: "Short",
+            consentAccepted: true,
           }),
         });
         assert.equal(badEnquiry.status, 400);
+
+        const missingConsentEnquiry = await fetch(`${baseUrl}/api/enquiries`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            senderName: "Aditya Raj",
+            phone: "+91 9334121234",
+            email: "aditya@gmail.com",
+            topic: "General Enquiry",
+            message: "Looking for Sambalpur evening Taolu training timings.",
+          }),
+        });
+        assert.equal(missingConsentEnquiry.status, 400);
+
+        const falseConsentEnquiry = await fetch(`${baseUrl}/api/enquiries`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            senderName: "Aditya Raj",
+            phone: "+91 9334121234",
+            email: "aditya@gmail.com",
+            topic: "General Enquiry",
+            message: "Looking for Sambalpur evening Taolu training timings.",
+            consentAccepted: false,
+          }),
+        });
+        assert.equal(falseConsentEnquiry.status, 400);
 
         const okEnquiry = await fetch(`${baseUrl}/api/enquiries`, {
           method: "POST",
@@ -885,6 +1045,7 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
             email: "aditya@gmail.com",
             topic: "General Enquiry",
             message: "Looking for Sambalpur evening Taolu training timings.",
+            consentAccepted: true,
           }),
         });
         assert.equal(okEnquiry.status, 201);
@@ -897,7 +1058,11 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const updatedEnq = await fetch(`${baseUrl}/api/admin/enquiries/${createdEnq.id}`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Cookie: superCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: superCookie,
+          },
           body: JSON.stringify({ status: "resolved", notes: "Called parent." }),
         });
         assert.equal(updatedEnq.status, 200);
@@ -905,7 +1070,7 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
 
         const deletedEnq = await fetch(`${baseUrl}/api/admin/enquiries/${createdEnq.id}`, {
           method: "DELETE",
-          headers: { Cookie: superCookie },
+          headers: { "X-Requested-With": "fetch", Cookie: superCookie },
         });
         assert.equal(deletedEnq.status, 200);
       }),
@@ -955,7 +1120,11 @@ test("Password recovery delivers 6-digit OTP via Resend API for any role and enf
           // Create a custom role user (Content Editor)
           const roleRes = await fetch(`${baseUrl}/api/admin/roles`, {
             method: "POST",
-            headers: { "Content-Type": "application/json", Cookie: superLogin.cookie },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: superLogin.cookie,
+            },
             body: JSON.stringify({
               name: "Content Editor",
               permissions: ["dashboard.view", "news.view", "news.edit"],

@@ -1,8 +1,62 @@
 import crypto from "node:crypto";
+import mongoose from "mongoose";
+import { RevokedSessionModel } from "../models/RevokedSession.js";
 
 export const SESSION_COOKIE_NAME = "wushu_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 8;
 export const REMEMBER_TTL_SECONDS = 60 * 60 * 24 * 7;
+
+const MAX_REVOKED_MEMORY = 5000;
+const revokedMemorySessions = new Map();
+
+function pruneRevokedMemory(nowMs = Date.now()) {
+  for (const [sid, expMs] of revokedMemorySessions.entries()) {
+    if (expMs <= nowMs) revokedMemorySessions.delete(sid);
+  }
+  while (revokedMemorySessions.size >= MAX_REVOKED_MEMORY) {
+    const oldest = revokedMemorySessions.keys().next().value;
+    if (oldest === undefined) break;
+    revokedMemorySessions.delete(oldest);
+  }
+}
+
+export async function revokeSessionId(sid, expSeconds) {
+  if (!sid || typeof sid !== "string") return;
+  const expMs =
+    (typeof expSeconds === "number"
+      ? expSeconds
+      : Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS) * 1000;
+  if (expMs <= Date.now()) return;
+
+  pruneRevokedMemory();
+  revokedMemorySessions.set(sid, expMs);
+
+  if (mongoose.connection.readyState === 1) {
+    await RevokedSessionModel.updateOne(
+      { sid },
+      { $set: { sid, expiresAt: new Date(expMs) } },
+      { upsert: true },
+    );
+  }
+}
+
+export async function isSessionRevoked(sid) {
+  if (!sid || typeof sid !== "string") return false;
+  const memExp = revokedMemorySessions.get(sid);
+  if (memExp !== undefined) {
+    if (memExp > Date.now()) return true;
+    revokedMemorySessions.delete(sid);
+  }
+  if (mongoose.connection.readyState === 1) {
+    const found = await RevokedSessionModel.exists({ sid, expiresAt: { $gt: new Date() } });
+    return Boolean(found);
+  }
+  return false;
+}
+
+export function clearRevokedSessionsForTests() {
+  revokedMemorySessions.clear();
+}
 
 function sign(payloadB64, secret) {
   return crypto.createHmac("sha256", secret).update(payloadB64).digest("base64url");

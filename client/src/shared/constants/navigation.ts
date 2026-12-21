@@ -16,6 +16,7 @@ export const pageTitles: Record<string, string> = {
   testimonials: "Our Testimonials",
   faqs: "FAQs",
   contact: "Contact Us",
+  privacy: "Privacy Policy",
   login: "Login",
   admin: "Admin Workspace",
 };

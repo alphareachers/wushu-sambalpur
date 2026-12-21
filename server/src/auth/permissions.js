@@ -1,7 +1,12 @@
 import { recordAuditEvent } from "./auditLogger.js";
 import { ALL_PERMISSION_IDS } from "./permissionRegistry.js";
 import { getResolvedAdminById } from "./rbacStore.js";
-import { parseCookieHeader, SESSION_COOKIE_NAME, verifySessionToken } from "./tokens.js";
+import {
+  isSessionRevoked,
+  parseCookieHeader,
+  SESSION_COOKIE_NAME,
+  verifySessionToken,
+} from "./tokens.js";
 
 export const DISTRICT_ADMIN_PERMISSIONS = [...ALL_PERMISSION_IDS];
 
@@ -43,6 +48,9 @@ export async function authenticateRequest(req) {
   if (!payload) {
     return { ok: false, status: 401, error: "Authentication required." };
   }
+  if (payload.sid && (await isSessionRevoked(payload.sid))) {
+    return { ok: false, status: 401, error: "Session has been signed out. Please sign in again." };
+  }
   const admin = await getResolvedAdminById(payload.sub);
   if (!admin || !admin.isActive || admin.status !== "active") {
     return { ok: false, status: 401, error: "Account is inactive or unavailable." };
@@ -54,7 +62,7 @@ export async function authenticateRequest(req) {
       error: "Session expired after password update. Please sign in again.",
     };
   }
-  return { ok: true, user: admin };
+  return { ok: true, user: admin, payload };
 }
 
 export function requireAuth(req, res, next) {

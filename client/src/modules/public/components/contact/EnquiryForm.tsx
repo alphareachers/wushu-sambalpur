@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { enquiryLimits } from "../../../../config/siteSettings";
 import { submitEnquiry } from "../../../../services/enquiryService";
 import { getEnquiryTopics } from "../../../../services/siteContentService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
+import { routePath } from "../../../../shared/utils/routing";
 import {
   sanitizeIndianPhoneDigits,
   validateEnquiryFields,
@@ -19,6 +21,7 @@ export function EnquiryForm() {
   const [selectedTopic, setSelectedTopic] = useState("");
   const [dojoDetails, setDojoDetails] = useState("");
   const [message, setMessage] = useState("");
+  const [consentAccepted, setConsentAccepted] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<EnquiryFieldName, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -38,6 +41,7 @@ export function EnquiryForm() {
     topic: activeTopic,
     dojoDetails,
     message,
+    consentAccepted,
   };
   const fieldErrors = validateEnquiryFields(payload);
 
@@ -59,6 +63,7 @@ export function EnquiryForm() {
       email: true,
       dojoDetails: true,
       message: true,
+      consentAccepted: true,
     });
     setSubmitting(true);
     try {
@@ -77,6 +82,7 @@ export function EnquiryForm() {
       setPhoneDigits("");
       setDojoDetails("");
       setMessage("");
+      setConsentAccepted(false);
       setTouched({});
     } finally {
       setSubmitting(false);
@@ -249,6 +255,35 @@ export function EnquiryForm() {
         {touched.message && fieldErrors.message && (
           <p id="err-message" className="form-error form-field-error">
             {fieldErrors.message}
+          </p>
+        )}
+      </div>
+
+      <div className="consent-field">
+        <label className="consent-check" htmlFor="enquiry-consent">
+          <input
+            id="enquiry-consent"
+            type="checkbox"
+            checked={consentAccepted}
+            onChange={(e) => {
+              setConsentAccepted(e.target.checked);
+              markTouched("consentAccepted");
+            }}
+            aria-invalid={Boolean(touched.consentAccepted && fieldErrors.consentAccepted)}
+            aria-describedby={
+              touched.consentAccepted && fieldErrors.consentAccepted ? "err-consent" : undefined
+            }
+            required
+          />
+          <span>
+            I consent to Sambalpur Wushu District Association processing my contact details to
+            respond to this enquiry, as described in the{" "}
+            <Link to={routePath("privacy")}>Privacy Policy</Link>. *
+          </span>
+        </label>
+        {touched.consentAccepted && fieldErrors.consentAccepted && (
+          <p id="err-consent" className="form-error form-field-error">
+            {fieldErrors.consentAccepted}
           </p>
         )}
       </div>

@@ -59,6 +59,9 @@ export function SiteFooter() {
           <span>
             © {currentYear} {siteName}. All Rights Reserved.
           </span>
+          <Link className="footer-privacy-link" to={routePath("privacy")}>
+            {pageTitles.privacy}
+          </Link>
         </div>
       </div>
     </footer>

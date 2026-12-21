@@ -8,7 +8,7 @@ export const authContent: AuthContentData = {
     portalHeading: "Sign In",
     portalSubtitle: "",
     emailLabel: "Email Address",
-    emailPlaceholder: "e.g. adityaraj25042005@gmail.com",
+    emailPlaceholder: "e.g. admin@sambalpurwushu.org",
     passwordLabel: "Password",
     passwordPlaceholder: "••••••••••",
     rememberMeLabel: "Remember me",
