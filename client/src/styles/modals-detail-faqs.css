@@ -64,6 +64,13 @@
   margin-bottom: 8px;
 }
 
+.item-modal-venue {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
 .item-modal-lead {
   font-weight: 600;
   color: var(--glass-ink);
