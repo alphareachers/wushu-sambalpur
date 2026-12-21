@@ -89,12 +89,12 @@ export function ItemModal({
 
           <div className="item-modal-body">
             <h3 id="modal-item-title">{item.title}</h3>
-            {venue && (
-              <p className="record-venue">
-                <OutlineIcon kind="map" /> {venue}
+            {(venue || location) && (
+              <p className="record-venue item-modal-venue">
+                <OutlineIcon kind="map" />
+                <span>{[venue, location].filter(Boolean).join(", ")}</span>
               </p>
             )}
-            {location && <p className="record-venue">{location}</p>}
             {summary && <p className="item-modal-lead">{summary}</p>}
             {body && <p className="item-modal-copy">{body}</p>}
             {medals && medals.length > 0 && (
