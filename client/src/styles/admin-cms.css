@@ -121,7 +121,7 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 24px 16px;
   background: rgba(10, 16, 28, 0.72);
   backdrop-filter: blur(6px);
   overflow-y: auto;
@@ -130,9 +130,11 @@
 .admin-modal {
   position: static;
   margin: 0;
+  padding: 22px 24px;
+  background: var(--modal-bg);
   color: var(--glass-ink);
-  width: min(640px, 100%);
-  max-height: min(90vh, 820px);
+  width: min(680px, 100%);
+  max-height: min(90vh, 840px);
   overflow-y: auto;
   display: grid;
   gap: 16px;

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { createPortal } from "react-dom";
 import type { AdminRecordEnvelope } from "../../../services/adminContentService";
 import { getImageUrl } from "../../../services/mediaService";
 import { isSafeUrl } from "../../../shared/utils/security";
@@ -113,7 +114,7 @@ export function AdminRecordForm({
     await onSave(payload);
   }
 
-  return (
+  const modalNode = (
     <div className="admin-modal-backdrop">
       <dialog className="glass-panel admin-modal" open aria-labelledby="admin-form-title">
         <div className="admin-modal-head">
@@ -126,11 +127,6 @@ export function AdminRecordForm({
         </div>
 
         <form className="contact-form admin-record-form" onSubmit={handleSubmit}>
-          <div className="admin-privacy-guardrail" role="note">
-            <strong>Minors &amp; Athlete Privacy Guardrail (DPDP Act 2023):</strong> Never publish
-            personal phone numbers, home addresses, or dates of birth of minor athletes (under 18).
-            Confirm parental/guardian consent before publishing junior athlete names or photos.
-          </div>
           <div className="admin-privacy-guardrail" role="note">
             <strong>Minors &amp; Athlete Privacy Guardrail (DPDP Act 2023):</strong> Never publish
             personal phone numbers, home addresses, or dates of birth of minor athletes (under 18).
@@ -364,4 +360,8 @@ export function AdminRecordForm({
       </dialog>
     </div>
   );
+
+  if (typeof document === "undefined") return modalNode;
+  const portalRoot = document.querySelector(".site") ?? document.body;
+  return createPortal(modalNode, portalRoot);
 }
