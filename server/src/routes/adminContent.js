@@ -84,6 +84,7 @@ router.post(
       });
       res.status(201).json({ item: created });
     } catch (err) {
+      if (typeof err?.status === "number") throw err;
       if (err instanceof Error && err.message) {
         res.status(400).json({ error: err.message });
         return;
@@ -112,6 +113,7 @@ router.put(
       });
       res.json({ item: updated });
     } catch (err) {
+      if (typeof err?.status === "number") throw err;
       if (err instanceof Error && err.message) {
         res.status(400).json({ error: err.message });
         return;

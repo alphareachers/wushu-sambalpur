@@ -155,3 +155,66 @@ test("POST /api/auth/login enforces brute-force rate limiting", async () => {
       }),
   );
 });
+
+test("POST /api/auth/logout enforces CSRF and revokes reused session cookies server-side", async () => {
+  clearAuthRateLimitForTests();
+  const samplePass = "WushuTestPass#2026";
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
+      AUTH_SECRET: "test-session-revoke-secret",
+      CLIENT_URL: "http://localhost:5174",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const login = await fetch(`${baseUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            portal: "districtAdmin",
+            email: "admin@sambalpurwushu.org",
+            password: samplePass,
+          }),
+        });
+        assert.equal(login.status, 200);
+        const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
+
+        const csrfMissingLogout = await fetch(`${baseUrl}/api/auth/logout`, {
+          method: "POST",
+          headers: { Cookie: cookie },
+        });
+        assert.equal(csrfMissingLogout.status, 403);
+
+        const badOriginLogout = await fetch(`${baseUrl}/api/auth/logout`, {
+          method: "POST",
+          headers: {
+            Cookie: cookie,
+            Origin: "https://evil.example",
+            "X-Requested-With": "fetch",
+          },
+        });
+        assert.equal(badOriginLogout.status, 403);
+
+        const okLogout = await fetch(`${baseUrl}/api/auth/logout`, {
+          method: "POST",
+          headers: {
+            Cookie: cookie,
+            Origin: "http://localhost:5174",
+            "X-Requested-With": "fetch",
+          },
+        });
+        assert.equal(okLogout.status, 200);
+
+        const reusedMe = await fetch(`${baseUrl}/api/auth/me`, {
+          headers: { Cookie: cookie },
+        });
+        assert.equal(reusedMe.status, 401);
+
+        const reusedOverview = await fetch(`${baseUrl}/api/admin/overview`, {
+          headers: { Cookie: cookie },
+        });
+        assert.equal(reusedOverview.status, 401);
+      }),
+  );
+});

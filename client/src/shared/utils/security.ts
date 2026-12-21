@@ -6,8 +6,10 @@ const SAFE_URL_PROTOCOLS = new Set(["http:", "https:", "mailto:", "tel:"]);
 export function isSafeUrl(rawUrl?: string): boolean {
   if (!rawUrl) return false;
   const trimmed = rawUrl.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith("/") || trimmed.startsWith("#/")) return true;
+  if (!trimmed || trimmed.startsWith("//")) return false;
+  if ((trimmed.startsWith("/") && !trimmed.startsWith("//")) || trimmed.startsWith("#/")) {
+    return true;
+  }
   try {
     const parsed = new URL(trimmed, "https://localhost");
     return SAFE_URL_PROTOCOLS.has(parsed.protocol);
@@ -32,7 +34,13 @@ const PHONE_CHARS_RE = /^\+?[\d\s\-()]+$/;
 const REPEATED_DIGITS_RE = /^(\d)\1+$/;
 const HAS_LETTER_RE = /[A-Za-z]/;
 
-export type EnquiryFieldName = "senderName" | "phone" | "email" | "dojoDetails" | "message";
+export type EnquiryFieldName =
+  | "senderName"
+  | "phone"
+  | "email"
+  | "dojoDetails"
+  | "message"
+  | "consentAccepted";
 
 export type EnquiryPayload = {
   senderName: string;
@@ -41,6 +49,7 @@ export type EnquiryPayload = {
   topic: string;
   dojoDetails?: string;
   message: string;
+  consentAccepted?: boolean;
 };
 
 /** Normalizes a typed or pasted phone string into up to 10 local Indian digits (stripping +91 if pasted). */
@@ -130,6 +139,11 @@ export function validateEnquiryFields(
     errors.message = `Message must be between ${enquiryLimits.minMessageLength} and ${enquiryLimits.maxMessageLength} characters.`;
   }
 
+  if (payload.consentAccepted !== true) {
+    errors.consentAccepted =
+      "Please accept the Privacy Policy consent before submitting your enquiry.";
+  }
+
   return errors;
 }
 
@@ -149,6 +163,7 @@ export function validateEnquiryPayload(payload: EnquiryPayload): string | null {
     fieldErrors.email ??
     fieldErrors.dojoDetails ??
     fieldErrors.message ??
+    fieldErrors.consentAccepted ??
     null
   );
 }

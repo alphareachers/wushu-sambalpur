@@ -98,6 +98,16 @@ export default function AdminOverviewPanel({
               {overview?.smtpConfigured ? "Resend active" : "Add RESEND_API_KEY"}
             </span>
           </div>
+
+          <div className="glass-card rbac-kpi-card is-static">
+            <span className="rbac-kpi-label">Cloud Media</span>
+            <strong className="rbac-kpi-value">
+              {overview?.cloudinaryConfigured ? "Active" : "Not Configured"}
+            </strong>
+            <span className="rbac-kpi-sub">
+              {overview?.cloudinaryConfigured ? "Cloudinary ready" : "Add CLOUDINARY_* keys"}
+            </span>
+          </div>
         </div>
       </section>
 

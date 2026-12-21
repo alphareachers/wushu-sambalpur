@@ -180,3 +180,124 @@
     grid-template-columns: 1fr;
   }
 }
+
+.admin-privacy-guardrail {
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(182, 138, 69, 0.45);
+  background: rgba(245, 229, 194, 0.16);
+  color: var(--glass-ink);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.cloudinary-upload-box {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--glass-border);
+  background: var(--glass-card-bg);
+}
+
+.cloudinary-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cloudinary-upload-btn {
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.cloudinary-upload-btn.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sr-only-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.cloudinary-upload-hint {
+  font-size: 12px;
+  color: var(--glass-muted);
+}
+
+.cloudinary-progress-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--glass-border);
+  overflow: hidden;
+}
+
+.cloudinary-progress-fill {
+  height: 100%;
+  background: var(--accent-solid);
+  transition: width 0.15s ease;
+}
+
+.cloudinary-upload-msg {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+.cloudinary-preview-thumb {
+  width: 100%;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+}
+
+.cloudinary-manual-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cloudinary-manual-row input {
+  flex: 1 1 auto;
+}
+
+.cloudinary-media-list {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.cloudinary-media-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+}
+
+.cloudinary-mini-thumb {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex: 0 0 auto;
+}
+
+.cloudinary-media-src {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--glass-muted);
+}

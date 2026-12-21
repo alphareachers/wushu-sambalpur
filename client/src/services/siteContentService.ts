@@ -8,6 +8,7 @@ import {
   enquiryTopics,
   faqs,
   homeContent,
+  privacyContent,
   siteContact,
   sponsorsData,
   testimonials,
@@ -24,6 +25,7 @@ import type {
   EnquiryTopic,
   Faq,
   HomeContentData,
+  PrivacyPolicyData,
   SiteContactData,
   SponsorData,
   WushuContentData,
@@ -111,6 +113,10 @@ export async function getSponsors(): Promise<SponsorData> {
 
 export async function getSiteContact(): Promise<SiteContactData> {
   return siteContact;
+}
+
+export async function getPrivacyPolicyContent(): Promise<PrivacyPolicyData> {
+  return privacyContent;
 }
 
 export async function getEnquiryTopics(): Promise<EnquiryTopic[]> {

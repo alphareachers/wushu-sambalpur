@@ -104,7 +104,7 @@ export function ResetPasswordPage({ mode }: ResetPasswordPageProps) {
                     autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. adityaraj25042005@gmail.com"
+                    placeholder="e.g. admin@sambalpurwushu.org"
                     required
                   />
                 </div>

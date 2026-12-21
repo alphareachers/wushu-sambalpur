@@ -63,7 +63,11 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 
         const createRes = await fetch(`${baseUrl}/api/admin/content/news`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: cookie,
+          },
           body: JSON.stringify({
             title: "District Selection Camp Announced",
             date: "2026-12-20",
@@ -80,7 +84,11 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 
         const editRes = await fetch(`${baseUrl}/api/admin/content/news/${item.id}`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Cookie: cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: cookie,
+          },
           body: JSON.stringify({
             title: "Updated Camp Announced",
             date: "2026-12-21",
@@ -93,7 +101,11 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 
         const hideRes = await fetch(`${baseUrl}/api/admin/content/news/${item.id}/visibility`, {
           method: "PATCH",
-          headers: { "Content-Type": "application/json", Cookie: cookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: cookie,
+          },
           body: JSON.stringify({ hidden: true }),
         });
         assert.equal(hideRes.status, 200);
@@ -104,7 +116,7 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 
         const deleteRes = await fetch(`${baseUrl}/api/admin/content/news/${item.id}`, {
           method: "DELETE",
-          headers: { Cookie: cookie },
+          headers: { "X-Requested-With": "fetch", Cookie: cookie },
         });
         assert.equal(deleteRes.status, 200);
 
@@ -152,14 +164,22 @@ test("admin content API enforces permission keys and rejects unsafe URLs or bad 
 
         const forbiddenNews = await fetch(`${baseUrl}/api/admin/content/news`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: mediaCookie,
+          },
           body: JSON.stringify({ title: "No Perm", date: "2026-12-20", summary: "Blocked" }),
         });
         assert.equal(forbiddenNews.status, 403);
 
         const forbiddenVideo = await fetch(`${baseUrl}/api/admin/content/gallery`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: mediaCookie,
+          },
           body: JSON.stringify({
             title: "Blocked Video",
             date: "2026-12-20",
@@ -173,7 +193,11 @@ test("admin content API enforces permission keys and rejects unsafe URLs or bad 
         const unsafeUrl = ["java", "script:alert(1)"].join("");
         const unsafeGallery = await fetch(`${baseUrl}/api/admin/content/gallery`, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: mediaCookie,
+          },
           body: JSON.stringify({
             title: "Bad URL",
             date: "2026-12-20",
@@ -182,8 +206,54 @@ test("admin content API enforces permission keys and rejects unsafe URLs or bad 
           }),
         });
         assert.equal(unsafeGallery.status, 400);
+
+        const protocolRelativeGallery = await fetch(`${baseUrl}/api/admin/content/gallery`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: mediaCookie,
+          },
+          body: JSON.stringify({
+            title: "Protocol Relative URL",
+            date: "2026-12-20",
+            summary: "Blocked protocol-relative image link",
+            image: { src: "//evil.com/x.png" },
+          }),
+        });
+        assert.equal(protocolRelativeGallery.status, 400);
+
+        const missingCsrfHeader = await fetch(`${baseUrl}/api/admin/content/gallery`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Cookie: mediaCookie },
+          body: JSON.stringify({
+            title: "Missing CSRF Header",
+            date: "2026-12-20",
+            summary: "Should reject 403",
+          }),
+        });
+        assert.equal(missingCsrfHeader.status, 403);
       }),
   );
+});
+
+test("store.js throws 503 when MongoDB is disconnected outside NODE_ENV=test", async () => {
+  const { listPublicSection, createSectionItem } = await import("../content/store.js");
+  await withEnv({ NODE_ENV: "production" }, async () => {
+    await assert.rejects(
+      () => listPublicSection("news"),
+      (err) => err instanceof Error && err.status === 503,
+    );
+    await assert.rejects(
+      () =>
+        createSectionItem("news", {
+          title: "Outage Test",
+          date: "2026-12-20",
+          summary: "Should not silently fall back to memory",
+        }),
+      (err) => err instanceof Error && err.status === 503,
+    );
+  });
 });
 
 test("each website content section maps to its own dedicated MongoDB collection", async () => {
@@ -194,4 +264,113 @@ test("each website content section maps to its own dedicated MongoDB collection"
     assert.equal(Model.collection.name, cfg.collectionName);
     assert.equal(Model.collection.name, section);
   }
+});
+
+test("Cloudinary media signing enforces permissions, CSRF, and never leaks API secret", async () => {
+  resetMemoryStoreForTests();
+  resetRbacMemoryForTests();
+  clearAuthRateLimitForTests();
+  const secret = "cloudinary-test-secret";
+  const cloudSecret = "super_private_cloudinary_secret";
+
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword("SuperPass#2026"),
+      AUTH_SECRET: secret,
+      CLOUDINARY_CLOUD_NAME: undefined,
+      CLOUDINARY_API_KEY: undefined,
+      CLOUDINARY_API_SECRET: undefined,
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const photoRole = await createRoleRecord({
+          name: "Photo Uploader",
+          description: "Can upload gallery images only",
+          permissions: ["gallery.view", "gallery.upload_images"],
+        });
+        assert.equal(photoRole.ok, true);
+
+        const photoUser = await createAdminAccount({
+          name: "Photo Staff",
+          email: "photo@test.org",
+          roleId: photoRole.role.id,
+          isActive: true,
+          passwordHash: hashPassword("PhotoPass#2026"),
+        });
+        assert.equal(photoUser.ok, true);
+
+        const photoToken = createSessionToken(
+          { id: photoUser.admin.id, email: photoUser.admin.email, tokenVersion: 0 },
+          secret,
+        );
+        const photoCookie = formatSessionCookie(photoToken).split(";")[0];
+
+        const statusUnconfigured = await fetch(`${baseUrl}/api/admin/media/status`, {
+          headers: { Cookie: photoCookie },
+        });
+        assert.equal(statusUnconfigured.status, 200);
+        assert.equal((await statusUnconfigured.json()).configured, false);
+
+        const signUnconfigured = await fetch(`${baseUrl}/api/admin/media/sign`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: photoCookie,
+          },
+          body: JSON.stringify({ section: "gallery", resourceType: "image" }),
+        });
+        assert.equal(signUnconfigured.status, 503);
+
+        await withEnv(
+          {
+            CLOUDINARY_CLOUD_NAME: "wushu-sambalpur-cloud",
+            CLOUDINARY_API_KEY: "1234567890",
+            CLOUDINARY_API_SECRET: cloudSecret,
+            CLOUDINARY_UPLOAD_FOLDER: "wushu-sambalpur",
+          },
+          async () => {
+            const statusReady = await fetch(`${baseUrl}/api/admin/media/status`, {
+              headers: { Cookie: photoCookie },
+            });
+            assert.equal((await statusReady.json()).configured, true);
+
+            const missingCsrf = await fetch(`${baseUrl}/api/admin/media/sign`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Cookie: photoCookie },
+              body: JSON.stringify({ section: "gallery", resourceType: "image" }),
+            });
+            assert.equal(missingCsrf.status, 403);
+
+            const deniedVideoSign = await fetch(`${baseUrl}/api/admin/media/sign`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "fetch",
+                Cookie: photoCookie,
+              },
+              body: JSON.stringify({ section: "gallery", resourceType: "video" }),
+            });
+            assert.equal(deniedVideoSign.status, 403);
+
+            const okImageSign = await fetch(`${baseUrl}/api/admin/media/sign`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "fetch",
+                Cookie: photoCookie,
+              },
+              body: JSON.stringify({ section: "gallery", resourceType: "image" }),
+            });
+            assert.equal(okImageSign.status, 200);
+            const signed = await okImageSign.json();
+            assert.equal(signed.cloudName, "wushu-sambalpur-cloud");
+            assert.equal(signed.folder, "wushu-sambalpur/gallery");
+            assert.ok(typeof signed.signature === "string" && signed.signature.length === 40);
+            assert.equal(JSON.stringify(signed).includes(cloudSecret), false);
+          },
+        );
+      }),
+  );
 });

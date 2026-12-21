@@ -13,6 +13,15 @@ function useMongo() {
   return mongoose.connection.readyState === 1;
 }
 
+function assertEnquiryMemoryAllowed() {
+  if (useMongo()) return;
+  if (process.env.NODE_ENV !== "test") {
+    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+    err.status = 503;
+    throw err;
+  }
+}
+
 function normalizeIndianPhone(raw) {
   const cleaned = cleanText(raw, 30);
   if (!cleaned) return "";
@@ -43,6 +52,12 @@ export function validateEnquiryBody(body) {
   if (!message || message.length < 10) {
     return { ok: false, error: "Message must be between 10 and 1500 characters." };
   }
+  if (body?.consentAccepted !== true) {
+    return {
+      ok: false,
+      error: "Please accept the Privacy Policy consent before submitting your enquiry.",
+    };
+  }
 
   return {
     ok: true,
@@ -53,6 +68,8 @@ export function validateEnquiryBody(body) {
       topic: topic || "General Enquiry",
       dojoDetails,
       message,
+      consentAccepted: true,
+      consentTimestamp: new Date().toISOString(),
     },
   };
 }
@@ -67,6 +84,7 @@ export async function createEnquiryRecord(validData) {
     const obj = created.toObject();
     return { ...obj, id: String(obj._id), createdAt: created.createdAt?.toISOString() };
   }
+  assertEnquiryMemoryAllowed();
   const id = `enq-${memSeq++}`;
   const doc = {
     id,
@@ -88,6 +106,7 @@ export async function listEnquiryRecords() {
       createdAt: d.createdAt ? new Date(d.createdAt).toISOString() : undefined,
     }));
   }
+  assertEnquiryMemoryAllowed();
   return [...memoryEnquiries.values()].toSorted((a, b) =>
     (b.createdAt || "").localeCompare(a.createdAt || ""),
   );
@@ -108,6 +127,7 @@ export async function updateEnquiryRecord(id, { status, notes }) {
       createdAt: updated.createdAt ? new Date(updated.createdAt).toISOString() : undefined,
     };
   }
+  assertEnquiryMemoryAllowed();
   const existing = memoryEnquiries.get(id);
   if (!existing) return null;
   const updated = { ...existing, status, notes };
@@ -122,6 +142,7 @@ export async function deleteEnquiryRecord(id) {
     if (!deleted) return null;
     return { ...deleted, id: String(deleted._id) };
   }
+  assertEnquiryMemoryAllowed();
   const target = memoryEnquiries.get(id);
   if (!target) return null;
   memoryEnquiries.delete(id);

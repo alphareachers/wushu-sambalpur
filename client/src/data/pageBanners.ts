@@ -93,6 +93,13 @@ export const pageBanners: Record<string, PageBannerSpec> = {
     backdropKey: "arena",
     subtitle: "Connect with Sambalpur Wushu District Association.",
   },
+  privacy: {
+    id: "banner-privacy",
+    bannerKey: "judges",
+    lightBannerKey: "lightWave",
+    backdropKey: "dojo",
+    subtitle: "Personal data protection, consent, and minor athlete safeguards.",
+  },
   login: {
     id: "banner-login",
     bannerKey: "judges",

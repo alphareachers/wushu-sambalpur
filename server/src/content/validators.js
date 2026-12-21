@@ -86,8 +86,13 @@ export function isValidIsoDate(value) {
 export function isSafeMediaOrLink(raw) {
   if (!raw || typeof raw !== "string") return false;
   const trimmed = raw.trim();
-  if (!trimmed) return false;
-  if (trimmed.startsWith("/") || /^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(trimmed)) return true;
+  if (!trimmed || trimmed.startsWith("//")) return false;
+  if (
+    (trimmed.startsWith("/") && !trimmed.startsWith("//")) ||
+    /^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(trimmed)
+  ) {
+    return true;
+  }
   try {
     const parsed = new URL(trimmed);
     return SAFE_SCHEMES.has(parsed.protocol);

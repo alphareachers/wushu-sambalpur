@@ -39,6 +39,9 @@ const FaqsPage = lazy(() =>
 const ContactPage = lazy(() =>
   import("./modules/public/pages/ContactPage").then((m) => ({ default: m.ContactPage })),
 );
+const PrivacyPage = lazy(() =>
+  import("./modules/public/pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })),
+);
 const LoginPage = lazy(() =>
   import("./modules/admin/pages/LoginPage").then((m) => ({ default: m.LoginPage })),
 );
@@ -90,6 +93,7 @@ export default function App() {
         <Route path="/testimonials" element={<TestimonialsPage />} />
         <Route path="/faqs" element={<FaqsPage />} />
         <Route path="/contact" element={<ContactPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage mode="reset" />} />
         <Route path="/activate-account" element={<ResetPasswordPage mode="activate" />} />

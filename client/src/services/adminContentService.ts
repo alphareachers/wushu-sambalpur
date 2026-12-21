@@ -11,6 +11,8 @@ type ApiItemResult<T> = { ok: true; item: AdminRecordEnvelope<T> } | { ok: false
 
 type ApiDeleteResult = { ok: true } | { ok: false; message: string };
 
+const CSRF_HEADERS = { "X-Requested-With": "fetch" } as const;
+
 async function readErrorMessage(response: Response, fallback: string): Promise<string> {
   const body = (await response.json().catch(() => ({}))) as { error?: string };
   return body.error || fallback;
@@ -21,6 +23,7 @@ export async function listAdminSection(
 ): Promise<{ ok: true; items: AdminRecordEnvelope[] } | { ok: false; message: string }> {
   try {
     const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
+      headers: CSRF_HEADERS,
       credentials: "include",
     });
     if (!response.ok) {
@@ -40,7 +43,7 @@ export async function createAdminRecord(
   try {
     const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
       credentials: "include",
       body: JSON.stringify(payload),
     });
@@ -63,7 +66,7 @@ export async function updateAdminRecord(
   try {
     const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
       credentials: "include",
       body: JSON.stringify(payload),
     });
@@ -86,7 +89,7 @@ export async function setAdminRecordVisibility(
   try {
     const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}/visibility`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
       credentials: "include",
       body: JSON.stringify({ hidden }),
     });
@@ -111,6 +114,7 @@ export async function deleteAdminRecord(
   try {
     const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
       method: "DELETE",
+      headers: CSRF_HEADERS,
       credentials: "include",
     });
     if (!response.ok) {

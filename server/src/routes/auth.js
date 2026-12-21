@@ -8,6 +8,7 @@ import {
   validatePasswordStrength,
 } from "../auth/passwords.js";
 import { authenticateRequest, requireAuth } from "../auth/permissions.js";
+import { clientIpKey, createBoundedLimiter } from "../auth/rateLimitStore.js";
 import {
   acceptAdminInvite,
   changeAdminPassword,
@@ -22,43 +23,53 @@ import {
   verifyAndLoginAdmin,
 } from "../auth/rbacStore.js";
 import {
+  clearRevokedSessionsForTests,
   createSessionToken,
   formatSessionCookie,
+  parseCookieHeader,
   REMEMBER_TTL_SECONDS,
+  revokeSessionId,
+  SESSION_COOKIE_NAME,
   SESSION_TTL_SECONDS,
+  verifySessionToken,
 } from "../auth/tokens.js";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
 const MAX_RESET_ATTEMPTS = 5;
-const failedAttempts = new Map();
-const resetAttempts = new Map();
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-function attemptKey(req, scope, email = "") {
-  return `${scope}:${req.ip || "local"}:${email}`;
-}
+const loginLimiter = createBoundedLimiter({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: MAX_FAILED_ATTEMPTS,
+  skipSuccessfulRequests: true,
+  errorMessage: "Too many failed login attempts. Try again later.",
+  keyGenerator: (req) => {
+    const email =
+      typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase().slice(0, 120) : "";
+    return `${clientIpKey(req)}:login:${email}`;
+  },
+});
 
-function checkRateLimit(store, key, maxCount, now = Date.now()) {
-  const entry = store.get(key);
-  if (!entry) return false;
-  if (now - entry.windowStart > LOGIN_WINDOW_MS) {
-    store.delete(key);
-    return false;
-  }
-  return entry.count >= maxCount;
-}
+const forgotPasswordLimiter = createBoundedLimiter({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: MAX_RESET_ATTEMPTS,
+  errorMessage: "Too many password reset requests. Please wait before trying again.",
+  keyGenerator: (req) => {
+    const email =
+      typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase().slice(0, 120) : "";
+    return `${clientIpKey(req)}:forgot:${email || "unknown"}`;
+  },
+});
 
-function recordAttempt(store, key, now = Date.now()) {
-  const entry = store.get(key);
-  if (!entry || now - entry.windowStart > LOGIN_WINDOW_MS) {
-    store.set(key, { count: 1, windowStart: now });
-    return;
-  }
-  entry.count += 1;
-}
+const resetPasswordLimiter = createBoundedLimiter({
+  windowMs: LOGIN_WINDOW_MS,
+  limit: 10,
+  errorMessage: "Too many reset attempts. Try again later.",
+  keyGenerator: (req) => `${clientIpKey(req)}:reset`,
+});
 
 function toClientUser(admin) {
   if (!admin) return null;
@@ -78,8 +89,10 @@ function toClientUser(admin) {
 }
 
 export function clearAuthRateLimitForTests() {
-  failedAttempts.clear();
-  resetAttempts.clear();
+  void loginLimiter.store.resetAll();
+  void forgotPasswordLimiter.store.resetAll();
+  void resetPasswordLimiter.store.resetAll();
+  clearRevokedSessionsForTests();
 }
 
 const router = Router();
@@ -97,6 +110,7 @@ router.get(
 
 router.post(
   "/login",
+  loginLimiter.middleware,
   wrap(async (req, res) => {
     const body = req.body ?? {};
     const portal = typeof body.portal === "string" ? body.portal.trim() : "districtAdmin";
@@ -136,15 +150,8 @@ router.post(
       return;
     }
 
-    const key = attemptKey(req, "login", email);
-    if (checkRateLimit(failedAttempts, key, MAX_FAILED_ATTEMPTS)) {
-      res.status(429).json({ error: "Too many failed login attempts. Try again later." });
-      return;
-    }
-
     const result = await verifyAndLoginAdmin(email, password);
     if (!result.ok) {
-      recordAttempt(failedAttempts, key);
       await recordAuditEvent({
         actor: null,
         action: "auth.login_failed",
@@ -170,7 +177,6 @@ router.post(
       return;
     }
 
-    failedAttempts.delete(key);
     const rememberMe = Boolean(body.rememberMe);
     const ttlSeconds = rememberMe ? REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
     const token = createSessionToken(result.user, secret, ttlSeconds);
@@ -205,6 +211,12 @@ router.post(
   "/logout",
   wrap(async (req, res) => {
     const auth = await authenticateRequest(req).catch(() => ({ ok: false }));
+    const secret = process.env.AUTH_SECRET || "";
+    const token = parseCookieHeader(req.headers.cookie)[SESSION_COOKIE_NAME];
+    const payload = auth?.payload || (secret ? verifySessionToken(token, secret) : null);
+    if (payload?.sid) {
+      await revokeSessionId(payload.sid, payload.exp);
+    }
     res.setHeader("Set-Cookie", formatSessionCookie("", 0));
     if (auth?.ok && auth.user) {
       await recordAuditEvent({
@@ -285,16 +297,9 @@ router.post(
 
 router.post(
   "/forgot-password",
+  forgotPasswordLimiter.middleware,
   wrap(async (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-    const key = attemptKey(req, "forgot", email || "unknown");
-    if (checkRateLimit(resetAttempts, key, MAX_RESET_ATTEMPTS)) {
-      res.status(429).json({
-        error: "Too many password reset requests. Please wait before trying again.",
-      });
-      return;
-    }
-    recordAttempt(resetAttempts, key);
 
     if (!isMailerConfigured()) {
       res.status(503).json({
@@ -372,14 +377,8 @@ router.post(
 
 router.post(
   "/reset-password",
+  resetPasswordLimiter.middleware,
   wrap(async (req, res) => {
-    const key = attemptKey(req, "reset", "ip");
-    if (checkRateLimit(resetAttempts, key, 10)) {
-      res.status(429).json({ error: "Too many reset attempts. Try again later." });
-      return;
-    }
-    recordAttempt(resetAttempts, key);
-
     const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";

@@ -70,7 +70,9 @@ export function AdminSectionManager({
     );
   }
 
-  const canCreate = hasPermission(user, schema.createPermission);
+  const canCreate =
+    hasPermission(user, schema.createPermission) ||
+    (schema.key === "gallery" && hasPermission(user, "gallery.upload_videos"));
   const canEdit = hasPermission(user, schema.editPermission);
   const canHide = hasPermission(user, schema.hidePermission);
   const canDelete = hasPermission(user, schema.deletePermission);

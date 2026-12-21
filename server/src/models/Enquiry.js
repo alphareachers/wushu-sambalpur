@@ -8,6 +8,8 @@ const enquirySchema = new mongoose.Schema(
     topic: { type: String, required: true, trim: true, maxlength: 80 },
     dojoDetails: { type: String, default: "", trim: true, maxlength: 140 },
     message: { type: String, required: true, trim: true, maxlength: 1500 },
+    consentAccepted: { type: Boolean, default: true },
+    consentTimestamp: { type: Date },
     status: {
       type: String,
       enum: ["new", "in_review", "resolved"],

@@ -36,6 +36,7 @@ export {
 export { members } from "./members";
 export { news } from "./news";
 export { pageBanners } from "./pageBanners";
+export { privacyContent } from "./privacyContent";
 export { recognitions } from "./recognitions";
 export { siteContact } from "./siteContact";
 export { sponsorsData } from "./sponsors";

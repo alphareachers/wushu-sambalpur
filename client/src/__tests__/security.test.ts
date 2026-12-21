@@ -24,6 +24,8 @@ describe("security & enquiry validation", () => {
     const unsafeJsUrl = ["java", "script:alert(1)"].join("");
     expect(isSafeUrl(unsafeJsUrl)).toBe(false);
     expect(isSafeUrl("DATA:text/html,<script>alert(1)</script>")).toBe(false);
+    expect(isSafeUrl("//evil.com/x.png")).toBe(false);
+    expect(isSafeUrl("//evil/x.png")).toBe(false);
     expect(isSafeUrl("")).toBe(false);
   });
 
@@ -47,13 +49,14 @@ describe("security & enquiry validation", () => {
     expect(isValidEmail("user@domain")).toBe(false);
   });
 
-  it("rejects invalid names, phones, emails, or short messages", () => {
+  it("rejects invalid names, phones, emails, short messages, or missing consent", () => {
     expect(
       validateEnquiryPayload({
         senderName: "12345",
         phone: "+91 98765 43210",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
+        consentAccepted: true,
       }),
     ).toContain("include letters");
 
@@ -64,6 +67,7 @@ describe("security & enquiry validation", () => {
         email: "subham@example.com",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
+        consentAccepted: true,
       }),
     ).toContain("10-digit phone number");
 
@@ -74,6 +78,7 @@ describe("security & enquiry validation", () => {
         email: "bad-email",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
+        consentAccepted: true,
       }),
     ).toContain("valid email address");
 
@@ -83,8 +88,28 @@ describe("security & enquiry validation", () => {
         phone: "+91 98765 43210",
         topic: "General Enquiry",
         message: "Hi",
+        consentAccepted: true,
       }),
     ).toContain("between 10 and");
+
+    expect(
+      validateEnquiryPayload({
+        senderName: "Subham",
+        phone: "+91 98765 43210",
+        topic: "General Enquiry",
+        message: "Looking to join the winter conditioning camp.",
+        consentAccepted: false,
+      }),
+    ).toContain("Privacy Policy consent");
+
+    expect(
+      validateEnquiryPayload({
+        senderName: "Subham",
+        phone: "+91 98765 43210",
+        topic: "General Enquiry",
+        message: "Looking to join the winter conditioning camp.",
+      }),
+    ).toContain("Privacy Policy consent");
   });
 
   afterEach(() => {
@@ -92,20 +117,32 @@ describe("security & enquiry validation", () => {
   });
 
   it("delivers validated enquiries to backend and enforces cooldown", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockImplementation(
-        async () =>
-          new Response(
-            JSON.stringify({
-              ok: true,
-              id: "enq-1",
-              message: "Thank you! Your enquiry has been sent to the district administration.",
-            }),
-            { status: 201, headers: { "Content-Type": "application/json" } },
-          ),
-      ),
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            ok: true,
+            id: "enq-1",
+            message: "Thank you! Your enquiry has been sent to the district administration.",
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } },
+        ),
     );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const missingConsent = await submitEnquiry(
+      {
+        senderName: "Subham Mohanty",
+        phone: "+91 98765 43210",
+        email: "subham@example.com",
+        topic: "General Enquiry",
+        message: "Please share upcoming Sambalpur Sanda camp dates.",
+        consentAccepted: false,
+      },
+      99_000,
+    );
+    expect(missingConsent.ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
 
     const valid = {
       senderName: "Subham Mohanty",
@@ -113,6 +150,7 @@ describe("security & enquiry validation", () => {
       email: "subham@example.com",
       topic: "General Enquiry",
       message: "Please share upcoming Sambalpur Sanda camp dates.",
+      consentAccepted: true,
     };
 
     const first = await submitEnquiry(valid, 100_000);

@@ -3,15 +3,17 @@
 Read this file at the start of every session before editing code.
 
 ## 1. Current Milestone Scope
-- **Milestone 1 (Active):** Visitor-facing website only (`client/src/modules/public/`). Do **not** build admin UI yet.
-- **Milestone 2 (Planned):** Connect `client/src/services/` adapters to Express + MongoDB endpoints in `server/`.
-- **Milestone 3 (Planned):** Add `client/src/modules/admin/` (and editor/media roles) behind backend-enforced permissions.
+- **Milestones 1–3 (Active & Connected):**
+  - **Public Visitor Portal (`client/src/modules/public/`):** Complete visitor website including `/privacy` (DPDP Act 2023) and live `/contact` enquiry submission.
+  - **Backend API & MongoDB (`server/`):** Express 5 + Mongoose backend with per-section collections, `/api/enquiries`, multi-user RBAC, audit logs, session revocation, Helmet CSP, and CSRF protection.
+  - **Admin Portal (`client/src/modules/admin/`):** Authentication, forced first-login password setup, forgot-password OTP/link recovery, dynamic roles, granular permission matrix, user management, enquiries inbox, site settings, and audit logs.
 
 ## 2. Folder Architecture & Boundaries
-- `client/src/modules/public/` — Visitor-facing pages and visitor-specific components only. Never mix future admin features here.
+- `client/src/modules/public/` — Visitor-facing pages and visitor-specific components only. Never mix admin features here.
+- `client/src/modules/admin/` — Admin authentication, password reset, and RBAC-protected management panels.
 - `client/src/shared/` — Reusable UI components (`components/`), custom hooks (`hooks/`), permission checks (`permissions/`), pure helpers & security guards (`utils/`), and navigation/category constants (`constants/`). Never duplicate code across modules.
-- `client/src/types/` — Dedicated TypeScript types per content area (`NewsItem`, `EventItem`, `GalleryAlbum`, `Dojo`, `Member`, `Recognition`, `AchievementItem`, `Faq`, `TestimonialItem`) and the `ContentArea` union. Never use a catch-all generic `Entry` type or plain strings for content area identifiers.
-- `client/src/services/` — Split async domain adapters (`newsService.ts`, `eventsService.ts`, `galleryService.ts`, `dojosService.ts`, `membersService.ts`, `achievementsService.ts`, `recognitionsService.ts`, `testimonialsService.ts`, `siteContentService.ts`, `mediaService.ts`, `enquiryService.ts`). Every exported data function must be `async` returning a `Promise`. **Only `services/` may import from `data/`, and `services/` and `data/` never import from `modules/` or `shared/` UI folders.**
+- `client/src/types/` — Dedicated TypeScript types per content area (`NewsItem`, `EventItem`, `GalleryAlbum`, `Dojo`, `Member`, `Recognition`, `AchievementItem`, `Faq`, `TestimonialItem`, `PrivacyPolicyData`, `AuthUser`, `RbacRole`) and the `ContentArea` union. Never use a catch-all generic `Entry` type or plain strings for content area identifiers.
+- `client/src/services/` — Split async domain adapters (`newsService.ts`, `eventsService.ts`, `galleryService.ts`, `dojosService.ts`, `membersService.ts`, `achievementsService.ts`, `recognitionsService.ts`, `testimonialsService.ts`, `siteContentService.ts`, `mediaService.ts`, `enquiryService.ts`, `authService.ts`, `rbacService.ts`, `adminContentService.ts`). Every exported data function must be `async` returning a `Promise`. **Only `services/` may import from `data/`, and `services/` and `data/` never import from `modules/` or `shared/` UI folders.**
 - `client/src/config/` — Real app configuration & environment config (`env.ts`, `siteSettings.ts`). Only limits, cooldowns, toggles, and display counts stay in `siteSettings.ts`.
 - `client/src/data/` — Structured visitor content records with real `id`s and ISO dates (`YYYY-MM-DD`, with `startDate`/`endDate` for event ranges). Components must **never** hardcode visitor sentences, headings, contact details, names, or counts.
 - `client/src/styles/` — Ordered CSS partials imported by `src/index.css`.
@@ -31,13 +33,14 @@ Read this file at the start of every session before editing code.
 ## 4. Permission Rules (SOP 5c)
 - **Check permissions, never role names.** Code like `if (role === 'admin')` is strictly forbidden.
 - Use `hasPermission(subject, permission)` from `client/src/shared/permissions/permissions.ts`.
-- Frontend checks only control UI visibility; every protected action must also be enforced on the backend (`server/`) once Milestone 2/3 endpoints are added.
+- Frontend checks only control UI visibility; every protected action is also enforced on the backend (`server/src/auth/permissions.js`) via `requireAuth`, `requirePermission()`, `requireSuperAdmin`, and audit logging (`AuditLog`).
 
-## 5. Frontend & Server Security Rules
-- **No secrets in frontend code or repo.** Use `client/.env.example` and `server/.env.example`; never commit `.env`.
-- **No unsafe HTML/script execution:** `dangerouslySetInnerHTML`, `eval`, `innerHTML`, and `javascript:` URLs are forbidden. Validate dynamic URLs with `isSafeUrl()`.
+## 5. Frontend, Privacy & Server Security Rules
+- **No secrets or personal emails in frontend code or repo.** Use `client/.env.example` and `server/.env.example`; never commit `.env`. Keep official association placeholder emails in client data/UI.
+- **No unsafe HTML/script execution:** `dangerouslySetInnerHTML`, `eval`, `innerHTML`, and `javascript:` / `data:` / protocol-relative (`//`) URLs are forbidden. Validate URLs with `isSafeUrl()` (client) and `isSafeMediaOrLink()` (server).
 - **External links & iframes:** All `target="_blank"` links must include `rel="noopener noreferrer"`; embeds use restrictive `referrerPolicy="strict-origin-when-cross-origin"` and `sandbox` attributes.
-- **Honest form feedback & rate limiting:** Never show a success message unless the backend server confirmed saving it. Until Milestone 2 `/api/enquiries` exists, `submitEnquiry()` returns `ok: false` with `"Demo mode: this message is not sent anywhere yet."`. Validate all inputs again on the server (`server/`), enforce CORS origin (`CLIENT_URL`, no trailing slash) and JSON body size limits (`100kb`), and never leak raw stack traces to callers.
+- **HTTP, CSRF, Sessions & DB Fail-Safe:** Configure `helmet` strict CSP and `trust proxy` (`1`); require `Origin` match + `X-Requested-With: fetch` on state-changing admin/logout/password-change routes; revoke logged-out `sid`s server-side via `RevokedSession`; enforce bounded `express-rate-limit` stores; and fail with `503 Service Unavailable` when MongoDB is disconnected outside `NODE_ENV=test`.
+- **India DPDP Act 2023 Compliance & Honest Form Feedback:** Never show a success message unless the backend server confirmed saving it (`/api/enquiries`). Require explicit un-prechecked enquiry consent (`consentAccepted === true`) validated on client & server, link `/privacy`, and never publish personal phone numbers, addresses, or dates of birth of minor athletes. Validate all inputs again on the server (`server/`), enforce CORS origin (`CLIENT_URL`, no trailing slash) and JSON body size limits (`100kb`), and never leak raw stack traces to callers.
 
 ## 6. Verification & Git Rules
 - Run the combined root CI command before every commit and pull request:
@@ -45,5 +48,5 @@ Read this file at the start of every session before editing code.
   npm run ci
   ```
   (`npm --prefix client run ci && npm --prefix server run ci`: linting, formatting, 400-line size check, typecheck, Vitest + Node server tests, and Vite build).
-- Minimum tests required in `client/src/__tests__/`: input validation & URL safety, permission checks, ISO date parsing/formatting, org-tree hierarchy, routing helpers, async services, and data integrity; plus API health/middleware tests in `server/src/routes/health.test.js`.
+- Minimum tests required in `client/src/__tests__/`: input validation, consent & URL safety, permission checks, ISO date parsing/formatting, org-tree hierarchy, routing helpers, async services, RBAC services, and data integrity; plus server tests in `server/src/routes/` (`health.test.js`, `auth.test.js`, `content.test.js`, `rbac.test.js`).
 - **One branch and one pull request per kind of work** (review fixes, new features, and design changes never share a branch), small focused commits, never push directly to `main`, and review pull requests against `AGENTS.md` in a fresh session before merging.

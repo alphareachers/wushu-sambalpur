@@ -54,6 +54,8 @@ export type {
   HomeSectionCopy,
   HomeStatsCopy,
   PageMediaItem,
+  PrivacyPolicyData,
+  PrivacyPolicySection,
   SectionHeadingCopy,
   SiteContactData,
   SiteImagesMap,

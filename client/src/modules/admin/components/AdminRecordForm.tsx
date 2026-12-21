@@ -1,7 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { AdminRecordEnvelope } from "../../../services/adminContentService";
-import type { AdminSectionSchema, MedalRecord, MedalTier } from "../../../types";
+import { getImageUrl } from "../../../services/mediaService";
+import { isSafeUrl } from "../../../shared/utils/security";
+import type { AdminSectionSchema, GalleryMediaItem, MedalRecord, MedalTier } from "../../../types";
+import { CloudinaryUploadField } from "./CloudinaryUploadField";
+import { GalleryMediaField } from "./GalleryMediaField";
 
 type ImagePreset = { readonly label: string; readonly value: string };
 
@@ -25,8 +29,7 @@ function buildInitialValues(schema: AdminSectionSchema, initial?: AdminRecordEnv
       const img = initial?.image as { src?: string } | undefined;
       values[field.key] = img?.src ?? "";
     } else if (field.type === "mediaItem") {
-      const list = initial?.media as Array<{ src?: string }> | undefined;
-      values[field.key] = list?.[0]?.src ?? "";
+      values[field.key] = "";
     } else if (field.type === "select") {
       const raw = initial?.[field.key];
       values[field.key] = typeof raw === "string" && raw ? raw : (field.options?.[0] ?? "");
@@ -53,6 +56,9 @@ export function AdminRecordForm({
   );
   const [medals, setMedals] = useState<MedalRecord[]>(() =>
     Array.isArray(initial?.medals) ? (initial.medals as MedalRecord[]) : [],
+  );
+  const [mediaItems, setMediaItems] = useState<GalleryMediaItem[]>(() =>
+    Array.isArray(initial?.media) ? (initial.media as GalleryMediaItem[]) : [],
   );
 
   function setValue(key: string, next: string | boolean) {
@@ -84,17 +90,17 @@ export function AdminRecordForm({
         if (src)
           payload.image = { src, alt: String(values.title || schema.singularLabel), kind: "photo" };
       } else if (field.type === "mediaItem") {
-        const src = typeof val === "string" ? val.trim() : "";
-        if (src) {
-          const isVideo = values.type === "videos";
-          payload.media = [
-            {
-              id: `${initial?.id || "new"}-item-1`,
-              src,
-              alt: String(values.title || schema.singularLabel),
-              kind: isVideo ? "video" : "photo",
-            },
-          ];
+        const isVideo = values.type === "videos";
+        const cleaned = mediaItems
+          .filter((item) => item.src.trim().length > 0)
+          .map((item, idx) => ({
+            id: item.id || `${initial?.id || "new"}-item-${idx + 1}`,
+            src: item.src.trim(),
+            alt: item.alt || String(values.title || schema.singularLabel),
+            kind: isVideo ? "video" : "photo",
+          }));
+        if (cleaned.length > 0) {
+          payload.media = cleaned;
         }
       } else {
         payload[field.key] = val;
@@ -120,6 +126,16 @@ export function AdminRecordForm({
         </div>
 
         <form className="contact-form admin-record-form" onSubmit={handleSubmit}>
+          <div className="admin-privacy-guardrail" role="note">
+            <strong>Minors &amp; Athlete Privacy Guardrail (DPDP Act 2023):</strong> Never publish
+            personal phone numbers, home addresses, or dates of birth of minor athletes (under 18).
+            Confirm parental/guardian consent before publishing junior athlete names or photos.
+          </div>
+          <div className="admin-privacy-guardrail" role="note">
+            <strong>Minors &amp; Athlete Privacy Guardrail (DPDP Act 2023):</strong> Never publish
+            personal phone numbers, home addresses, or dates of birth of minor athletes (under 18).
+            Confirm parental/guardian consent before publishing junior athlete names or photos.
+          </div>
           {schema.fields.map((field) => {
             const inputId = `admin-field-${field.key}`;
             const val = values[field.key];
@@ -203,9 +219,18 @@ export function AdminRecordForm({
             }
 
             if (field.type === "image") {
+              const previewUrl = getImageUrl(String(val));
               return (
                 <div key={field.key} className="admin-image-picker">
                   <label htmlFor={inputId}>{field.label}</label>
+                  <CloudinaryUploadField
+                    section={schema.key}
+                    resourceType="image"
+                    disabled={saving}
+                    onUploaded={(assets) => {
+                      if (assets[0]?.url) setValue(field.key, assets[0].url);
+                    }}
+                  />
                   <select
                     aria-label={`${field.label} preset`}
                     value={imagePresets.some((p) => p.value === String(val)) ? String(val) : ""}
@@ -213,7 +238,7 @@ export function AdminRecordForm({
                       if (e.target.value) setValue(field.key, e.target.value);
                     }}
                   >
-                    <option value="">Choose site preset or type URL below…</option>
+                    <option value="">Or choose site preset / paste URL below…</option>
                     {imagePresets.map((preset) => (
                       <option key={preset.value} value={preset.value}>
                         {preset.label}
@@ -225,9 +250,38 @@ export function AdminRecordForm({
                     type="text"
                     value={String(val)}
                     onChange={(e) => setValue(field.key, e.target.value)}
-                    placeholder="sections/arena.webp or https://..."
+                    placeholder="https://res.cloudinary.com/... or sections/arena.webp"
                   />
+                  {String(val).trim() && isSafeUrl(previewUrl) && (
+                    <img
+                      className="cloudinary-preview-thumb"
+                      src={previewUrl}
+                      alt={String(values.title || field.label)}
+                      loading="lazy"
+                    />
+                  )}
                 </div>
+              );
+            }
+
+            if (field.type === "mediaItem") {
+              return (
+                <GalleryMediaField
+                  key={field.key}
+                  section={schema.key}
+                  label={field.label}
+                  placeholder={field.placeholder}
+                  albumType={values.type === "videos" ? "videos" : "photos"}
+                  albumTitle={String(values.title || schema.singularLabel)}
+                  items={mediaItems}
+                  saving={saving}
+                  onChange={setMediaItems}
+                  onSuggestThumbnail={(thumbUrl) => {
+                    if (!String(values.image || "").trim()) {
+                      setValue("image", thumbUrl);
+                    }
+                  }}
+                />
               );
             }
 
