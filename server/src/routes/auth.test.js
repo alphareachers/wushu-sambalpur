@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
+import { setGoogleVerifierForTests } from "../auth/googleAuth.js";
 import { hashPassword } from "../auth/passwords.js";
 import { SESSION_INACTIVITY_MS } from "../auth/tokens.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
@@ -24,6 +25,7 @@ function withEnv(overrides, fn) {
     else process.env[k] = v;
   }
   return fn().finally(() => {
+    setGoogleVerifierForTests(null);
     for (const [k, v] of Object.entries(previous)) {
       if (v === undefined) delete process.env[k];
       else process.env[k] = v;
@@ -268,6 +270,91 @@ test("server enforces 30-minute inactivity timeout and clears idle sessions", as
           headers: { Cookie: cookie },
         });
         assert.equal(followUpMe.status, 401);
+      }),
+  );
+});
+
+test("Google Sign-In enforces allowlist, email_verified, CSRF, and issues session cookie", async () => {
+  clearAuthRateLimitForTests();
+  const samplePass = "WushuGoogleTest#2026";
+
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
+      AUTH_SECRET: "test-google-auth-secret",
+      GOOGLE_CLIENT_ID: undefined,
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const disabledConfig = await (await fetch(`${baseUrl}/api/auth/google/config`)).json();
+        assert.equal(disabledConfig.enabled, false);
+
+        const missingConfigRes = await fetch(`${baseUrl}/api/auth/google`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+          body: JSON.stringify({ credential: "token-123" }),
+        });
+        assert.equal(missingConfigRes.status, 503);
+
+        await withEnv(
+          { GOOGLE_CLIENT_ID: "test-google-client-id.apps.googleusercontent.com" },
+          async () => {
+            const enabledConfig = await (await fetch(`${baseUrl}/api/auth/google/config`)).json();
+            assert.equal(enabledConfig.enabled, true);
+            assert.equal(
+              enabledConfig.clientId,
+              "test-google-client-id.apps.googleusercontent.com",
+            );
+
+            const missingCsrf = await fetch(`${baseUrl}/api/auth/google`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ credential: "token-123" }),
+            });
+            assert.equal(missingCsrf.status, 403);
+
+            setGoogleVerifierForTests(async (token) => {
+              if (token === "unverified") {
+                return { email: "admin@sambalpurwushu.org", email_verified: false };
+              }
+              if (token === "stranger") {
+                return { email: "stranger@gmail.com", email_verified: true };
+              }
+              if (token === "valid-admin") {
+                return { email: "admin@sambalpurwushu.org", email_verified: true };
+              }
+              throw new Error("invalid token");
+            });
+
+            const unverifiedRes = await fetch(`${baseUrl}/api/auth/google`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+              body: JSON.stringify({ credential: "unverified" }),
+            });
+            assert.equal(unverifiedRes.status, 401);
+
+            const strangerRes = await fetch(`${baseUrl}/api/auth/google`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+              body: JSON.stringify({ credential: "stranger" }),
+            });
+            assert.equal(strangerRes.status, 403);
+
+            const validRes = await fetch(`${baseUrl}/api/auth/google`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Requested-With": "fetch" },
+              body: JSON.stringify({ credential: "valid-admin", rememberMe: true }),
+            });
+            assert.equal(validRes.status, 200);
+            const cookie = validRes.headers.get("set-cookie").split(";")[0];
+            const validBody = await validRes.json();
+            assert.equal(validBody.user.email, "admin@sambalpurwushu.org");
+
+            const meRes = await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } });
+            assert.equal(meRes.status, 200);
+          },
+        );
       }),
   );
 });

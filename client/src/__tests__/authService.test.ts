@@ -4,6 +4,7 @@ import {
   forgotPassword,
   getAdminSectionConfig,
   getAuthContent,
+  loginWithGoogle,
   loginWithPassword,
 } from "../services/authService";
 import { hasPermission } from "../shared/permissions/permissions";
@@ -34,6 +35,9 @@ describe("auth service and admin permissions", () => {
 
     const badForgot = await forgotPassword("not-an-email");
     expect(badForgot.ok).toBe(false);
+
+    const badGoogle = await loginWithGoogle({ credential: "" });
+    expect(badGoogle.ok).toBe(false);
   });
 
   it("checks admin workspace modules strictly via permissions", async () => {

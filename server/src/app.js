@@ -55,12 +55,22 @@ export function createApp() {
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
-          scriptSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          scriptSrc: ["'self'", "https://accounts.google.com/gsi/client"],
+          styleSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            "https://fonts.googleapis.com",
+            "https://accounts.google.com/gsi/style",
+          ],
           fontSrc: ["'self'", "https://fonts.gstatic.com"],
           imgSrc: ["'self'", "data:", "https:"],
           mediaSrc: ["'self'", "https:"],
-          frameSrc: ["'self'", "https://maps.google.com", "https://www.google.com"],
+          frameSrc: [
+            "'self'",
+            "https://maps.google.com",
+            "https://www.google.com",
+            "https://accounts.google.com",
+          ],
           connectSrc: ["'self'", "https:"],
           objectSrc: ["'none'"],
           baseUri: ["'self'"],
@@ -75,6 +85,7 @@ export function createApp() {
 
   app.use("/api/auth/logout", enforceCsrfProtection);
   app.use("/api/auth/change-password", enforceCsrfProtection);
+  app.use("/api/auth/google", enforceCsrfProtection);
   app.use("/api/admin", enforceCsrfProtection);
 
   app.use("/api/health", healthRouter);

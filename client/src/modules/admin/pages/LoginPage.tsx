@@ -4,6 +4,7 @@ import {
   forgotPassword,
   getAuthContent,
   getCurrentUser,
+  getGoogleAuthConfig,
   loginWithPassword,
   logoutUser,
   resetPasswordWithToken,
@@ -12,6 +13,7 @@ import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { routePath } from "../../../shared/utils/routing";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -25,8 +27,12 @@ export function LoginPage() {
       ? "Your session signed out automatically after 30 minutes of inactivity. Please sign in again."
       : "";
   const { data, loading, error, retry } = useAsyncData(async () => {
-    const [content, currentUser] = await Promise.all([getAuthContent(), getCurrentUser()]);
-    return { content, currentUser };
+    const [content, currentUser, googleConfig] = await Promise.all([
+      getAuthContent(),
+      getCurrentUser(),
+      getGoogleAuthConfig(),
+    ]);
+    return { content, currentUser, googleConfig };
   });
 
   const [email, setEmail] = useState("");
@@ -53,7 +59,7 @@ export function LoginPage() {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
 
-  const { content, currentUser } = data;
+  const { content, currentUser, googleConfig } = data;
   const activeNotice = resetDoneNotice || passwordUpdatedNotice || idleExpiredNotice;
 
   function closeForgotFlow() {
@@ -373,6 +379,16 @@ export function LoginPage() {
               {submitting ? content.loginPage.submittingLabel : content.loginPage.submitLabel}{" "}
               <span aria-hidden="true">→</span>
             </button>
+
+            {googleConfig.enabled && (
+              <GoogleSignInButton
+                clientId={googleConfig.clientId}
+                rememberMe={rememberMe}
+                disabled={submitting}
+                onSuccess={() => navigate(routePath("admin"))}
+                onError={(msg) => setFormError(msg)}
+              />
+            )}
           </form>
         )}
       </section>

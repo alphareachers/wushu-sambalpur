@@ -344,6 +344,35 @@ export async function verifyAndLoginAdmin(email, password) {
   return { ok: true, user: resolveAdminPayload(admin, role) };
 }
 
+export async function verifyAndLoginAdminWithGoogle(email) {
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
+  await ensureBootstrapped();
+  if (!normalized) return { ok: false, reason: "not_registered" };
+
+  if (useMongo()) {
+    const admin = await AdminModel.findOne({ email: normalized });
+    if (!admin) return { ok: false, reason: "not_registered" };
+    if (!admin.isActive || admin.status !== "active") {
+      return { ok: false, reason: "account_inactive", adminId: String(admin._id) };
+    }
+    admin.lastLoginAt = new Date();
+    await admin.save();
+    const role = await RoleModel.findById(admin.roleId).lean();
+    return { ok: true, user: resolveAdminPayload(admin, role) };
+  }
+
+  const admin = [...memAdmins.values()].find((a) => a.email === normalized);
+  if (!admin) return { ok: false, reason: "not_registered" };
+  if (!admin.isActive || admin.status !== "active") {
+    return { ok: false, reason: "account_inactive", adminId: admin.id };
+  }
+  admin.lastLoginAt = new Date();
+  const role = memRoles.get(String(admin.roleId));
+  return { ok: true, user: resolveAdminPayload(admin, role) };
+}
+
 export async function verifyAdminCurrentPassword(adminId, currentPassword) {
   if (useMongo()) {
     const admin = await AdminModel.findById(adminId);
