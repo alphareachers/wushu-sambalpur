@@ -12,36 +12,39 @@ export function PrivacyPage() {
   }
 
   return (
-    <div className="narrow-container section-stack">
-      <section className="glass-panel">
-        <p className="section-label">{data.eyebrow}</p>
-        <h2>{data.title}</h2>
-        <p className="contact-subtitle">
-          {data.intro} (Last updated: {data.lastUpdated})
-        </p>
+    <div className="narrow-container">
+      <article className="glass-panel privacy-doc">
+        <header className="privacy-doc-head">
+          <p className="section-label">{data.eyebrow}</p>
+          <h2>{data.title}</h2>
+          <p className="privacy-terms-intro">
+            {data.intro} <span className="muted">(Last updated: {data.lastUpdated})</span>
+          </p>
+        </header>
 
-        <div className="privacy-sections">
+        <div className="privacy-prose-list">
           {data.sections.map((sec) => (
-            <article className="glass-card privacy-card" key={sec.id}>
-              <span className="eyebrow">{sec.badge}</span>
+            <section className="privacy-prose-block" key={sec.id}>
               <h3>{sec.title}</h3>
-              <ul className="privacy-list">
+              <ul>
                 {sec.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
               </ul>
-            </article>
+            </section>
           ))}
         </div>
-      </section>
 
-      <section className="glass-panel faq-cta-card">
-        <p className="section-label">{data.grievanceHeading}</p>
-        <p className="faq-cta-copy">{data.grievanceBody}</p>
-        <Link className="btn primary" to={routePath("contact#enquiry-form")}>
-          Contact District Office <span aria-hidden="true">→</span>
-        </Link>
-      </section>
+        <footer className="privacy-doc-foot">
+          <div>
+            <strong>{data.grievanceHeading}</strong>
+            <p className="privacy-doc-note">{data.grievanceBody}</p>
+          </div>
+          <Link className="btn primary" to={routePath("contact#enquiry-form")}>
+            Contact District Office <span aria-hidden="true">→</span>
+          </Link>
+        </footer>
+      </article>
     </div>
   );
 }

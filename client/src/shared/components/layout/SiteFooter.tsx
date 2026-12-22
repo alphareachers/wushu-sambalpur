@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getHomeContent } from "../../../services/siteContentService";
 import { navLinks, pageTitles, siteName } from "../../constants/navigation";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { routePath } from "../../utils/routing";
+import { PrivacyTermsModal } from "../modals/PrivacyTermsModal";
 import { Brand } from "./Brand";
 import { ContactDetails } from "./ContactDetails";
 
@@ -24,6 +26,7 @@ const currentYear = new Date().getFullYear();
 
 export function SiteFooter() {
   const { data: homeData } = useAsyncData(getHomeContent);
+  const [privacyModalOpen, setPrivacyModalOpen] = useState(false);
   const footerCopy = homeData?.footer;
 
   return (
@@ -59,11 +62,16 @@ export function SiteFooter() {
           <span>
             © {currentYear} {siteName}. All Rights Reserved.
           </span>
-          <Link className="footer-privacy-link" to={routePath("privacy")}>
+          <button
+            type="button"
+            className="footer-privacy-link"
+            onClick={() => setPrivacyModalOpen(true)}
+          >
             {pageTitles.privacy}
-          </Link>
+          </button>
         </div>
       </div>
+      <PrivacyTermsModal open={privacyModalOpen} onClose={() => setPrivacyModalOpen(false)} />
     </footer>
   );
 }

@@ -14,6 +14,7 @@ export type AsyncDataState<T> = {
 export function useAsyncData<T>(
   loader: () => Promise<T>,
   deps: readonly (string | number | boolean | undefined | null)[] = [],
+  options: { keepPrevious?: boolean } = {},
 ): AsyncDataState<T> {
   const loaderRef = useRef(loader);
   const [attempt, setAttempt] = useState(0);
@@ -48,7 +49,11 @@ export function useAsyncData<T>(
           if (!cancelled) {
             const normalized =
               err instanceof Error ? err : new Error("Unable to load content right now.");
-            setSettled({ token: requestToken, data: undefined, error: normalized });
+            setSettled((prev) => ({
+              token: requestToken,
+              data: options.keepPrevious ? prev.data : undefined,
+              error: normalized,
+            }));
           }
         },
       );
@@ -56,7 +61,7 @@ export function useAsyncData<T>(
     return () => {
       cancelled = true;
     };
-  }, [requestToken]);
+  }, [requestToken, options.keepPrevious]);
 
   const retry = useCallback(() => {
     setAttempt((n) => n + 1);
@@ -64,7 +69,7 @@ export function useAsyncData<T>(
 
   const isCurrent = settled.token === requestToken;
   return {
-    data: isCurrent ? settled.data : undefined,
+    data: isCurrent || options.keepPrevious ? settled.data : undefined,
     loading: !isCurrent,
     error: isCurrent ? settled.error : null,
     retry,

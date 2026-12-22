@@ -95,6 +95,11 @@ footer .icon {
 }
 
 .footer-privacy-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
   color: var(--footer-ink);
   text-decoration: underline;
 }
