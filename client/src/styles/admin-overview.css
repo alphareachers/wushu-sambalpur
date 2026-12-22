@@ -215,6 +215,14 @@ button.rbac-kpi-card:hover {
   align-items: start;
 }
 
+.admin-portal-frame .rbac-profile-top {
+  align-items: stretch;
+}
+
+.rbac-profile-wide {
+  grid-column: 1 / -1;
+}
+
 .admin-portal-frame .rbac-profile-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 20px;

@@ -1,0 +1,209 @@
+/* Sitewide Motion Choreography, Scroll Reveal & Tactile Hover Micro-Animations */
+.hero-image {
+  animation: heroSlowZoom 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.hero-kicker {
+  animation: siteFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.hero h1.populated-headline {
+  animation: siteFadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.hero-lead {
+  animation: siteFadeUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.hero-actions {
+  animation: siteFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.impact-strip .stat-grid > div {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.24s ease;
+  animation: siteFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.impact-strip .stat-grid > div:nth-child(1) {
+  animation-delay: 0.14s;
+}
+.impact-strip .stat-grid > div:nth-child(2) {
+  animation-delay: 0.22s;
+}
+.impact-strip .stat-grid > div:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.impact-strip .stat-grid > div:nth-child(4) {
+  animation-delay: 0.38s;
+}
+
+.impact-strip .stat-grid > div:hover {
+  transform: translateY(-3px);
+}
+
+/* Primary button light sheen sweep */
+.btn.primary {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn.primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.26) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-18deg);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn.primary:hover::after {
+  transform: translateX(280%) skewX(-18deg);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Smooth inner page banner entrance & panel fade */
+.banner-glass {
+  animation: siteFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rbac-main-area > * {
+  animation: adminPanelEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Interactive image zooms inside cards */
+.event-card .card-image,
+.gallery-card .card-image,
+.editorial-card .card-image,
+.dojo-card .dojo-thumb,
+.type-card .type-image-img {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.event-card:hover .card-image,
+.gallery-card:hover .card-image,
+.editorial-card:hover .card-image,
+.dojo-card:hover .dojo-thumb,
+.type-card:hover .type-image-img {
+  transform: scale(1.06);
+}
+
+/* Subtle interactive polish on badges, cards & scroll dots */
+.ticker-badge {
+  animation: tickerGlowPulse 3.2s ease-in-out infinite;
+}
+
+.scroll-dot-btn.active .scroll-dot-pip {
+  box-shadow: 0 0 0 4px rgba(182, 138, 69, 0.24);
+}
+
+.tier-card:hover .medal-circle {
+  transform: scale(1.12);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.org-card {
+  transition:
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    border-color 0.24s ease;
+}
+
+.org-card:hover {
+  transform: translateY(-3px);
+}
+
+/* Scroll-triggered entrance states */
+[data-reveal="pending"] {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+[data-reveal="visible"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+@keyframes heroSlowZoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes siteFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes adminPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tickerGlowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(232, 201, 142, 0.15);
+  }
+  50% {
+    box-shadow: 0 0 12px 1px rgba(232, 201, 142, 0.42);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-image,
+  .hero-kicker,
+  .hero h1.populated-headline,
+  .hero-lead,
+  .hero-actions,
+  .impact-strip .stat-grid > div,
+  .banner-glass,
+  .rbac-main-area > *,
+  .ticker-badge,
+  .dash-pulse-dot.is-online,
+  .dash-mini-metric,
+  .dash-chart-card,
+  .dash-bar-fill,
+  .dash-wave-line,
+  .dash-kpi-vivid,
+  .dash-kpi-meter > span {
+    animation: none !important;
+  }
+
+  [data-reveal="pending"],
+  [data-reveal="visible"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -101,6 +101,26 @@ export interface SectionCountSummary {
   hidden: number;
 }
 
+export interface EnquiryStatsSummary {
+  total: number;
+  newCount: number;
+  inReviewCount: number;
+  resolvedCount: number;
+}
+
+export interface MedalStatsSummary {
+  gold: number;
+  silver: number;
+  bronze: number;
+  total: number;
+}
+
+export interface ActivityTrendPoint {
+  date: string;
+  label: string;
+  count: number;
+}
+
 export interface AdminOverviewData {
   dbState: string;
   userEmail: string;
@@ -113,6 +133,9 @@ export interface AdminOverviewData {
   adminCount?: number | null;
   roleCount?: number | null;
   contentCounts?: Record<string, SectionCountSummary>;
+  enquiryStats?: EnquiryStatsSummary | null;
+  medalStats?: MedalStatsSummary | null;
+  activityTrend?: ActivityTrendPoint[];
   recentActivity?: AuditLogEntry[];
 }
 

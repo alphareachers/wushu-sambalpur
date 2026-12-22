@@ -1217,3 +1217,89 @@ test("Password recovery delivers 6-digit OTP via Resend API for any role and enf
     },
   );
 });
+
+test("Three-tier hierarchy: District Administrator portal hides IT Super Admin and manages lower association roles", async () => {
+  resetRbacMemoryForTests();
+  resetAuditMemoryForTests();
+  clearAuthRateLimitForTests();
+
+  const itPass = "PlatformIT#2026";
+  const districtPass = "DistrictHead#2026";
+
+  await withEnv(
+    {
+      SUPER_ADMIN_NAME: "IT Platform Root",
+      SUPER_ADMIN_EMAIL: "it-root@sambalpurwushu.org",
+      SUPER_ADMIN_PASSWORD_HASH: hashPassword(itPass),
+      ADMIN_NAME: "District Administrator",
+      ADMIN_EMAIL: "district@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(districtPass),
+      ADMIN_ROLE: "district_admin",
+      AUTH_SECRET: "three-tier-hierarchy-secret",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const districtLogin = await loginAs(baseUrl, "district@sambalpurwushu.org", districtPass);
+        assert.equal(districtLogin.res.status, 200);
+        assert.equal(districtLogin.user.roleSlug, "district_admin");
+        assert.equal(districtLogin.user.roleName, "District Administrator");
+        assert.equal(districtLogin.user.isSuperAdmin, false);
+
+        const rolesRes = await fetch(`${baseUrl}/api/admin/roles`, {
+          headers: { Cookie: districtLogin.cookie },
+        });
+        assert.equal(rolesRes.status, 200);
+        const visibleRoles = (await rolesRes.json()).items;
+        assert.ok(visibleRoles.some((r) => r.slug === "district_admin"));
+        assert.equal(
+          visibleRoles.some((r) => r.slug === "super_admin"),
+          false,
+        );
+
+        const adminsRes = await fetch(`${baseUrl}/api/admin/users`, {
+          headers: { Cookie: districtLogin.cookie },
+        });
+        assert.equal(adminsRes.status, 200);
+        const visibleAdmins = (await adminsRes.json()).items;
+        assert.ok(visibleAdmins.some((a) => a.email === "district@sambalpurwushu.org"));
+        assert.equal(
+          visibleAdmins.some((a) => a.email === "it-root@sambalpurwushu.org"),
+          false,
+        );
+
+        // District Admin can create a custom lower role & staff user
+        const createCustomRole = await fetch(`${baseUrl}/api/admin/roles`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: districtLogin.cookie,
+          },
+          body: JSON.stringify({
+            name: "Notice Coordinator",
+            description: "Manages public notices and news",
+            permissions: ["dashboard.view", "news.view", "news.edit", "notices.manage"],
+            initialAdmin: {
+              name: "Staff Coordinator",
+              email: "notices-staff@sambalpurwushu.org",
+              password: "StaffPass#2026",
+              confirmPassword: "StaffPass#2026",
+            },
+          }),
+        });
+        assert.equal(createCustomRole.status, 201);
+
+        // IT Super Admin sees everything including District Administrator
+        const itLogin = await loginAs(baseUrl, "it-root@sambalpurwushu.org", itPass);
+        assert.equal(itLogin.res.status, 200);
+        assert.equal(itLogin.user.isSuperAdmin, true);
+        const allRoles = (
+          await (
+            await fetch(`${baseUrl}/api/admin/roles`, { headers: { Cookie: itLogin.cookie } })
+          ).json()
+        ).items;
+        assert.ok(allRoles.some((r) => r.slug === "super_admin"));
+        assert.ok(allRoles.some((r) => r.slug === "district_admin"));
+      }),
+  );
+});

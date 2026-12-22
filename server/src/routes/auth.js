@@ -26,7 +26,9 @@ import {
   clearRevokedSessionsForTests,
   createSessionToken,
   formatSessionCookie,
+  getSessionInactivityMs,
   parseCookieHeader,
+  registerActiveSession,
   REMEMBER_TTL_SECONDS,
   revokeSessionId,
   SESSION_COOKIE_NAME,
@@ -180,6 +182,10 @@ router.post(
     const rememberMe = Boolean(body.rememberMe);
     const ttlSeconds = rememberMe ? REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
     const token = createSessionToken(result.user, secret, ttlSeconds);
+    const verified = verifySessionToken(token, secret);
+    if (verified?.sid) {
+      await registerActiveSession(verified.sid, result.user.id, verified.exp);
+    }
     res.setHeader("Set-Cookie", formatSessionCookie(token, rememberMe ? ttlSeconds : null));
 
     await recordAuditEvent({
@@ -200,10 +206,21 @@ router.get(
   wrap(async (req, res) => {
     const auth = await authenticateRequest(req);
     if (!auth.ok) {
-      res.status(401).json({ authenticated: false, error: auth.error });
+      if (auth.reason === "idle_timeout") {
+        res.setHeader("Set-Cookie", formatSessionCookie("", 0));
+      }
+      res.status(401).json({
+        authenticated: false,
+        expired: auth.reason === "idle_timeout",
+        error: auth.error,
+      });
       return;
     }
-    res.json({ authenticated: true, user: toClientUser(auth.user) });
+    res.json({
+      authenticated: true,
+      user: toClientUser(auth.user),
+      inactivityTimeoutMs: getSessionInactivityMs(),
+    });
   }),
 );
 

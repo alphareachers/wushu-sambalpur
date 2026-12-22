@@ -17,7 +17,11 @@
 @import "./styles/admin-cms.css";
 @import "./styles/admin-rbac.css";
 @import "./styles/admin-overview.css";
+@import "./styles/admin-roles.css";
+@import "./styles/dashboard-charts.css";
+@import "./styles/dashboard-graphs.css";
 @import "./styles/footer-and-scroll.css";
 @import "./styles/calendar.css";
 @import "./styles/responsive.css";
 @import "./styles/responsive-phones.css";
+@import "./styles/animations.css";

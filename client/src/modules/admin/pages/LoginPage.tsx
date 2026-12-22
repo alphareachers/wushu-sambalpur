@@ -20,6 +20,10 @@ export function LoginPage() {
     searchParams.get("passwordUpdated") === "1"
       ? "Your personal password is saved. Please sign in with your new password to access your dashboard."
       : "";
+  const idleExpiredNotice =
+    searchParams.get("expired") === "1"
+      ? "Your session signed out automatically after 30 minutes of inactivity. Please sign in again."
+      : "";
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [content, currentUser] = await Promise.all([getAuthContent(), getCurrentUser()]);
     return { content, currentUser };
@@ -27,7 +31,7 @@ export function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const [showForgotForm, setShowForgotForm] = useState(false);
@@ -50,7 +54,7 @@ export function LoginPage() {
   }
 
   const { content, currentUser } = data;
-  const activeNotice = resetDoneNotice || passwordUpdatedNotice;
+  const activeNotice = resetDoneNotice || passwordUpdatedNotice || idleExpiredNotice;
 
   function closeForgotFlow() {
     setShowForgotForm(false);

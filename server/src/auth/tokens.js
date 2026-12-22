@@ -1,13 +1,24 @@
 import crypto from "node:crypto";
 import mongoose from "mongoose";
+import { ActiveSessionModel } from "../models/ActiveSession.js";
 import { RevokedSessionModel } from "../models/RevokedSession.js";
 
 export const SESSION_COOKIE_NAME = "wushu_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 8;
 export const REMEMBER_TTL_SECONDS = 60 * 60 * 24 * 7;
+export const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
 
+const DB_TOUCH_THROTTLE_MS = 30 * 1000;
 const MAX_REVOKED_MEMORY = 5000;
+const MAX_ACTIVE_MEMORY = 5000;
 const revokedMemorySessions = new Map();
+const activeMemorySessions = new Map();
+
+export function getSessionInactivityMs() {
+  const raw = Number(process.env.SESSION_INACTIVITY_MS);
+  if (Number.isFinite(raw) && raw > 0) return raw;
+  return SESSION_INACTIVITY_MS;
+}
 
 function pruneRevokedMemory(nowMs = Date.now()) {
   for (const [sid, expMs] of revokedMemorySessions.entries()) {
@@ -20,8 +31,107 @@ function pruneRevokedMemory(nowMs = Date.now()) {
   }
 }
 
+function pruneActiveMemory(nowMs = Date.now()) {
+  const maxIdle = getSessionInactivityMs();
+  for (const [sid, entry] of activeMemorySessions.entries()) {
+    if (entry.expiresAtMs <= nowMs || nowMs - entry.lastActivityAtMs > maxIdle) {
+      activeMemorySessions.delete(sid);
+    }
+  }
+  while (activeMemorySessions.size >= MAX_ACTIVE_MEMORY) {
+    const oldest = activeMemorySessions.keys().next().value;
+    if (oldest === undefined) break;
+    activeMemorySessions.delete(oldest);
+  }
+}
+
+export async function registerActiveSession(sid, adminId, expSeconds, nowMs = Date.now()) {
+  if (!sid || typeof sid !== "string") return;
+  const expiresAtMs =
+    (typeof expSeconds === "number" ? expSeconds : Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS) *
+    1000;
+  if (expiresAtMs <= nowMs) return;
+
+  pruneActiveMemory(nowMs);
+  activeMemorySessions.set(sid, {
+    adminId: String(adminId || ""),
+    lastActivityAtMs: nowMs,
+    lastDbSyncMs: nowMs,
+    expiresAtMs,
+  });
+
+  if (mongoose.connection.readyState === 1) {
+    await ActiveSessionModel.updateOne(
+      { sid },
+      {
+        $set: {
+          sid,
+          adminId: String(adminId || ""),
+          lastActivityAt: new Date(nowMs),
+          expiresAt: new Date(expiresAtMs),
+        },
+      },
+      { upsert: true },
+    );
+  }
+}
+
+export async function validateAndTouchSession(payload, nowMs = Date.now()) {
+  const sid = payload?.sid;
+  const inactivityMs = getSessionInactivityMs();
+  if (!sid || typeof sid !== "string") {
+    if (nowMs - (payload?.iatMs || 0) > inactivityMs) {
+      return { ok: false, reason: "idle_timeout" };
+    }
+    return { ok: true };
+  }
+
+  let entry = activeMemorySessions.get(sid);
+  if (!entry && mongoose.connection.readyState === 1) {
+    const doc = await ActiveSessionModel.findOne({ sid }).lean();
+    if (doc) {
+      entry = {
+        adminId: String(doc.adminId || payload.sub || ""),
+        lastActivityAtMs: new Date(doc.lastActivityAt).getTime(),
+        lastDbSyncMs: new Date(doc.lastActivityAt).getTime(),
+        expiresAtMs: new Date(doc.expiresAt).getTime(),
+      };
+      activeMemorySessions.set(sid, entry);
+    }
+  }
+
+  if (!entry) {
+    if (nowMs - (payload.iatMs || 0) > inactivityMs) {
+      await revokeSessionId(sid, payload.exp);
+      return { ok: false, reason: "idle_timeout" };
+    }
+    await registerActiveSession(sid, payload.sub, payload.exp, nowMs);
+    return { ok: true };
+  }
+
+  if (nowMs - entry.lastActivityAtMs > inactivityMs) {
+    activeMemorySessions.delete(sid);
+    await revokeSessionId(sid, payload.exp);
+    if (mongoose.connection.readyState === 1) {
+      await ActiveSessionModel.deleteOne({ sid });
+    }
+    return { ok: false, reason: "idle_timeout" };
+  }
+
+  entry.lastActivityAtMs = nowMs;
+  if (
+    mongoose.connection.readyState === 1 &&
+    nowMs - (entry.lastDbSyncMs || 0) >= DB_TOUCH_THROTTLE_MS
+  ) {
+    entry.lastDbSyncMs = nowMs;
+    await ActiveSessionModel.updateOne({ sid }, { $set: { lastActivityAt: new Date(nowMs) } });
+  }
+  return { ok: true };
+}
+
 export async function revokeSessionId(sid, expSeconds) {
   if (!sid || typeof sid !== "string") return;
+  activeMemorySessions.delete(sid);
   const expMs =
     (typeof expSeconds === "number"
       ? expSeconds
@@ -32,6 +142,7 @@ export async function revokeSessionId(sid, expSeconds) {
   revokedMemorySessions.set(sid, expMs);
 
   if (mongoose.connection.readyState === 1) {
+    await ActiveSessionModel.deleteOne({ sid });
     await RevokedSessionModel.updateOne(
       { sid },
       { $set: { sid, expiresAt: new Date(expMs) } },
@@ -56,6 +167,7 @@ export async function isSessionRevoked(sid) {
 
 export function clearRevokedSessionsForTests() {
   revokedMemorySessions.clear();
+  activeMemorySessions.clear();
 }
 
 function sign(payloadB64, secret) {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
+import { SESSION_INACTIVITY_MS } from "../auth/tokens.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
 
 async function withServer(run) {
@@ -116,6 +117,9 @@ test("POST /api/auth/login restricts non-admin portals and verifies admin sessio
         const overview = await overviewRes.json();
         assert.equal(overview.userEmail, "admin@sambalpurwushu.org");
         assert.ok(overview.permissionCount > 0);
+        assert.equal(typeof overview.medalStats?.total, "number");
+        assert.equal(typeof overview.enquiryStats?.total, "number");
+        assert.equal(overview.activityTrend?.length, 7);
       }),
   );
 });
@@ -215,6 +219,55 @@ test("POST /api/auth/logout enforces CSRF and revokes reused session cookies ser
           headers: { Cookie: cookie },
         });
         assert.equal(reusedOverview.status, 401);
+      }),
+  );
+});
+
+test("server enforces 30-minute inactivity timeout and clears idle sessions", async () => {
+  assert.equal(SESSION_INACTIVITY_MS, 30 * 60 * 1000);
+  clearAuthRateLimitForTests();
+  const samplePass = "WushuIdleTest#2026";
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
+      AUTH_SECRET: "test-idle-timeout-secret-key",
+      SESSION_INACTIVITY_MS: "80",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const loginRes = await fetch(`${baseUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            portal: "districtAdmin",
+            email: "admin@sambalpurwushu.org",
+            password: samplePass,
+            rememberMe: true,
+          }),
+        });
+        assert.equal(loginRes.status, 200);
+        const cookie = loginRes.headers.get("set-cookie").split(";")[0];
+
+        const immediateMe = await fetch(`${baseUrl}/api/auth/me`, {
+          headers: { Cookie: cookie },
+        });
+        assert.equal(immediateMe.status, 200);
+
+        await new Promise((resolve) => setTimeout(resolve, 120));
+
+        const idleOverview = await fetch(`${baseUrl}/api/admin/overview`, {
+          headers: { Cookie: cookie },
+        });
+        assert.equal(idleOverview.status, 401);
+        const body = await idleOverview.json();
+        assert.equal(body.expired, true);
+        assert.ok((idleOverview.headers.get("set-cookie") || "").includes("Max-Age=0"));
+
+        const followUpMe = await fetch(`${baseUrl}/api/auth/me`, {
+          headers: { Cookie: cookie },
+        });
+        assert.equal(followUpMe.status, 401);
       }),
   );
 });

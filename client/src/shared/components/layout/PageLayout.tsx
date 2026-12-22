@@ -6,6 +6,7 @@ import { getEntryById } from "../../../services/siteContentService";
 import { pageTitles, siteName } from "../../constants/navigation";
 import type { ContentArea } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { useScrollReveal } from "../../hooks/useScrollReveal";
 import { pageKeyFromPathname } from "../../utils/routing";
 import { AsyncStatus } from "../ui/AsyncStatus";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
@@ -61,6 +62,8 @@ export function PageLayout() {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const hamburger = useRef<HTMLButtonElement>(null);
   const header = useRef<HTMLElement>(null);
+
+  useScrollReveal(main);
 
   const rawKey = pageKeyFromPathname(pathname);
   const isKnownPage = Object.prototype.hasOwnProperty.call(pageTitles, rawKey);

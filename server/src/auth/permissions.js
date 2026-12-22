@@ -2,9 +2,11 @@ import { recordAuditEvent } from "./auditLogger.js";
 import { ALL_PERMISSION_IDS } from "./permissionRegistry.js";
 import { getResolvedAdminById } from "./rbacStore.js";
 import {
+  formatSessionCookie,
   isSessionRevoked,
   parseCookieHeader,
   SESSION_COOKIE_NAME,
+  validateAndTouchSession,
   verifySessionToken,
 } from "./tokens.js";
 
@@ -62,6 +64,15 @@ export async function authenticateRequest(req) {
       error: "Session expired after password update. Please sign in again.",
     };
   }
+  const activeCheck = await validateAndTouchSession(payload);
+  if (!activeCheck.ok) {
+    return {
+      ok: false,
+      status: 401,
+      reason: "idle_timeout",
+      error: "Session signed out after 30 minutes of inactivity. Please sign in again.",
+    };
+  }
   return { ok: true, user: admin, payload };
 }
 
@@ -69,7 +80,13 @@ export function requireAuth(req, res, next) {
   Promise.resolve(authenticateRequest(req))
     .then((result) => {
       if (!result.ok) {
-        res.status(result.status).json({ error: result.error });
+        if (result.reason === "idle_timeout") {
+          res.setHeader("Set-Cookie", formatSessionCookie("", 0));
+        }
+        res.status(result.status).json({
+          error: result.error,
+          ...(result.reason === "idle_timeout" ? { expired: true } : {}),
+        });
         return;
       }
       req.user = result.user;

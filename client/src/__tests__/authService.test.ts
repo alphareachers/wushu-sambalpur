@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { sessionSettings } from "../config/siteSettings";
 import {
   forgotPassword,
   getAdminSectionConfig,
@@ -48,5 +49,6 @@ describe("auth service and admin permissions", () => {
       hasPermission(limitedSubject, s.viewPermission),
     );
     expect(permittedSchemas.map((s) => s.key)).toEqual(["gallery"]);
+    expect(sessionSettings.inactivityTimeoutMs).toBe(30 * 60 * 1000);
   });
 });

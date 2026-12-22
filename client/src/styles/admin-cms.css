@@ -364,3 +364,29 @@
   font-size: 13px;
   line-height: 1.3;
 }
+
+/* High-contrast text & code badges inside selected permission cards */
+.perm-checkbox-row.is-checked {
+  color: var(--pill-active-ink);
+}
+
+.perm-checkbox-row.is-checked input[type="checkbox"] {
+  accent-color: #f5b82e;
+}
+
+.perm-checkbox-row.is-checked .perm-checkbox-title,
+.perm-checkbox-row.is-checked strong {
+  color: var(--pill-active-ink);
+}
+
+.perm-checkbox-row.is-checked .perm-checkbox-title code {
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--pill-active-ink);
+  padding: 1px 6px;
+  border-radius: 5px;
+  opacity: 1;
+}
+
+.perm-checkbox-row.is-checked .perm-checkbox-desc {
+  color: rgba(255, 255, 255, 0.9);
+}

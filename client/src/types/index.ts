@@ -1,4 +1,5 @@
 export type {
+  ActivityTrendPoint,
   AdminAccount,
   AdminEnquiryItem,
   AdminFieldSpec,
@@ -11,12 +12,15 @@ export type {
   AuditLogEntry,
   AuthContentData,
   AuthUser,
+  EnquiryStatsSummary,
   LoginPortalKey,
   LoginPortalOption,
+  MedalStatsSummary,
   Permission,
   PublicSiteSettingsData,
   RbacRole,
   RegistryPermission,
+  SectionCountSummary,
   WebsiteSettingsData,
 } from "./auth";
 export type {
