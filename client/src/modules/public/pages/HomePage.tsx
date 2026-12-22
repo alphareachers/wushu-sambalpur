@@ -17,6 +17,7 @@ import { FaqList } from "../components/about/FaqList";
 import { TestimonialsSection } from "../components/about/TestimonialsSection";
 import { AchievementTiers } from "../components/achievements/AchievementTiers";
 import { EventsCalendar } from "../components/events/EventsCalendar";
+import { BackToTopButton } from "../components/home/BackToTopButton";
 import { HomeHero } from "../components/home/HomeHero";
 import { HomePortal } from "../components/home/HomePortal";
 import { HomePreview } from "../components/home/HomePreview";
@@ -82,6 +83,7 @@ export function HomePage() {
   return (
     <>
       <HomeScrollDots />
+      <BackToTopButton />
 
       <HomeHero
         hero={hero}
