@@ -30,12 +30,15 @@ export type ContentArea =
   | "members"
   | "recognitions";
 
+export type NoticeDisplayMode = "auto" | "show" | "hide";
+
 export type NewsItem = {
   id: string;
   title: string;
   date: string;
   summary: string;
   body: string;
+  noticeDisplay?: NoticeDisplayMode;
   image?: Media;
   eventId?: string;
   albumId?: string;
@@ -65,6 +68,7 @@ export type EventItem = {
   location?: string;
   summary: string;
   body: string;
+  noticeDisplay?: NoticeDisplayMode;
   image?: Media;
   subEvents?: SubEventItem[];
 };

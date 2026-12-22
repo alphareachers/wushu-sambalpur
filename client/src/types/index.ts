@@ -35,6 +35,7 @@ export type {
   Media,
   Member,
   NewsItem,
+  NoticeDisplayMode,
   Recognition,
   SubEventItem,
 } from "./records";

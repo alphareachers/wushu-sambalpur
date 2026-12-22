@@ -124,6 +124,7 @@ export function SiteHeader({
             <Link
               className="header-login-link"
               to={routePath("login")}
+              aria-label={pageTitles.login}
               aria-current={page === "login" || page === "admin" ? "page" : undefined}
               onClick={() => {
                 onSetDropdown("");

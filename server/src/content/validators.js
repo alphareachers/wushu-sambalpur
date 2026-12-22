@@ -1,5 +1,10 @@
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SAFE_SCHEMES = new Set(["http:", "https:"]);
+export const NOTICE_DISPLAY_MODES = new Set(["auto", "show", "hide"]);
+
+export function normalizeNoticeDisplay(raw) {
+  return typeof raw === "string" && NOTICE_DISPLAY_MODES.has(raw) ? raw : "auto";
+}
 
 export const SECTION_PERMISSIONS = {
   news: {
@@ -131,6 +136,7 @@ function normalizeNews(raw, id) {
   if (!title || !summary) throw new Error("Title and summary are required.");
   if (!isValidIsoDate(date)) throw new Error("Date must be in YYYY-MM-DD format.");
   const image = normalizeImage(raw.image, title);
+  const noticeDisplay = normalizeNoticeDisplay(raw.noticeDisplay);
   const medals = Array.isArray(raw.medals)
     ? raw.medals
         .map((m) => ({
@@ -150,6 +156,7 @@ function normalizeNews(raw, id) {
     date,
     summary,
     body: body || summary,
+    ...(noticeDisplay !== "auto" ? { noticeDisplay } : {}),
     ...(image ? { image } : {}),
     ...(medals?.length ? { medals } : {}),
   };
@@ -172,6 +179,7 @@ function normalizeEvent(raw, id) {
   const today = new Date().toISOString().slice(0, 10);
   const status = (endDate || startDate) >= today ? "upcoming" : "past";
   const image = normalizeImage(raw.image, title);
+  const noticeDisplay = normalizeNoticeDisplay(raw.noticeDisplay);
   return {
     id,
     title,
@@ -184,6 +192,7 @@ function normalizeEvent(raw, id) {
     ...(location ? { location } : {}),
     summary,
     body: body || summary,
+    ...(noticeDisplay !== "auto" ? { noticeDisplay } : {}),
     ...(image ? { image } : {}),
   };
 }

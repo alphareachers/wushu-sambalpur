@@ -408,6 +408,14 @@ export const PERMISSION_REGISTRY = [
     category: "Website Settings",
     isProtected: true,
   },
+  {
+    id: "notices.manage",
+    name: "Manage Notice Section",
+    description:
+      "Choose whether specific news dispatches and events appear or stay hidden in the public Notice section.",
+    category: "Website Settings",
+    isProtected: false,
+  },
 ];
 
 export const PERMISSION_MAP = new Map(PERMISSION_REGISTRY.map((p) => [p.id, p]));

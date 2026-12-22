@@ -1,7 +1,9 @@
-/** Configurable upper navbar updates ticker settings (toggles and label config). */
+/** Configurable upper navbar notice section settings (counts, toggle, label config). */
 export const tickerSettings = {
   enabled: true,
-  label: "Updates",
+  label: "Notices",
+  defaultNewsCount: 3,
+  defaultEventsCount: 3,
   extraItems: [] as string[],
 };
 

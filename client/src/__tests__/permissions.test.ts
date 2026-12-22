@@ -29,9 +29,11 @@ describe("permission-based access control", () => {
     expect(hasPermission(media, "news.publish")).toBe(false);
     expect(hasPermission(editor, "news.create")).toBe(true);
     expect(hasPermission(editor, "roles.edit")).toBe(false);
+    expect(hasPermission(editor, "notices.manage")).toBe(false);
     expect(hasPermission(admin, "admins.create")).toBe(true);
     expect(hasPermission(admin, "roles.create")).toBe(true);
     expect(hasPermission(admin, "permissions.assign")).toBe(true);
     expect(hasPermission(admin, "audit.view")).toBe(true);
+    expect(hasPermission(admin, "notices.manage")).toBe(true);
   });
 });

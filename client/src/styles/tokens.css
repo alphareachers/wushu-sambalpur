@@ -106,6 +106,7 @@
 
 /* Light Mode Tokens — Royal Blue + Ice Blue primary, Champagne Gold + Ivory accents */
 .site {
+  overflow-x: clip;
   --bg: #f5f8ff;
   --paper: #edf3fc;
   --ink: #142d4e;

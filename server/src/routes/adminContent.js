@@ -5,10 +5,11 @@ import {
   createSectionItem,
   deleteSectionItem,
   listAdminSection,
+  setSectionItemNoticeDisplay,
   setSectionItemVisibility,
   updateSectionItem,
 } from "../content/store.js";
-import { SECTION_PERMISSIONS } from "../content/validators.js";
+import { NOTICE_DISPLAY_MODES, SECTION_PERMISSIONS } from "../content/validators.js";
 
 const router = Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -69,10 +70,40 @@ router.get(
   }),
 );
 
+function enforceNoticePermission(req, res, required = "notices.manage") {
+  if (hasPermission(req.user, required)) return true;
+  void recordAuditEvent({
+    actor: req.user,
+    action: "auth.permission_denied",
+    targetType: "security",
+    targetId: required,
+    targetLabel: `${req.params.section}:${required}`,
+    metadata: {
+      method: req.method,
+      path: req.originalUrl,
+      roleName: req.user.roleName,
+    },
+  });
+  res
+    .status(403)
+    .json({ error: `Permission "${required}" is required to customize the Notice section.` });
+  return false;
+}
+
 router.post(
   "/:section",
   checkSectionAction("create"),
   wrap(async (req, res) => {
+    const isNoticeSection = req.params.section === "news" || req.params.section === "events";
+    if (
+      isNoticeSection &&
+      req.body &&
+      Object.hasOwn(req.body, "noticeDisplay") &&
+      req.body.noticeDisplay !== "auto" &&
+      !enforceNoticePermission(req, res)
+    ) {
+      return;
+    }
     try {
       const created = await createSectionItem(req.params.section, req.body);
       await recordAuditEvent({
@@ -98,8 +129,21 @@ router.put(
   "/:section/:id",
   checkSectionAction("edit"),
   wrap(async (req, res) => {
+    const isNoticeSection = req.params.section === "news" || req.params.section === "events";
+    const hasNoticeField = Boolean(req.body && Object.hasOwn(req.body, "noticeDisplay"));
+    const canManageNotices = hasPermission(req.user, "notices.manage");
+    if (
+      isNoticeSection &&
+      hasNoticeField &&
+      !canManageNotices &&
+      !enforceNoticePermission(req, res)
+    ) {
+      return;
+    }
     try {
-      const updated = await updateSectionItem(req.params.section, req.params.id, req.body);
+      const updated = await updateSectionItem(req.params.section, req.params.id, req.body, {
+        preserveNoticeDisplay: isNoticeSection && !hasNoticeField,
+      });
       if (updated === undefined) {
         res.status(404).json({ error: "Record not found." });
         return;
@@ -140,6 +184,39 @@ router.patch(
       targetId: req.params.id,
       targetLabel: `${req.params.section}: ${req.params.id}`,
       metadata: { hidden },
+    });
+    res.json({ item: updated });
+  }),
+);
+
+router.patch(
+  "/:section/:id/notice",
+  wrap(async (req, res) => {
+    if (denyIfMustChangePassword(req, res, `${req.params.section}:notice`)) return;
+    if (req.params.section !== "news" && req.params.section !== "events") {
+      res
+        .status(400)
+        .json({ error: "Notice section customization applies only to news and events." });
+      return;
+    }
+    if (!enforceNoticePermission(req, res)) return;
+    const rawMode = req.body?.noticeDisplay;
+    if (typeof rawMode !== "string" || !NOTICE_DISPLAY_MODES.has(rawMode)) {
+      res.status(400).json({ error: 'Notice display must be "auto", "show", or "hide".' });
+      return;
+    }
+    const updated = await setSectionItemNoticeDisplay(req.params.section, req.params.id, rawMode);
+    if (updated === undefined) {
+      res.status(404).json({ error: "Record not found." });
+      return;
+    }
+    await recordAuditEvent({
+      actor: req.user,
+      action: "content.notice_updated",
+      targetType: "content",
+      targetId: req.params.id,
+      targetLabel: `${req.params.section}: ${updated.title || req.params.id}`,
+      metadata: { section: req.params.section, noticeDisplay: rawMode },
     });
     res.json({ item: updated });
   }),
