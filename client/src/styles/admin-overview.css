@@ -238,6 +238,67 @@ button.rbac-kpi-card:hover {
   padding: 16px 20px;
 }
 
+.sponsor-check-inline,
+.sponsor-page-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+.sponsor-check-inline input[type="checkbox"],
+.sponsor-page-check input[type="checkbox"] {
+  width: 17px;
+  min-width: 17px;
+  min-height: 17px;
+  height: 17px;
+  padding: 0;
+  accent-color: var(--accent-solid);
+}
+
+.sponsor-pages-box {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-card-bg);
+}
+
+.sponsor-pages-box.is-disabled {
+  opacity: 0.6;
+}
+
+.sponsor-pages-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sponsor-pages-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sponsor-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px 14px;
+}
+
+.sponsor-page-check {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  font-size: 13px;
+  font-weight: 600;
+}
+
 @media (max-width: 1080px) {
   .rbac-overview-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));

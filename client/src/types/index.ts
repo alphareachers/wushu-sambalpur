@@ -14,6 +14,7 @@ export type {
   LoginPortalKey,
   LoginPortalOption,
   Permission,
+  PublicSiteSettingsData,
   RbacRole,
   RegistryPermission,
   WebsiteSettingsData,

@@ -22,7 +22,6 @@ import { HomePortal } from "../components/home/HomePortal";
 import { HomePreview } from "../components/home/HomePreview";
 import { HomeScrollDots } from "../components/home/HomeScrollDots";
 import { MemberTree } from "../components/members/MemberTree";
-import { SponsorsSection } from "../components/sponsors/SponsorsSection";
 
 export function HomePage() {
   const { data, loading, error, retry } = useAsyncData(async () => {
@@ -83,9 +82,6 @@ export function HomePage() {
   return (
     <>
       <HomeScrollDots />
-
-      {/* Home-only Sponsors section at the top */}
-      <SponsorsSection />
 
       <HomeHero
         hero={hero}

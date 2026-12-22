@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { getSiteSettings, updateSiteSettings } from "../../../services/rbacService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { SPONSOR_PAGE_KEYS, sponsorPageOptions } from "../../../shared/constants/navigation";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import type { AuthUser, WebsiteSettingsData } from "../../../types";
@@ -21,7 +22,24 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
     return <AsyncStatus loading={loading} error={loadError} onRetry={retry} />;
   }
 
-  const settings = draft ?? data;
+  const settings: WebsiteSettingsData = {
+    ...data,
+    ...(draft ?? {}),
+    sponsorPages: Array.isArray((draft ?? data).sponsorPages)
+      ? (draft ?? data).sponsorPages
+      : ["home"],
+  };
+
+  function toggleSponsorPage(pageKey: string, enabled: boolean) {
+    if (!canEdit) return;
+    const current = new Set(settings.sponsorPages);
+    if (enabled) current.add(pageKey);
+    else current.delete(pageKey);
+    setDraft({
+      ...settings,
+      sponsorPages: SPONSOR_PAGE_KEYS.filter((k) => current.has(k)),
+    });
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,12 +58,16 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
     }
   }
 
+  const enabledPageCount = settings.sponsorBarEnabled ? settings.sponsorPages.length : 0;
+
   return (
     <section className="glass-panel rbac-panel">
       <div className="rbac-section-head">
         <div>
           <h3>Website Settings</h3>
-          <p className="section-sub">Updates bar, sponsors strip, and contact details.</p>
+          <p className="section-sub">
+            Updates bar, admin-controlled per-page sponsors strip, and contact details.
+          </p>
         </div>
       </div>
 
@@ -104,24 +126,73 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
         </div>
 
         <div className="rbac-checkbox-strip">
-          <label>
+          <label className="sponsor-check-inline">
             <input
               type="checkbox"
               checked={settings.tickerEnabled}
               disabled={!canEdit}
               onChange={(e) => setDraft({ ...settings, tickerEnabled: e.target.checked })}
-            />{" "}
-            Show Updates Ticker Bar
+            />
+            <span>Show Updates Ticker Bar</span>
           </label>
-          <label>
+          <label className="sponsor-check-inline">
             <input
               type="checkbox"
               checked={settings.sponsorBarEnabled}
               disabled={!canEdit}
               onChange={(e) => setDraft({ ...settings, sponsorBarEnabled: e.target.checked })}
-            />{" "}
-            Show Sponsors & Affiliations Strip
+            />
+            <span>Show Sponsors &amp; Affiliations Strip</span>
           </label>
+        </div>
+
+        <div className={`sponsor-pages-box${settings.sponsorBarEnabled ? "" : " is-disabled"}`}>
+          <div className="sponsor-pages-head">
+            <div>
+              <strong>Sponsors Visibility by Page</strong>
+              <p className="section-sub">
+                Choose which public pages show the Sponsors strip ({enabledPageCount} of{" "}
+                {sponsorPageOptions.length} active).
+              </p>
+            </div>
+            {canEdit && (
+              <div className="sponsor-pages-actions">
+                <button
+                  type="button"
+                  className="btn outline btn-sm"
+                  disabled={!settings.sponsorBarEnabled}
+                  onClick={() => setDraft({ ...settings, sponsorPages: [...SPONSOR_PAGE_KEYS] })}
+                >
+                  Show on All Pages
+                </button>
+                <button
+                  type="button"
+                  className="btn outline btn-sm"
+                  disabled={!settings.sponsorBarEnabled}
+                  onClick={() => setDraft({ ...settings, sponsorPages: [] })}
+                >
+                  Hide on All Pages
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="sponsor-pages-grid">
+            {sponsorPageOptions.map((opt) => {
+              const checked = settings.sponsorPages.includes(opt.key);
+              return (
+                <label className="sponsor-page-check" key={opt.key}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!canEdit || !settings.sponsorBarEnabled}
+                    onChange={(e) => toggleSponsorPage(opt.key, e.target.checked)}
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              );
+            })}
+          </div>
         </div>
 
         {canEdit && (

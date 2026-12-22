@@ -19,9 +19,11 @@ import {
   getEntryById,
   getFaqs,
   getHomeContent,
+  getPublicSiteSettings,
   getSiteContact,
   getSponsors,
   getWushuContent,
+  isSponsorVisibleOnPage,
 } from "../services/siteContentService";
 import { getTestimonials } from "../services/testimonialsService";
 
@@ -137,5 +139,30 @@ describe("async content services", () => {
     expect(contact.email).toContain("@");
     expect(topics.length).toBeGreaterThan(0);
     expect(topics.every((topic) => topic.id.length > 0)).toBe(true);
+  });
+
+  it("evaluates admin-controlled per-page sponsor bar visibility cleanly", async () => {
+    const publicSettings = await getPublicSiteSettings();
+    expect(publicSettings.sponsorBarEnabled).toBe(true);
+    expect(publicSettings.sponsorPages).toContain("home");
+
+    expect(
+      isSponsorVisibleOnPage(
+        { sponsorBarEnabled: true, sponsorPages: ["events", "gallery"] },
+        "events",
+      ),
+    ).toBe(true);
+    expect(
+      isSponsorVisibleOnPage(
+        { sponsorBarEnabled: true, sponsorPages: ["events", "gallery"] },
+        "home",
+      ),
+    ).toBe(false);
+    expect(
+      isSponsorVisibleOnPage(
+        { sponsorBarEnabled: false, sponsorPages: ["home", "events"] },
+        "home",
+      ),
+    ).toBe(false);
   });
 });

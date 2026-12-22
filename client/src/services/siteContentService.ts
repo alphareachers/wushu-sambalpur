@@ -1,3 +1,5 @@
+import { env } from "../config/env";
+import { sponsorSettings, tickerSettings } from "../config/siteSettings";
 import {
   aboutPageContent,
   associationPathway,
@@ -26,6 +28,7 @@ import type {
   Faq,
   HomeContentData,
   PrivacyPolicyData,
+  PublicSiteSettingsData,
   SiteContactData,
   SponsorData,
   WushuContentData,
@@ -102,6 +105,93 @@ export async function getHomeContent(): Promise<HomeContentData> {
 
 export async function getAboutPageContent(): Promise<AboutPageContentData> {
   return aboutPageContent;
+}
+
+const SETTINGS_CACHE_TTL_MS = 30 * 1000;
+let publicSettingsCache: { data: PublicSiteSettingsData; expiresAt: number } | null = null;
+
+function buildFallbackSiteSettings(): PublicSiteSettingsData {
+  return {
+    tickerEnabled: tickerSettings.enabled,
+    tickerLabel: tickerSettings.label,
+    sponsorBarEnabled: sponsorSettings.enabled,
+    sponsorPages: sponsorSettings.enabled ? ["home"] : [],
+    contactPhone: siteContact.phoneDisplay,
+    contactEmail: siteContact.email,
+    officeAddress: siteContact.shortAddress,
+  };
+}
+
+export function invalidatePublicSiteSettingsCache(): void {
+  publicSettingsCache = null;
+}
+
+export function isSponsorVisibleOnPage(
+  settings: Pick<PublicSiteSettingsData, "sponsorBarEnabled" | "sponsorPages"> | null | undefined,
+  page: string,
+): boolean {
+  if (!settings || !settings.sponsorBarEnabled) return false;
+  return Array.isArray(settings.sponsorPages) && settings.sponsorPages.includes(page);
+}
+
+export async function getPublicSiteSettings(): Promise<PublicSiteSettingsData> {
+  const fallback = buildFallbackSiteSettings();
+  if (typeof window === "undefined" || import.meta.env.MODE === "test") {
+    return fallback;
+  }
+
+  if (publicSettingsCache && publicSettingsCache.expiresAt > Date.now()) {
+    return {
+      ...publicSettingsCache.data,
+      sponsorPages: [...publicSettingsCache.data.sponsorPages],
+    };
+  }
+
+  try {
+    const signal =
+      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
+        ? AbortSignal.timeout(4500)
+        : undefined;
+    const response = await fetch(`${env.apiBaseUrl}/content/settings`, { signal });
+    if (!response.ok) return fallback;
+    const body = (await response.json()) as { settings?: Partial<PublicSiteSettingsData> };
+    const merged: PublicSiteSettingsData = {
+      tickerEnabled:
+        typeof body.settings?.tickerEnabled === "boolean"
+          ? body.settings.tickerEnabled
+          : fallback.tickerEnabled,
+      tickerLabel:
+        typeof body.settings?.tickerLabel === "string" && body.settings.tickerLabel.trim()
+          ? body.settings.tickerLabel.trim()
+          : fallback.tickerLabel,
+      sponsorBarEnabled:
+        typeof body.settings?.sponsorBarEnabled === "boolean"
+          ? body.settings.sponsorBarEnabled
+          : fallback.sponsorBarEnabled,
+      sponsorPages: Array.isArray(body.settings?.sponsorPages)
+        ? body.settings.sponsorPages.filter((p): p is string => typeof p === "string")
+        : fallback.sponsorPages,
+      contactPhone:
+        typeof body.settings?.contactPhone === "string"
+          ? body.settings.contactPhone
+          : fallback.contactPhone,
+      contactEmail:
+        typeof body.settings?.contactEmail === "string"
+          ? body.settings.contactEmail
+          : fallback.contactEmail,
+      officeAddress:
+        typeof body.settings?.officeAddress === "string"
+          ? body.settings.officeAddress
+          : fallback.officeAddress,
+    };
+    publicSettingsCache = {
+      data: { ...merged, sponsorPages: [...merged.sponsorPages] },
+      expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS,
+    };
+    return merged;
+  } catch {
+    return fallback;
+  }
 }
 
 export async function getSponsors(): Promise<SponsorData> {

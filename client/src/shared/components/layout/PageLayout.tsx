@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, useLocation, useParams } from "react-router-dom";
+import { SponsorsSection } from "../../../modules/public/components/sponsors/SponsorsSection";
 import { getPageMedia } from "../../../services/mediaService";
 import { getEntryById } from "../../../services/siteContentService";
 import { pageTitles, siteName } from "../../constants/navigation";
@@ -172,6 +173,7 @@ export function PageLayout() {
       )}
 
       <main ref={main} id="main-content" tabIndex={-1}>
+        {!isAdminWorkspace && <SponsorsSection page={page} />}
         <ErrorBoundary>
           <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
             {isAdminWorkspace ? (
