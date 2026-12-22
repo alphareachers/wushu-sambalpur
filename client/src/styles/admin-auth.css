@@ -188,6 +188,49 @@
   margin-top: 4px !important;
 }
 
+.google-signin-section {
+  display: grid;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--glass-muted);
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--glass-border);
+}
+
+.google-signin-host {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.google-signin-host.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.login-google-hint {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--glass-muted);
+}
+
 .portal-badge {
   display: inline-flex;
   align-items: center;

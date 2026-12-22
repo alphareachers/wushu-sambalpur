@@ -1,7 +1,12 @@
 import mongoose from "mongoose";
 import { getSectionModel, SECTION_MODELS, SeedMetaModel } from "../models/ContentRecord.js";
 import { INITIAL_SECTION_SEED } from "./seedData.js";
-import { makeRecordId, normalizeSectionPayload, SECTION_PERMISSIONS } from "./validators.js";
+import {
+  makeRecordId,
+  normalizeNoticeDisplay,
+  normalizeSectionPayload,
+  SECTION_PERMISSIONS,
+} from "./validators.js";
 
 const memoryStore = new Map();
 const seededSections = new Set();
@@ -286,9 +291,21 @@ export async function createSectionItem(section, rawInput) {
   return extractCleanItem(created.toObject(), true);
 }
 
-export async function updateSectionItem(section, id, rawInput) {
+function applyPreservedNoticeDisplay(payload, existing, section, preserveNoticeDisplay) {
+  if (!preserveNoticeDisplay || (section !== "news" && section !== "events")) return payload;
+  const next = { ...payload };
+  if (existing?.noticeDisplay === "show" || existing?.noticeDisplay === "hide") {
+    next.noticeDisplay = existing.noticeDisplay;
+  } else {
+    Reflect.deleteProperty(next, "noticeDisplay");
+  }
+  return next;
+}
+
+export async function updateSectionItem(section, id, rawInput, options = {}) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
-  const payload = normalizeSectionPayload(section, rawInput, id);
+  const basePayload = normalizeSectionPayload(section, rawInput, id);
+  const preserveNotice = Boolean(options.preserveNoticeDisplay);
 
   if (!isDbConnected()) {
     assertMemoryFallbackAllowed();
@@ -296,6 +313,7 @@ export async function updateSectionItem(section, id, rawInput) {
     const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
     const prev = list[idx];
+    const payload = applyPreservedNoticeDisplay(basePayload, prev, section, preserveNotice);
     list[idx] = {
       ...structuredClone(payload),
       hidden: Boolean(prev.hidden),
@@ -310,6 +328,7 @@ export async function updateSectionItem(section, id, rawInput) {
   const existing = await Model.findOne(filter).lean();
   if (!existing) return undefined;
 
+  const payload = applyPreservedNoticeDisplay(basePayload, existing, section, preserveNotice);
   const replacement = {
     ...payload,
     id: existing.id || payload.id,
@@ -321,6 +340,35 @@ export async function updateSectionItem(section, id, rawInput) {
   await Model.replaceOne({ _id: getDocObjectId(existing) }, replacement);
   invalidateSectionCache(section);
   return extractCleanItem(replacement, true);
+}
+
+export async function setSectionItemNoticeDisplay(section, id, rawMode) {
+  if (section !== "news" && section !== "events") return null;
+  const noticeDisplay = normalizeNoticeDisplay(rawMode);
+
+  if (!isDbConnected()) {
+    assertMemoryFallbackAllowed();
+    const list = getMemorySection(section);
+    const idx = list.findIndex((entry) => entry.id === id);
+    if (idx === -1) return undefined;
+    if (noticeDisplay === "auto") {
+      Reflect.deleteProperty(list[idx], "noticeDisplay");
+    } else {
+      list[idx].noticeDisplay = noticeDisplay;
+    }
+    return extractCleanItem(list[idx], true);
+  }
+
+  await ensureSeeded(section);
+  const Model = getSectionModel(section);
+  const updateOp =
+    noticeDisplay === "auto" ? { $unset: { noticeDisplay: "" } } : { $set: { noticeDisplay } };
+  const updated = await Model.findOneAndUpdate(buildRecordFilter(id), updateOp, {
+    returnDocument: "after",
+  }).lean();
+  if (!updated) return undefined;
+  invalidateSectionCache(section);
+  return extractCleanItem(updated, true);
 }
 
 export async function setSectionItemVisibility(section, id, hidden) {

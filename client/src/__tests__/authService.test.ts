@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { sessionSettings } from "../config/siteSettings";
 import {
   forgotPassword,
   getAdminSectionConfig,
   getAuthContent,
+  loginWithGoogle,
   loginWithPassword,
 } from "../services/authService";
 import { hasPermission } from "../shared/permissions/permissions";
@@ -33,6 +35,9 @@ describe("auth service and admin permissions", () => {
 
     const badForgot = await forgotPassword("not-an-email");
     expect(badForgot.ok).toBe(false);
+
+    const badGoogle = await loginWithGoogle({ credential: "" });
+    expect(badGoogle.ok).toBe(false);
   });
 
   it("checks admin workspace modules strictly via permissions", async () => {
@@ -48,5 +53,6 @@ describe("auth service and admin permissions", () => {
       hasPermission(limitedSubject, s.viewPermission),
     );
     expect(permittedSchemas.map((s) => s.key)).toEqual(["gallery"]);
+    expect(sessionSettings.inactivityTimeoutMs).toBe(30 * 60 * 1000);
   });
 });

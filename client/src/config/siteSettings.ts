@@ -1,7 +1,9 @@
-/** Configurable upper navbar updates ticker settings (toggles and label config). */
+/** Configurable upper navbar notice section settings (counts, toggle, label config). */
 export const tickerSettings = {
   enabled: true,
-  label: "Updates",
+  label: "Notices",
+  defaultNewsCount: 3,
+  defaultEventsCount: 3,
   extraItems: [] as string[],
 };
 
@@ -29,4 +31,11 @@ export const enquiryLimits = {
   maxDojoLength: 140,
   maxMessageLength: 1500,
   minMessageLength: 10,
+};
+
+/** Admin session idle auto-logout threshold (30 minutes) and keep-alive ping interval. */
+export const sessionSettings = {
+  inactivityTimeoutMs: 30 * 60 * 1000,
+  keepAliveIntervalMs: 4 * 60 * 1000,
+  checkIntervalMs: 15 * 1000,
 };

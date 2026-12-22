@@ -3,8 +3,16 @@ import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
 import type { AdminRecordEnvelope } from "../../../services/adminContentService";
 import { getImageUrl } from "../../../services/mediaService";
+import { getNoticeMode } from "../../../shared/utils/notices";
 import { isSafeUrl } from "../../../shared/utils/security";
-import type { AdminSectionSchema, GalleryMediaItem, MedalRecord, MedalTier } from "../../../types";
+import type {
+  AdminSectionSchema,
+  GalleryMediaItem,
+  MedalRecord,
+  MedalTier,
+  NoticeDisplayMode,
+} from "../../../types";
+import { NoticeModeSelect } from "./AdminNoticeControls";
 import { CloudinaryUploadField } from "./CloudinaryUploadField";
 import { GalleryMediaField } from "./GalleryMediaField";
 
@@ -15,6 +23,7 @@ type AdminRecordFormProps = {
   initial?: AdminRecordEnvelope;
   existingRecords: AdminRecordEnvelope[];
   imagePresets: readonly ImagePreset[];
+  canManageNotices?: boolean;
   saving: boolean;
   error: string;
   onCancel: () => void;
@@ -47,6 +56,7 @@ export function AdminRecordForm({
   initial,
   existingRecords,
   imagePresets,
+  canManageNotices,
   saving,
   error,
   onCancel,
@@ -54,6 +64,9 @@ export function AdminRecordForm({
 }: AdminRecordFormProps) {
   const [values, setValues] = useState<Record<string, string | boolean>>(() =>
     buildInitialValues(schema, initial),
+  );
+  const [noticeDisplay, setNoticeDisplay] = useState<NoticeDisplayMode>(() =>
+    getNoticeMode({ noticeDisplay: initial?.noticeDisplay as NoticeDisplayMode | undefined }),
   );
   const [medals, setMedals] = useState<MedalRecord[]>(() =>
     Array.isArray(initial?.medals) ? (initial.medals as MedalRecord[]) : [],
@@ -110,6 +123,9 @@ export function AdminRecordForm({
     if (schema.supportsMedals) {
       const cleanedMedals = medals.filter((m) => m.athlete.trim().length > 0);
       if (cleanedMedals.length > 0) payload.medals = cleanedMedals;
+    }
+    if (canManageNotices && (schema.key === "news" || schema.key === "events")) {
+      payload.noticeDisplay = noticeDisplay;
     }
     await onSave(payload);
   }
@@ -339,6 +355,18 @@ export function AdminRecordForm({
                   </button>
                 </div>
               ))}
+            </div>
+          )}
+
+          {canManageNotices && (schema.key === "news" || schema.key === "events") && (
+            <div>
+              <label htmlFor="admin-field-notice-display">Public Notice Section Display</label>
+              <NoticeModeSelect
+                id="admin-field-notice-display"
+                value={noticeDisplay}
+                disabled={saving}
+                onChange={setNoticeDisplay}
+              />
             </div>
           )}
 

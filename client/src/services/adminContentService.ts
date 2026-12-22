@@ -1,5 +1,5 @@
 import { env } from "../config/env";
-import type { AdminSectionKey } from "../types";
+import type { AdminSectionKey, NoticeDisplayMode } from "../types";
 import { invalidatePublicSectionCache } from "./contentApiClient";
 
 export type AdminRecordEnvelope<T = Record<string, unknown>> = T & {
@@ -104,6 +104,32 @@ export async function setAdminRecordVisibility(
     return { ok: true, item: body.item };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating visibility." };
+  }
+}
+
+export async function setAdminRecordNoticeDisplay(
+  section: "news" | "events",
+  id: string,
+  noticeDisplay: NoticeDisplayMode,
+): Promise<ApiItemResult<Record<string, unknown>>> {
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}/notice`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
+      credentials: "include",
+      body: JSON.stringify({ noticeDisplay }),
+    });
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await readErrorMessage(response, "Unable to update notice display."),
+      };
+    }
+    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    invalidatePublicSectionCache(section);
+    return { ok: true, item: body.item };
+  } catch {
+    return { ok: false, message: "Backend server unreachable while updating notice display." };
   }
 }
 

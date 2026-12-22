@@ -4,6 +4,7 @@ import {
   forgotPassword,
   getAuthContent,
   getCurrentUser,
+  getGoogleAuthConfig,
   loginWithPassword,
   logoutUser,
   resetPasswordWithToken,
@@ -12,6 +13,7 @@ import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { routePath } from "../../../shared/utils/routing";
+import { GoogleSignInButton } from "../components/GoogleSignInButton";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -20,14 +22,22 @@ export function LoginPage() {
     searchParams.get("passwordUpdated") === "1"
       ? "Your personal password is saved. Please sign in with your new password to access your dashboard."
       : "";
+  const idleExpiredNotice =
+    searchParams.get("expired") === "1"
+      ? "Your session signed out automatically after 30 minutes of inactivity. Please sign in again."
+      : "";
   const { data, loading, error, retry } = useAsyncData(async () => {
-    const [content, currentUser] = await Promise.all([getAuthContent(), getCurrentUser()]);
-    return { content, currentUser };
+    const [content, currentUser, googleConfig] = await Promise.all([
+      getAuthContent(),
+      getCurrentUser(),
+      getGoogleAuthConfig(),
+    ]);
+    return { content, currentUser, googleConfig };
   });
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const [showForgotForm, setShowForgotForm] = useState(false);
@@ -49,8 +59,8 @@ export function LoginPage() {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
 
-  const { content, currentUser } = data;
-  const activeNotice = resetDoneNotice || passwordUpdatedNotice;
+  const { content, currentUser, googleConfig } = data;
+  const activeNotice = resetDoneNotice || passwordUpdatedNotice || idleExpiredNotice;
 
   function closeForgotFlow() {
     setShowForgotForm(false);
@@ -369,6 +379,16 @@ export function LoginPage() {
               {submitting ? content.loginPage.submittingLabel : content.loginPage.submitLabel}{" "}
               <span aria-hidden="true">→</span>
             </button>
+
+            {googleConfig.enabled && (
+              <GoogleSignInButton
+                clientId={googleConfig.clientId}
+                rememberMe={rememberMe}
+                disabled={submitting}
+                onSuccess={() => navigate(routePath("admin"))}
+                onError={(msg) => setFormError(msg)}
+              />
+            )}
           </form>
         )}
       </section>

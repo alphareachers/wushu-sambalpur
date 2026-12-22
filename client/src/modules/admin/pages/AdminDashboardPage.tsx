@@ -10,6 +10,7 @@ import {
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { useIdleLogout } from "../../../shared/hooks/useIdleLogout";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { nextFilterSearchParams, routePath } from "../../../shared/utils/routing";
 import type { AdminPanelKey } from "../../../types";
@@ -57,6 +58,20 @@ export function AdminDashboardPage() {
       (hasPermission(user, "dashboard.view") || hasPermission(user, "audit.view"));
     const overview = canOverview ? await getAdminOverview() : null;
     return { content, user, sectionConfig, overview };
+  });
+
+  useIdleLogout({
+    enabled: Boolean(data?.user),
+    onActivityPing: async () => {
+      const liveUser = await getCurrentUser();
+      if (!liveUser) {
+        navigate(`${routePath("login")}?expired=1`);
+      }
+    },
+    onTimeout: async () => {
+      await logoutUser();
+      navigate(`${routePath("login")}?expired=1`);
+    },
   });
 
   if (loading || error || !data) {
@@ -157,6 +172,7 @@ export function AdminDashboardPage() {
           <div className="admin-header-title-row">
             <h2>{user.name}</h2>
             <span className="pill-badge">{user.roleName || content.adminWorkspace.eyebrow}</span>
+            <span className="pill-badge">Auto-logout: 30m idle</span>
           </div>
           <p className="contact-subtitle">{user.email}</p>
         </div>

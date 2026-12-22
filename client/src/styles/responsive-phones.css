@@ -1,0 +1,85 @@
+@media (max-width: 480px) {
+  .wrap {
+    width: calc(100% - 24px);
+  }
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .hero-actions .btn,
+  .filter-panel > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .filter-panel {
+    padding: 12px;
+    gap: 10px;
+  }
+  .events-calendar-panel {
+    padding: 14px 12px;
+    gap: 16px;
+  }
+  .cal-days {
+    gap: 3px;
+  }
+  .cal-day,
+  .cal-day-spacer {
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .chronicle-step {
+    padding: 8px 10px;
+  }
+  .chronicle-step strong {
+    font-size: 14px;
+  }
+  .chronicle-spine::before {
+    left: 18px;
+  }
+  .chronicle-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+  .item-modal {
+    width: calc(100% - 16px);
+    border-radius: 16px;
+  }
+  .item-modal-shell {
+    padding: 14px 16px 18px;
+  }
+  .rbac-role-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 375px) {
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+  }
+  .brand small {
+    display: none;
+  }
+  .header-login-link span {
+    display: none;
+  }
+  .header-login-link {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .icon {
+    width: 34px;
+    min-height: 34px;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr;
+  }
+  .impact-strip .stat-grid > div {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--impact-border);
+  }
+  .impact-strip .stat-grid > div:last-child {
+    border-bottom: 0;
+  }
+}

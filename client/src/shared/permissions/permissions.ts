@@ -53,7 +53,8 @@ export type Permission =
   | "permissions.remove"
   | "permissions.edit_meta"
   | "settings.view"
-  | "settings.edit";
+  | "settings.edit"
+  | "notices.manage";
 
 export type PermissionSubject = {
   permissions: readonly Permission[];
@@ -138,6 +139,7 @@ export const DEFAULT_ROLE_PERMISSIONS = {
     "permissions.edit_meta",
     "settings.view",
     "settings.edit",
+    "notices.manage",
   ] as readonly Permission[],
 };
 

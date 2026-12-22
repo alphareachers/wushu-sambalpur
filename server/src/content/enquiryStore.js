@@ -149,6 +149,26 @@ export async function deleteEnquiryRecord(id) {
   return target;
 }
 
+export async function getEnquiryStats() {
+  if (useMongo()) {
+    const [total, newCount, inReviewCount, resolvedCount] = await Promise.all([
+      EnquiryModel.countDocuments(),
+      EnquiryModel.countDocuments({ status: "new" }),
+      EnquiryModel.countDocuments({ status: "in_review" }),
+      EnquiryModel.countDocuments({ status: "resolved" }),
+    ]);
+    return { total, newCount, inReviewCount, resolvedCount };
+  }
+  assertEnquiryMemoryAllowed();
+  const list = [...memoryEnquiries.values()];
+  return {
+    total: list.length,
+    newCount: list.filter((e) => e.status === "new").length,
+    inReviewCount: list.filter((e) => e.status === "in_review").length,
+    resolvedCount: list.filter((e) => e.status === "resolved").length,
+  };
+}
+
 export function resetEnquiriesForTests() {
   memoryEnquiries.clear();
   memSeq = 1;

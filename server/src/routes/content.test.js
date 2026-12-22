@@ -444,3 +444,136 @@ test("Website settings API controls per-page sponsors visibility and sanitizes i
       }),
   );
 });
+
+test("notice display controls enforce notices.manage permission and preserve pinned notices on edit", async () => {
+  resetMemoryStoreForTests();
+  resetRbacMemoryForTests();
+  const secret = "test-notice-rbac-secret";
+
+  await withEnv(
+    {
+      ADMIN_EMAIL: "super@test.org",
+      ADMIN_PASSWORD_HASH: hashPassword("SuperPass#2026"),
+      AUTH_SECRET: secret,
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const editorRole = await createRoleRecord({
+          name: "Plain Editor",
+          description: "Edits news without notice override permission",
+          permissions: ["news.view", "news.edit", "events.view", "events.edit"],
+        });
+        assert.equal(editorRole.ok, true);
+        const editorUser = await createAdminAccount({
+          name: "Plain Editor",
+          email: "editor-no-notice@test.org",
+          roleId: editorRole.role.id,
+          isActive: true,
+          passwordHash: hashPassword("EditorPass#2026"),
+        });
+        assert.equal(editorUser.ok, true);
+
+        const noticeRole = await createRoleRecord({
+          name: "Notice Coordinator",
+          description: "Can curate public notices",
+          permissions: ["news.view", "news.edit", "events.view", "notices.manage"],
+        });
+        const noticeUser = await createAdminAccount({
+          name: "Notice Coordinator",
+          email: "notice-mgr@test.org",
+          roleId: noticeRole.role.id,
+          isActive: true,
+          passwordHash: hashPassword("NoticePass#2026"),
+        });
+        assert.equal(noticeUser.ok, true);
+
+        const editorToken = createSessionToken(
+          { id: editorUser.admin.id, email: editorUser.admin.email, tokenVersion: 0 },
+          secret,
+        );
+        const editorCookie = formatSessionCookie(editorToken).split(";")[0];
+
+        const noticeToken = createSessionToken(
+          { id: noticeUser.admin.id, email: noticeUser.admin.email, tokenVersion: 0 },
+          secret,
+        );
+        const noticeCookie = formatSessionCookie(noticeToken).split(";")[0];
+
+        const deniedPatch = await fetch(
+          `${baseUrl}/api/admin/content/news/dibyakanti-oram/notice`,
+          {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: editorCookie,
+            },
+            body: JSON.stringify({ noticeDisplay: "show" }),
+          },
+        );
+        assert.equal(deniedPatch.status, 403);
+
+        const deniedPutOverride = await fetch(`${baseUrl}/api/admin/content/news/dibyakanti-oram`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: editorCookie,
+          },
+          body: JSON.stringify({
+            title: "Sambalpur Athlete Honoured",
+            date: "2024-08-01",
+            summary: "Earned National Bronze medals.",
+            noticeDisplay: "show",
+          }),
+        });
+        assert.equal(deniedPutOverride.status, 403);
+
+        const okPin = await fetch(`${baseUrl}/api/admin/content/news/dibyakanti-oram/notice`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: noticeCookie,
+          },
+          body: JSON.stringify({ noticeDisplay: "show" }),
+        });
+        assert.equal(okPin.status, 200);
+        assert.equal((await okPin.json()).item.noticeDisplay, "show");
+
+        const editorSaveWithoutField = await fetch(
+          `${baseUrl}/api/admin/content/news/dibyakanti-oram`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: editorCookie,
+            },
+            body: JSON.stringify({
+              title: "Sambalpur's Dibyakanti Oram Shines",
+              date: "2024-08-01",
+              summary: "Updated by editor without wiping notice pin.",
+            }),
+          },
+        );
+        assert.equal(editorSaveWithoutField.status, 200);
+        assert.equal((await editorSaveWithoutField.json()).item.noticeDisplay, "show");
+
+        const invalidSection = await fetch(`${baseUrl}/api/admin/content/dojos/burla-dojo/notice`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: noticeCookie,
+          },
+          body: JSON.stringify({ noticeDisplay: "show" }),
+        });
+        assert.equal(invalidSection.status, 400);
+
+        const publicNews = await (await fetch(`${baseUrl}/api/content/news`)).json();
+        const pinnedPublic = publicNews.items.find((n) => n.id === "dibyakanti-oram");
+        assert.equal(pinnedPublic?.noticeDisplay, "show");
+      }),
+  );
+});

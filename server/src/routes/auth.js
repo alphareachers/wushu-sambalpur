@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { recordAuditEvent } from "../auth/auditLogger.js";
+import { getGoogleClientId, verifyGoogleIdToken } from "../auth/googleAuth.js";
 import { isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
 import {
   generateRecoveryCode,
@@ -21,12 +22,15 @@ import {
   setPasswordResetToken,
   verifyAdminCurrentPassword,
   verifyAndLoginAdmin,
+  verifyAndLoginAdminWithGoogle,
 } from "../auth/rbacStore.js";
 import {
   clearRevokedSessionsForTests,
   createSessionToken,
   formatSessionCookie,
+  getSessionInactivityMs,
   parseCookieHeader,
+  registerActiveSession,
   REMEMBER_TTL_SECONDS,
   revokeSessionId,
   SESSION_COOKIE_NAME,
@@ -180,6 +184,10 @@ router.post(
     const rememberMe = Boolean(body.rememberMe);
     const ttlSeconds = rememberMe ? REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
     const token = createSessionToken(result.user, secret, ttlSeconds);
+    const verified = verifySessionToken(token, secret);
+    if (verified?.sid) {
+      await registerActiveSession(verified.sid, result.user.id, verified.exp);
+    }
     res.setHeader("Set-Cookie", formatSessionCookie(token, rememberMe ? ttlSeconds : null));
 
     await recordAuditEvent({
@@ -195,15 +203,93 @@ router.post(
   }),
 );
 
+router.get("/google/config", (_req, res) => {
+  const clientId = getGoogleClientId();
+  res.json({ enabled: Boolean(clientId), clientId });
+});
+
+router.post(
+  "/google",
+  loginLimiter.middleware,
+  wrap(async (req, res) => {
+    const credential = typeof req.body?.credential === "string" ? req.body.credential.trim() : "";
+    const rememberMe = Boolean(req.body?.rememberMe);
+    const secret = process.env.AUTH_SECRET || "";
+
+    if (!secret) {
+      res.status(503).json({ error: "Server authentication secret is not configured." });
+      return;
+    }
+
+    const verifiedGoogle = await verifyGoogleIdToken(credential);
+    if (!verifiedGoogle.ok) {
+      res.status(401).json({ error: verifiedGoogle.error });
+      return;
+    }
+
+    const result = await verifyAndLoginAdminWithGoogle(verifiedGoogle.email);
+    if (!result.ok) {
+      await recordAuditEvent({
+        actor: null,
+        action: "auth.google_login_denied",
+        targetType: "auth",
+        targetId: result.adminId || "",
+        targetLabel: verifiedGoogle.email,
+        metadata: { reason: result.reason },
+      });
+      if (result.reason === "account_inactive") {
+        res.status(403).json({
+          error: "This administrator account is currently deactivated or pending activation.",
+        });
+        return;
+      }
+      res.status(403).json({
+        error: "No authorized admin or staff account is registered with this Google email.",
+      });
+      return;
+    }
+
+    const ttlSeconds = rememberMe ? REMEMBER_TTL_SECONDS : SESSION_TTL_SECONDS;
+    const token = createSessionToken(result.user, secret, ttlSeconds);
+    const verifiedToken = verifySessionToken(token, secret);
+    if (verifiedToken?.sid) {
+      await registerActiveSession(verifiedToken.sid, result.user.id, verifiedToken.exp);
+    }
+    res.setHeader("Set-Cookie", formatSessionCookie(token, rememberMe ? ttlSeconds : null));
+
+    await recordAuditEvent({
+      actor: result.user,
+      action: "auth.login_success",
+      targetType: "auth",
+      targetId: result.user.id,
+      targetLabel: result.user.email,
+      metadata: { method: "google", rememberMe, roleName: result.user.roleName },
+    });
+
+    res.json({ user: toClientUser(result.user) });
+  }),
+);
+
 router.get(
   "/me",
   wrap(async (req, res) => {
     const auth = await authenticateRequest(req);
     if (!auth.ok) {
-      res.status(401).json({ authenticated: false, error: auth.error });
+      if (auth.reason === "idle_timeout") {
+        res.setHeader("Set-Cookie", formatSessionCookie("", 0));
+      }
+      res.status(401).json({
+        authenticated: false,
+        expired: auth.reason === "idle_timeout",
+        error: auth.error,
+      });
       return;
     }
-    res.json({ authenticated: true, user: toClientUser(auth.user) });
+    res.json({
+      authenticated: true,
+      user: toClientUser(auth.user),
+      inactivityTimeoutMs: getSessionInactivityMs(),
+    });
   }),
 );
 

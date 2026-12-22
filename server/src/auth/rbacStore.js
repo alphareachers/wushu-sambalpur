@@ -74,52 +74,135 @@ function resolveAdminPayload(admin, role) {
   };
 }
 
+const DISTRICT_ADMIN_PERMISSIONS = ALL_PERMISSION_IDS.filter(
+  (id) => id !== "permissions.edit_meta",
+);
+
+async function ensureMongoRole({ name, slug, description, permissions, isSuperAdmin }) {
+  let role = await RoleModel.findOne({ slug });
+  if (!role) {
+    role = await RoleModel.create({
+      name,
+      slug,
+      description,
+      permissions,
+      isSystemRole: true,
+      isSuperAdmin,
+    });
+  } else if (
+    role.permissions.length !== permissions.length ||
+    role.isSuperAdmin !== isSuperAdmin ||
+    !role.isSystemRole
+  ) {
+    role.permissions = [...permissions];
+    role.isSystemRole = true;
+    role.isSuperAdmin = isSuperAdmin;
+    await role.save();
+  }
+  return role;
+}
+
+function ensureMemRole(now, { name, slug, description, permissions, isSuperAdmin }) {
+  let role = [...memRoles.values()].find((r) => r.slug === slug);
+  if (!role) {
+    const id = `role-${memRoleSeq++}`;
+    role = {
+      id,
+      name,
+      slug,
+      description,
+      permissions: [...permissions],
+      isSystemRole: true,
+      isSuperAdmin,
+      createdAt: now,
+      updatedAt: now,
+    };
+    memRoles.set(id, role);
+  } else {
+    role.permissions = [...permissions];
+    role.isSystemRole = true;
+    role.isSuperAdmin = isSuperAdmin;
+  }
+  return role;
+}
+
+function shouldSeedAdminAsDistrictAdmin(superEmail, envEmail) {
+  if (process.env.ADMIN_ROLE === "district_admin") return true;
+  if (process.env.ADMIN_ROLE === "super_admin") return false;
+  if (superEmail && superEmail !== envEmail) return true;
+  return process.env.NODE_ENV !== "test";
+}
+
 export async function ensureBootstrapped() {
+  const superEmail = (process.env.SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
+  const superHash = process.env.SUPER_ADMIN_PASSWORD_HASH || "";
+  const superName = (process.env.SUPER_ADMIN_NAME || "Platform IT Admin").trim();
+
   const envEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const envHash = process.env.ADMIN_PASSWORD_HASH || "";
   const envName = (process.env.ADMIN_NAME || "District Administrator").trim();
+  const assignToDistrictRole = shouldSeedAdminAsDistrictAdmin(superEmail, envEmail);
+
+  const superSpec = {
+    name: "Super Admin",
+    slug: "super_admin",
+    description: "IT & Platform infrastructure control (above District Association hierarchy).",
+    permissions: [...ALL_PERMISSION_IDS],
+    isSuperAdmin: true,
+  };
+  const districtSpec = {
+    name: "District Administrator",
+    slug: "district_admin",
+    description:
+      "District association head managing website content, notices, enquiries, settings, and staff roles.",
+    permissions: [...DISTRICT_ADMIN_PERMISSIONS],
+    isSuperAdmin: false,
+  };
 
   if (useMongo()) {
     if (mongoBootstrapped) return null;
     if (!mongoBootstrapPromise) {
       mongoBootstrapPromise = (async () => {
-        let superRole = await RoleModel.findOne({ slug: "super_admin" });
-        if (!superRole) {
-          superRole = await RoleModel.create({
-            name: "Super Admin",
-            slug: "super_admin",
-            description:
-              "Full system access across all association modules, roles, and security controls.",
-            permissions: [...ALL_PERMISSION_IDS],
-            isSystemRole: true,
-            isSuperAdmin: true,
-          });
-        } else if (
-          superRole.permissions.length !== ALL_PERMISSION_IDS.length ||
-          !superRole.isSuperAdmin ||
-          !superRole.isSystemRole
-        ) {
-          superRole.permissions = [...ALL_PERMISSION_IDS];
-          superRole.isSystemRole = true;
-          superRole.isSuperAdmin = true;
-          await superRole.save();
-        }
+        const superRole = await ensureMongoRole(superSpec);
+        const districtRole = await ensureMongoRole(districtSpec);
 
-        if (envEmail && envHash) {
-          const existing = await AdminModel.findOne({ email: envEmail });
-          if (!existing) {
+        if (superEmail && superHash) {
+          const existingSuper = await AdminModel.findOne({ email: superEmail });
+          if (!existingSuper) {
             await AdminModel.create({
-              name: envName,
-              email: envEmail,
-              passwordHash: envHash,
+              name: superName,
+              email: superEmail,
+              passwordHash: superHash,
               roleId: superRole._id,
               isActive: true,
               status: "active",
             });
           }
         }
+
+        if (envEmail && envHash) {
+          const targetRoleId = assignToDistrictRole ? districtRole._id : superRole._id;
+          const existing = await AdminModel.findOne({ email: envEmail });
+          if (!existing) {
+            await AdminModel.create({
+              name: envName,
+              email: envEmail,
+              passwordHash: envHash,
+              roleId: targetRoleId,
+              isActive: true,
+              status: "active",
+            });
+          } else if (
+            assignToDistrictRole &&
+            String(existing.roleId) === String(superRole._id) &&
+            envEmail !== superEmail
+          ) {
+            existing.roleId = districtRole._id;
+            await existing.save();
+          }
+        }
         mongoBootstrapped = true;
-        return serializeRole(superRole, 0);
+        return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
       })().finally(() => {
         mongoBootstrapPromise = null;
       });
@@ -127,28 +210,39 @@ export async function ensureBootstrapped() {
     return mongoBootstrapPromise;
   }
 
-  let superRole = [...memRoles.values()].find((r) => r.slug === "super_admin");
   const now = new Date();
-  if (!superRole) {
-    const id = `role-${memRoleSeq++}`;
-    superRole = {
-      id,
-      name: "Super Admin",
-      slug: "super_admin",
-      description:
-        "Full system access across all association modules, roles, and security controls.",
-      permissions: [...ALL_PERMISSION_IDS],
-      isSystemRole: true,
-      isSuperAdmin: true,
-      createdAt: now,
-      updatedAt: now,
-    };
-    memRoles.set(id, superRole);
-  } else {
-    superRole.permissions = [...ALL_PERMISSION_IDS];
+  const superRole = ensureMemRole(now, superSpec);
+  const districtRole = ensureMemRole(now, districtSpec);
+
+  if (superEmail && superHash) {
+    const existingSuper = [...memAdmins.values()].find((a) => a.email === superEmail);
+    if (!existingSuper) {
+      const id = `admin-${memAdminSeq++}`;
+      memAdmins.set(id, {
+        id,
+        name: superName,
+        email: superEmail,
+        passwordHash: superHash,
+        roleId: superRole.id,
+        isActive: true,
+        status: "active",
+        tokenVersion: 0,
+        passwordChangedAt: null,
+        resetPasswordTokenHash: null,
+        resetPasswordExpires: null,
+        inviteTokenHash: null,
+        inviteTokenExpires: null,
+        lastLoginAt: null,
+        isEnvSeeded: true,
+        passwordChangedViaApi: false,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
   }
 
   if (envEmail && envHash) {
+    const targetRoleId = assignToDistrictRole ? districtRole.id : superRole.id;
     const existing = [...memAdmins.values()].find((a) => a.email === envEmail);
     if (!existing) {
       const id = `admin-${memAdminSeq++}`;
@@ -157,7 +251,7 @@ export async function ensureBootstrapped() {
         name: envName,
         email: envEmail,
         passwordHash: envHash,
-        roleId: superRole.id,
+        roleId: targetRoleId,
         isActive: true,
         status: "active",
         tokenVersion: 0,
@@ -175,10 +269,10 @@ export async function ensureBootstrapped() {
     } else if (existing.isEnvSeeded && !existing.passwordChangedViaApi) {
       existing.passwordHash = envHash;
       existing.name = envName;
-      existing.roleId = superRole.id;
+      existing.roleId = targetRoleId;
     }
   }
-  return serializeRole(superRole, 0);
+  return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
 }
 
 export async function getResolvedAdminById(id) {
@@ -242,6 +336,35 @@ export async function verifyAndLoginAdmin(email, password) {
   if (!verifyPassword(password, admin.passwordHash)) {
     return { ok: false, reason: "invalid_credentials" };
   }
+  if (!admin.isActive || admin.status !== "active") {
+    return { ok: false, reason: "account_inactive", adminId: admin.id };
+  }
+  admin.lastLoginAt = new Date();
+  const role = memRoles.get(String(admin.roleId));
+  return { ok: true, user: resolveAdminPayload(admin, role) };
+}
+
+export async function verifyAndLoginAdminWithGoogle(email) {
+  const normalized = String(email || "")
+    .trim()
+    .toLowerCase();
+  await ensureBootstrapped();
+  if (!normalized) return { ok: false, reason: "not_registered" };
+
+  if (useMongo()) {
+    const admin = await AdminModel.findOne({ email: normalized });
+    if (!admin) return { ok: false, reason: "not_registered" };
+    if (!admin.isActive || admin.status !== "active") {
+      return { ok: false, reason: "account_inactive", adminId: String(admin._id) };
+    }
+    admin.lastLoginAt = new Date();
+    await admin.save();
+    const role = await RoleModel.findById(admin.roleId).lean();
+    return { ok: true, user: resolveAdminPayload(admin, role) };
+  }
+
+  const admin = [...memAdmins.values()].find((a) => a.email === normalized);
+  if (!admin) return { ok: false, reason: "not_registered" };
   if (!admin.isActive || admin.status !== "active") {
     return { ok: false, reason: "account_inactive", adminId: admin.id };
   }
@@ -818,8 +941,8 @@ export async function createRoleRecord({ name, description = "", permissions = [
   if (!trimmedName || !slug) {
     return { ok: false, status: 400, error: "Role name is required." };
   }
-  if (slug === "super_admin") {
-    return { ok: false, status: 400, error: "Cannot duplicate the reserved Super Admin role." };
+  if (slug === "super_admin" || slug === "district_admin") {
+    return { ok: false, status: 400, error: "Cannot duplicate a reserved system role name." };
   }
   const permCheck = validatePermissionList(permissions);
   if (!permCheck.ok) return { ok: false, status: 400, error: permCheck.error };

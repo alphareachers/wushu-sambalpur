@@ -4,6 +4,7 @@ import {
   createAdminRecord,
   deleteAdminRecord,
   listAdminSection,
+  setAdminRecordNoticeDisplay,
   setAdminRecordVisibility,
   updateAdminRecord,
   type AdminRecordEnvelope,
@@ -11,8 +12,10 @@ import {
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { getNoticeMode } from "../../../shared/utils/notices";
 import { matchesSearchQuery, routePath } from "../../../shared/utils/routing";
-import type { AdminSectionSchema, AuthUser } from "../../../types";
+import type { AdminSectionSchema, AuthUser, NoticeDisplayMode } from "../../../types";
+import { NoticeModeSelect } from "./AdminNoticeControls";
 import { AdminRecordForm } from "./AdminRecordForm";
 
 type ImagePreset = { readonly label: string; readonly value: string };
@@ -76,6 +79,8 @@ export function AdminSectionManager({
   const canEdit = hasPermission(user, schema.editPermission);
   const canHide = hasPermission(user, schema.hidePermission);
   const canDelete = hasPermission(user, schema.deletePermission);
+  const isNoticeSection = schema.key === "news" || schema.key === "events";
+  const canManageNotices = isNoticeSection && hasPermission(user, "notices.manage");
 
   const filtered = data.items.filter((item) =>
     matchesSearchQuery(search, [
@@ -136,6 +141,24 @@ export function AdminSectionManager({
     retry();
   }
 
+  async function handleNoticeChange(item: AdminRecordEnvelope, mode: NoticeDisplayMode) {
+    if (schema.key !== "news" && schema.key !== "events") return;
+    setStatusMessage("");
+    const result = await setAdminRecordNoticeDisplay(schema.key, item.id, mode);
+    if (!result.ok) {
+      setStatusMessage(result.message);
+      return;
+    }
+    const label =
+      mode === "show"
+        ? "pinned to Notices"
+        : mode === "hide"
+          ? "hidden from Notices"
+          : "set to Auto (Top 3)";
+    setStatusMessage(`"${recordHeading(item)}" ${label}.`);
+    retry();
+  }
+
   return (
     <section className="glass-panel admin-section-panel" aria-labelledby="admin-active-section">
       <div className="admin-section-header">
@@ -192,11 +215,26 @@ export function AdminSectionManager({
                   <span className={`portal-badge${item.hidden ? "" : " is-active-status"}`}>
                     {item.hidden ? "Hidden" : "Live"}
                   </span>
+                  {isNoticeSection && item.noticeDisplay === "show" && (
+                    <span className="portal-badge is-active-status">Notice: Pinned</span>
+                  )}
+                  {isNoticeSection && item.noticeDisplay === "hide" && (
+                    <span className="portal-badge">Notice: Hidden</span>
+                  )}
                 </div>
                 {meta && <p className="admin-record-meta">{meta}</p>}
               </div>
 
               <div className="admin-record-actions">
+                {canManageNotices && (
+                  <NoticeModeSelect
+                    value={getNoticeMode({
+                      noticeDisplay: item.noticeDisplay as NoticeDisplayMode | undefined,
+                    })}
+                    ariaLabel={`Notice visibility for ${recordHeading(item)}`}
+                    onChange={(next) => void handleNoticeChange(item, next)}
+                  />
+                )}
                 {canEdit && (
                   <button
                     type="button"
@@ -257,6 +295,7 @@ export function AdminSectionManager({
           initial={editing ?? undefined}
           existingRecords={data.items}
           imagePresets={imagePresets}
+          canManageNotices={canManageNotices}
           saving={saving}
           error={actionError}
           onCancel={() => setEditing(undefined)}

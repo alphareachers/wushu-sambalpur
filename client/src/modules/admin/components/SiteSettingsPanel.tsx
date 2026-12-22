@@ -5,6 +5,7 @@ import { SPONSOR_PAGE_KEYS, sponsorPageOptions } from "../../../shared/constants
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import type { AuthUser, WebsiteSettingsData } from "../../../types";
+import { AdminNoticeControls } from "./AdminNoticeControls";
 
 export interface SiteSettingsPanelProps {
   user: AuthUser;
@@ -203,6 +204,8 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
           </div>
         )}
       </form>
+
+      <AdminNoticeControls user={user} />
     </section>
   );
 }

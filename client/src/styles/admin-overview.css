@@ -215,6 +215,14 @@ button.rbac-kpi-card:hover {
   align-items: start;
 }
 
+.admin-portal-frame .rbac-profile-top {
+  align-items: stretch;
+}
+
+.rbac-profile-wide {
+  grid-column: 1 / -1;
+}
+
 .admin-portal-frame .rbac-profile-list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px 20px;
@@ -332,5 +340,26 @@ button.rbac-kpi-card:hover {
   .rbac-overview-kpis,
   .admin-portal-frame .rbac-profile-list {
     grid-template-columns: 1fr;
+  }
+  .admin-portal-frame .wrap {
+    width: calc(100% - 20px);
+  }
+  .admin-portal-frame .admin-header-card,
+  .admin-portal-frame .rbac-panel {
+    padding: 14px;
+  }
+  .admin-record-row {
+    padding: 12px;
+  }
+  .admin-modal {
+    padding: 16px;
+    max-height: calc(100dvh - 20px);
+  }
+  .admin-notice-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-notice-select {
+    width: 100%;
   }
 }

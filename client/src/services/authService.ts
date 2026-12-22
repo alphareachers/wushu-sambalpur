@@ -96,6 +96,64 @@ export async function loginWithPassword(input: {
   }
 }
 
+export async function getGoogleAuthConfig(): Promise<{ enabled: boolean; clientId: string }> {
+  if (env.googleClientId) {
+    return { enabled: true, clientId: env.googleClientId };
+  }
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/auth/google/config`, {
+      headers: CSRF_HEADER,
+      credentials: "include",
+    });
+    if (!response.ok) return { enabled: false, clientId: "" };
+    const body = (await response.json().catch(() => ({}))) as {
+      enabled?: boolean;
+      clientId?: string;
+    };
+    const clientId = typeof body.clientId === "string" ? body.clientId.trim() : "";
+    return { enabled: Boolean(body.enabled && clientId), clientId };
+  } catch {
+    return { enabled: false, clientId: "" };
+  }
+}
+
+export async function loginWithGoogle(input: {
+  credential: string;
+  rememberMe?: boolean;
+}): Promise<LoginResult> {
+  if (!input.credential) {
+    return { ok: false, message: "Missing Google sign-in token." };
+  }
+  try {
+    const response = await fetch(`${env.apiBaseUrl}/auth/google`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
+      credentials: "include",
+      body: JSON.stringify({
+        credential: input.credential,
+        rememberMe: Boolean(input.rememberMe),
+      }),
+    });
+    const body = (await response.json().catch(() => ({}))) as {
+      user?: AuthUser;
+      error?: string;
+    };
+    if (!response.ok || !body.user) {
+      return {
+        ok: false,
+        message: body.error || "Google sign-in failed. Please verify your registered account.",
+      };
+    }
+    return { ok: true, user: body.user };
+  } catch {
+    return {
+      ok: false,
+      message:
+        "Unable to reach the authentication server. Start the backend server on port 4000 and try again.",
+    };
+  }
+}
+
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
     const signal =
