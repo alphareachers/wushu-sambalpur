@@ -54,7 +54,9 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
       <div className="rbac-section-head">
         <div>
           <h3>Enquiries</h3>
-          <p className="section-sub">Submitted enquiries and status updates.</p>
+          <p className="section-sub">
+            Saved in MongoDB and emailed automatically to active Super Admin recipients.
+          </p>
         </div>
         <button type="button" className="btn outline btn-sm" onClick={retry}>
           Refresh

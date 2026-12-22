@@ -235,6 +235,16 @@
   .map-frame-wrap {
     aspect-ratio: 4 / 3;
   }
+  .contact-grid {
+    gap: 16px;
+  }
+  .contact-form textarea {
+    min-height: 120px;
+  }
+  .contact-form .btn {
+    width: 100%;
+    justify-content: center;
+  }
   .scroll-dots {
     display: none;
   }
