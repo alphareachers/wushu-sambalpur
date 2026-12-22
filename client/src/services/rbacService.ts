@@ -1,4 +1,5 @@
 import { env } from "../config/env";
+import { invalidatePublicSiteSettingsCache } from "./siteContentService";
 import type {
   AdminAccount,
   AdminEnquiryItem,
@@ -172,6 +173,7 @@ export async function updateSiteSettings(
     method: "PUT",
     body: JSON.stringify(input),
   });
+  invalidatePublicSiteSettingsCache();
   return data.settings;
 }
 

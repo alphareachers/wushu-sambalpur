@@ -374,3 +374,73 @@ test("Cloudinary media signing enforces permissions, CSRF, and never leaks API s
       }),
   );
 });
+
+test("Website settings API controls per-page sponsors visibility and sanitizes invalid page keys", async () => {
+  const { resetSiteSettingsMemoryForTests } = await import("../content/siteSettingsStore.js");
+  resetSiteSettingsMemoryForTests();
+  resetRbacMemoryForTests();
+  clearAuthRateLimitForTests();
+  const samplePass = "WushuSettings#2026";
+
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
+      AUTH_SECRET: "test-settings-secret-key",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const initialPublic = await fetch(`${baseUrl}/api/content/settings`);
+        assert.equal(initialPublic.status, 200);
+        const initialBody = await initialPublic.json();
+        assert.equal(initialBody.settings.sponsorBarEnabled, true);
+        assert.deepEqual(initialBody.settings.sponsorPages, ["home"]);
+
+        const login = await fetch(`${baseUrl}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            portal: "districtAdmin",
+            email: "admin@sambalpurwushu.org",
+            password: samplePass,
+          }),
+        });
+        assert.equal(login.status, 200);
+        const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
+
+        const updateRes = await fetch(`${baseUrl}/api/admin/settings`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: cookie,
+          },
+          body: JSON.stringify({
+            sponsorBarEnabled: true,
+            sponsorPages: ["events", "gallery", "events", "invalid-page-key"],
+          }),
+        });
+        assert.equal(updateRes.status, 200);
+        const updatedJson = await updateRes.json();
+        assert.deepEqual(updatedJson.settings.sponsorPages, ["events", "gallery"]);
+
+        const publicAfterUpdate = await (await fetch(`${baseUrl}/api/content/settings`)).json();
+        assert.deepEqual(publicAfterUpdate.settings.sponsorPages, ["events", "gallery"]);
+
+        const clearPagesRes = await fetch(`${baseUrl}/api/admin/settings`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: cookie,
+          },
+          body: JSON.stringify({
+            sponsorBarEnabled: true,
+            sponsorPages: [],
+          }),
+        });
+        assert.equal(clearPagesRes.status, 200);
+        assert.deepEqual((await clearPagesRes.json()).settings.sponsorPages, []);
+      }),
+  );
+});

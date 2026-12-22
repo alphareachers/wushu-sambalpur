@@ -39,6 +39,30 @@ export const navLinks = [
   ["contact"],
 ];
 
+export const SPONSOR_PAGE_KEYS = [
+  "home",
+  "about",
+  "wushu",
+  "news",
+  "events",
+  "gallery",
+  "achievements",
+  "dojos",
+  "members",
+  "recognitions",
+  "testimonials",
+  "faqs",
+  "contact",
+  "privacy",
+] as const;
+
+export type SponsorPageKey = (typeof SPONSOR_PAGE_KEYS)[number];
+
+export const sponsorPageOptions = SPONSOR_PAGE_KEYS.map((key) => ({
+  key,
+  label: pageTitles[key],
+}));
+
 export const homeSections = [
   { id: "home-hero", label: "Hero" },
   { id: "home-wushu", label: "About Wushu" },

@@ -1,8 +1,17 @@
 import { Router } from "express";
+import { getPublicSiteSettings } from "../content/siteSettingsStore.js";
 import { listPublicSection } from "../content/store.js";
 
 const router = Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+router.get(
+  "/settings",
+  wrap(async (_req, res) => {
+    const settings = await getPublicSiteSettings();
+    res.json({ settings });
+  }),
+);
 
 router.get(
   "/:section",

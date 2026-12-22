@@ -167,14 +167,18 @@ export interface AuditLogEntry {
   createdAt: string;
 }
 
-export interface WebsiteSettingsData {
-  key: string;
+export interface PublicSiteSettingsData {
   tickerEnabled: boolean;
   tickerLabel: string;
   sponsorBarEnabled: boolean;
+  sponsorPages: string[];
   contactPhone: string;
   contactEmail: string;
   officeAddress: string;
+}
+
+export interface WebsiteSettingsData extends PublicSiteSettingsData {
+  key: string;
 }
 
 export interface AdminEnquiryItem {
