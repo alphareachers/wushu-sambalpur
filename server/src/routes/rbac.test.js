@@ -1036,6 +1036,7 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
         });
         assert.equal(falseConsentEnquiry.status, 400);
 
+        const emailCountBeforeEnquiry = inviteEmails.length;
         const okEnquiry = await fetch(`${baseUrl}/api/enquiries`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1044,12 +1045,19 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
             phone: "+91 9334121234",
             email: "aditya@gmail.com",
             topic: "General Enquiry",
-            message: "Looking for Sambalpur evening Taolu training timings.",
+            message: "Looking for Sambalpur evening Taolu <script>alert(1)</script> timings.",
             consentAccepted: true,
           }),
         });
         assert.equal(okEnquiry.status, 201);
         const createdEnq = await okEnquiry.json();
+        assert.equal(createdEnq.emailNotified, true);
+        assert.equal(inviteEmails.length, emailCountBeforeEnquiry + 1);
+        const enquiryNotice = inviteEmails[inviteEmails.length - 1];
+        assert.deepEqual(enquiryNotice.to, ["admin@sambalpurwushu.org"]);
+        assert.equal(enquiryNotice.replyTo, "aditya@gmail.com");
+        assert.equal(enquiryNotice.html.includes("<script>"), false);
+        assert.equal(enquiryNotice.html.includes("&lt;script&gt;"), true);
 
         const adminEnqList = await (
           await fetch(`${baseUrl}/api/admin/enquiries`, { headers: { Cookie: superCookie } })

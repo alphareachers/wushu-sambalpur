@@ -3,6 +3,15 @@ import nodemailer from "nodemailer";
 const DEFAULT_RESEND_FROM = "Sambalpur Wushu <onboarding@resend.dev>";
 let customTestTransport = null;
 
+export function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export function setMailerTransportForTests(transport) {
   customTestTransport = transport;
 }
@@ -35,8 +44,9 @@ export function isMailerConfigured() {
   return getMailerProvider() !== "none";
 }
 
-async function sendViaResend({ to, subject, text, html }) {
+async function sendViaResend({ to, subject, text, html, replyTo }) {
   const { apiKey, from } = getResendConfig();
+  const recipients = Array.isArray(to) ? to : [to];
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -45,7 +55,8 @@ async function sendViaResend({ to, subject, text, html }) {
     },
     body: JSON.stringify({
       from,
-      to: [to],
+      to: recipients,
+      ...(replyTo ? { reply_to: replyTo } : {}),
       subject,
       text,
       html,
@@ -77,15 +88,22 @@ function createSmtpTransport() {
   });
 }
 
-export async function sendAuthEmail({ to, subject, text, html }) {
+export async function sendAuthEmail({ to, subject, text, html, replyTo }) {
   if (customTestTransport) {
     const cfg = getSmtpConfig();
     const from = cfg.from || DEFAULT_RESEND_FROM;
-    return customTestTransport.sendMail({ from, to, subject, text, html });
+    return customTestTransport.sendMail({
+      from,
+      to,
+      ...(replyTo ? { replyTo } : {}),
+      subject,
+      text,
+      html,
+    });
   }
 
   if (getResendConfig().apiKey) {
-    return sendViaResend({ to, subject, text, html });
+    return sendViaResend({ to, subject, text, html, replyTo });
   }
 
   const cfg = getSmtpConfig();
@@ -94,6 +112,7 @@ export async function sendAuthEmail({ to, subject, text, html }) {
     return transport.sendMail({
       from: cfg.from,
       to,
+      ...(replyTo ? { replyTo } : {}),
       subject,
       text,
       html,

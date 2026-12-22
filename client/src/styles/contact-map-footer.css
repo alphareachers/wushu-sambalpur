@@ -9,12 +9,14 @@
   display: grid;
   gap: 18px;
   align-content: start;
+  min-width: 0;
 }
 
 .contact-form-panel {
   display: flex;
   flex-direction: column;
   scroll-margin-top: 96px;
+  min-width: 0;
 }
 
 .contact-form {
@@ -265,6 +267,7 @@
 .contact-details dd {
   color: var(--glass-muted);
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .contact-details a {
@@ -293,6 +296,7 @@
 
 .map-card-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
