@@ -203,3 +203,55 @@ section[id^="home-"] {
   opacity: 1;
   transform: translateY(-50%) translateX(0);
 }
+
+/* Home Back to Top Floating Button */
+.back-to-top-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 24;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-active-border);
+  background: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  box-shadow: 0 10px 26px rgba(10, 16, 28, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px) scale(0.92);
+  transition:
+    opacity 0.24s ease,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.back-to-top-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(23, 59, 112, 0.34);
+}
+
+@media (max-width: 640px) {
+  .back-to-top-btn {
+    right: 14px;
+    bottom: 16px;
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .back-to-top-btn span {
+    display: none;
+  }
+}
