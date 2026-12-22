@@ -1,12 +1,11 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Link } from "react-router-dom";
 import { enquiryLimits } from "../../../../config/siteSettings";
 import { submitEnquiry } from "../../../../services/enquiryService";
 import { getEnquiryTopics } from "../../../../services/siteContentService";
+import { PrivacyTermsModal } from "../../../../shared/components/modals/PrivacyTermsModal";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
-import { routePath } from "../../../../shared/utils/routing";
 import {
   sanitizeIndianPhoneDigits,
   validateEnquiryFields,
@@ -22,6 +21,7 @@ export function EnquiryForm() {
   const [dojoDetails, setDojoDetails] = useState("");
   const [message, setMessage] = useState("");
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const [touched, setTouched] = useState<Partial<Record<EnquiryFieldName, boolean>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -278,7 +278,17 @@ export function EnquiryForm() {
           <span>
             I consent to Sambalpur Wushu District Association processing my contact details to
             respond to this enquiry, as described in the{" "}
-            <Link to={routePath("privacy")}>Privacy Policy</Link>. *
+            <button
+              type="button"
+              className="inline-terms-trigger"
+              onClick={(e) => {
+                e.preventDefault();
+                setTermsOpen(true);
+              }}
+            >
+              Privacy Policy
+            </button>
+            . *
           </span>
         </label>
         {touched.consentAccepted && fieldErrors.consentAccepted && (
@@ -287,6 +297,15 @@ export function EnquiryForm() {
           </p>
         )}
       </div>
+
+      <PrivacyTermsModal
+        open={termsOpen}
+        onClose={() => setTermsOpen(false)}
+        onAgree={() => {
+          setConsentAccepted(true);
+          markTouched("consentAccepted");
+        }}
+      />
 
       {error && (
         <p role="alert" className="form-error">

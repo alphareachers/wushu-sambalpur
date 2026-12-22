@@ -70,10 +70,12 @@ export function PageLayout() {
   const entryState = useAsyncData(
     () => (id && detailArea ? getEntryById(detailArea, id) : Promise.resolve(undefined)),
     [detailArea, id],
+    { keepPrevious: true },
   );
   const pageMediaState = useAsyncData(
     () => getPageMedia(isKnownPage ? page : "about"),
     [page, isKnownPage],
+    { keepPrevious: true },
   );
 
   const parent = entryState.data;
@@ -175,39 +177,49 @@ export function PageLayout() {
       <main ref={main} id="main-content" tabIndex={-1}>
         {!isAdminWorkspace && <SponsorsSection page={page} />}
         <ErrorBoundary>
-          <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
-            {isAdminWorkspace ? (
-              <section className="inner-content backdrop-section admin-portal-frame">
-                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
-                <div className="wrap">
+          {isAdminWorkspace ? (
+            <section className="inner-content backdrop-section admin-portal-frame">
+              <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
+              <div className="wrap">
+                <Suspense
+                  fallback={<AsyncStatus loading error={null} label="Loading workspace..." />}
+                >
                   <Outlet context={{ dark, onToggleDark: toggleDarkMode }} />
-                </div>
-              </section>
-            ) : page === "home" ? (
+                </Suspense>
+              </div>
+            </section>
+          ) : page === "home" ? (
+            <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
               <Outlet />
-            ) : page === "about" || page === "wushu" ? (
-              <section className="story-wrapper">
+            </Suspense>
+          ) : page === "about" || page === "wushu" ? (
+            <section className="story-wrapper">
+              <Suspense fallback={<AsyncStatus loading error={null} label="Loading page..." />}>
                 <Outlet />
-              </section>
-            ) : (
-              <section className="inner-content backdrop-section">
-                <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
-                <div className="page-banner image-banner">
-                  <div className="wrap">
-                    <div className="banner-glass">
-                      <h1>{heading}</h1>
-                      {!isDetail && isKnownPage && meta.subtitle && (
-                        <p className="banner-subtitle">{meta.subtitle}</p>
-                      )}
-                    </div>
+              </Suspense>
+            </section>
+          ) : (
+            <section className="inner-content backdrop-section">
+              <SectionBackdrop src={meta.banner} lightSrc={meta.lightBanner} />
+              <div className="page-banner image-banner">
+                <div className="wrap">
+                  <div className="banner-glass">
+                    <h1>{heading}</h1>
+                    {!isDetail && isKnownPage && meta.subtitle && (
+                      <p className="banner-subtitle">{meta.subtitle}</p>
+                    )}
                   </div>
                 </div>
-                <div className="wrap">
+              </div>
+              <div className="wrap">
+                <Suspense
+                  fallback={<AsyncStatus loading error={null} label="Loading content..." />}
+                >
                   <Outlet />
-                </div>
-              </section>
-            )}
-          </Suspense>
+                </Suspense>
+              </div>
+            </section>
+          )}
         </ErrorBoundary>
       </main>
 
