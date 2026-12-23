@@ -46,10 +46,22 @@ function enforceCsrfProtection(req, res, next) {
   next();
 }
 
+function resolveTrustProxySetting() {
+  const raw = String(process.env.TRUST_PROXY || "").trim();
+  if (!raw || raw === "0" || raw.toLowerCase() === "false") return false;
+  if (raw.toLowerCase() === "true") return 1;
+  const hops = Number(raw);
+  if (Number.isInteger(hops) && hops > 0) return hops;
+  return raw;
+}
+
 export function createApp() {
   const app = express();
 
-  app.set("trust proxy", 1);
+  const trustProxy = resolveTrustProxySetting();
+  if (trustProxy !== false) {
+    app.set("trust proxy", trustProxy);
+  }
   app.use(
     helmet({
       contentSecurityPolicy: {

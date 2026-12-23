@@ -162,6 +162,49 @@ test("POST /api/auth/login enforces brute-force rate limiting", async () => {
   );
 });
 
+test("POST /api/auth/login ignores spoofed X-Forwarded-For headers when TRUST_PROXY is unset", async () => {
+  clearAuthRateLimitForTests();
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword("CorrectPass#2026"),
+      AUTH_SECRET: "test-session-secret-key",
+      TRUST_PROXY: "",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        for (let i = 1; i <= 5; i += 1) {
+          const r = await fetch(`${baseUrl}/api/auth/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Forwarded-For": `203.0.113.${i}`,
+            },
+            body: JSON.stringify({
+              portal: "districtAdmin",
+              email: "admin@sambalpurwushu.org",
+              password: "bad",
+            }),
+          });
+          assert.equal(r.status, 401);
+        }
+        const sixthBlocked = await fetch(`${baseUrl}/api/auth/login`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Forwarded-For": "203.0.113.99",
+          },
+          body: JSON.stringify({
+            portal: "districtAdmin",
+            email: "admin@sambalpurwushu.org",
+            password: "CorrectPass#2026",
+          }),
+        });
+        assert.equal(sixthBlocked.status, 429);
+      }),
+  );
+});
+
 test("POST /api/auth/logout enforces CSRF and revokes reused session cookies server-side", async () => {
   clearAuthRateLimitForTests();
   const samplePass = "WushuTestPass#2026";
