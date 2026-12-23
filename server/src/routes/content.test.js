@@ -366,7 +366,10 @@ test("Cloudinary media signing enforces permissions, CSRF, and never leaks API s
             assert.equal(okImageSign.status, 200);
             const signed = await okImageSign.json();
             assert.equal(signed.cloudName, "wushu-sambalpur-cloud");
-            assert.equal(signed.folder, "wushu-sambalpur/gallery");
+            assert.equal(signed.folder, "wushu-sambalpur/gallery/images");
+            assert.ok(
+              typeof signed.allowedFormats === "string" && signed.allowedFormats.length > 0,
+            );
             assert.ok(typeof signed.signature === "string" && signed.signature.length === 40);
             assert.equal(JSON.stringify(signed).includes(cloudSecret), false);
           },

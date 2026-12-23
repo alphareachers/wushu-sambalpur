@@ -2,6 +2,12 @@ import crypto from "node:crypto";
 
 const ALLOWED_SECTIONS = new Set(["news", "events", "gallery", "dojos"]);
 const ALLOWED_RESOURCE_TYPES = new Set(["image", "video"]);
+export const ALLOWED_IMAGE_FORMATS = "jpg,jpeg,png,webp,avif";
+export const ALLOWED_VIDEO_FORMATS = "mp4,webm,mov";
+export const MAX_IMAGE_UPLOAD_BYTES = 15 * 1024 * 1024;
+export const MAX_VIDEO_UPLOAD_BYTES = 100 * 1024 * 1024;
+const IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif)$/i;
+const VIDEO_EXT_RE = /\.(mp4|webm|mov)$/i;
 
 export function getCloudinaryConfig() {
   const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
@@ -17,6 +23,36 @@ export function getCloudinaryConfig() {
 export function isCloudinaryConfigured() {
   const { cloudName, apiKey, apiSecret } = getCloudinaryConfig();
   return Boolean(cloudName && apiKey && apiSecret);
+}
+
+export function validateUploadMetadata({ resourceType = "image", fileSize, fileName } = {}) {
+  const normalizedType = String(resourceType).trim().toLowerCase();
+  if (!ALLOWED_RESOURCE_TYPES.has(normalizedType)) {
+    return "Resource type must be 'image' or 'video'.";
+  }
+  const maxBytes = normalizedType === "video" ? MAX_VIDEO_UPLOAD_BYTES : MAX_IMAGE_UPLOAD_BYTES;
+  const maxLabel = normalizedType === "video" ? "100 MB video" : "15 MB photo";
+
+  if (fileSize !== undefined && fileSize !== null) {
+    const numericSize = Number(fileSize);
+    if (!Number.isFinite(numericSize) || numericSize <= 0) {
+      return "Uploaded file cannot be empty.";
+    }
+    if (numericSize > maxBytes) {
+      return `File exceeds the ${maxLabel} upload limit.`;
+    }
+  }
+
+  if (typeof fileName === "string" && fileName.trim()) {
+    const extRegex = normalizedType === "video" ? VIDEO_EXT_RE : IMAGE_EXT_RE;
+    if (!extRegex.test(fileName.trim())) {
+      return normalizedType === "video"
+        ? "Video file must be MP4, WebM, or MOV."
+        : "Image file must be JPG, PNG, WebP, or AVIF.";
+    }
+  }
+
+  return null;
 }
 
 export function signCloudinaryParams(params, apiSecret) {
@@ -47,8 +83,18 @@ export function buildSignedUploadPayload({ section = "gallery", resourceType = "
   }
 
   const timestamp = Math.floor(Date.now() / 1000);
-  const folder = `${folderPrefix}/${safeSection}`;
-  const signature = signCloudinaryParams({ folder, timestamp }, apiSecret);
+  const folder =
+    safeSection === "gallery"
+      ? `${folderPrefix}/gallery/${normalizedType === "video" ? "videos" : "images"}`
+      : normalizedType === "video"
+        ? `${folderPrefix}/${safeSection}/videos`
+        : `${folderPrefix}/${safeSection}`;
+  const allowedFormats = normalizedType === "video" ? ALLOWED_VIDEO_FORMATS : ALLOWED_IMAGE_FORMATS;
+  const maxFileBytes = normalizedType === "video" ? MAX_VIDEO_UPLOAD_BYTES : MAX_IMAGE_UPLOAD_BYTES;
+  const signature = signCloudinaryParams(
+    { allowed_formats: allowedFormats, folder, timestamp },
+    apiSecret,
+  );
 
   return {
     cloudName,
@@ -57,6 +103,8 @@ export function buildSignedUploadPayload({ section = "gallery", resourceType = "
     signature,
     folder,
     resourceType: normalizedType,
+    allowedFormats,
+    maxFileBytes,
     uploadUrl: `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${normalizedType}/upload`,
   };
 }

@@ -4,6 +4,7 @@ import {
   buildSignedUploadPayload,
   getCloudinaryConfig,
   isCloudinaryConfigured,
+  validateUploadMetadata,
 } from "../auth/cloudinary.js";
 import { denyIfMustChangePassword, hasPermission, requireAuth } from "../auth/permissions.js";
 import { SECTION_PERMISSIONS } from "../content/validators.js";
@@ -13,7 +14,7 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 
 function canSignMediaUpload(user, section, resourceType) {
   if (resourceType === "video") {
-    return hasPermission(user, "gallery.upload_videos") || hasPermission(user, "gallery.edit");
+    return hasPermission(user, "gallery.upload_videos");
   }
   const sectionRules = SECTION_PERMISSIONS[section];
   if (sectionRules) {
@@ -66,6 +67,16 @@ router.post(
             ? "Permission 'gallery.upload_videos' is required to upload videos."
             : "You do not have permission to upload images for this section.",
       });
+      return;
+    }
+
+    const metadataError = validateUploadMetadata({
+      resourceType,
+      fileSize: req.body?.fileSize,
+      fileName: req.body?.fileName,
+    });
+    if (metadataError) {
+      res.status(400).json({ error: metadataError });
       return;
     }
 
