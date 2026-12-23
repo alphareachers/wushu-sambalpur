@@ -8,7 +8,7 @@ export const dojos: Dojo[] = [
     locality: "Hans Nagar",
     location: "Hans Nagar, Kacheri Road / Ring Road, Sambalpur – 768001",
     instructor: "Senior Coach Subash Behera",
-    contact: "+91 98765 00001",
+    contact: "+91 00000 00001 (Sample)",
     training: "Sanda, Taolu, Self-Defense & Youth Camps • Mon–Sat, 6:00 AM & 5:30 PM.",
     image: dojo,
   },
@@ -18,7 +18,7 @@ export const dojos: Dojo[] = [
     locality: "Burla",
     location: "Burla Sports Ground Complex, Sambalpur – 768017",
     instructor: "Coach Rakesh Naik",
-    contact: "+91 98765 00002",
+    contact: "+91 00000 00002 (Sample)",
     training:
       "Sub-Junior & Junior Taolu (Changquan, Nanquan) & Weapons • Mon–Sat, 6:00 AM – 8:00 AM.",
     image: camp,

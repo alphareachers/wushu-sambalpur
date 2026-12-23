@@ -139,7 +139,7 @@ export function EnquiryForm() {
             onBlur={() => markTouched("phone")}
             aria-invalid={Boolean(showPhoneStatus && fieldErrors.phone)}
             aria-describedby={showPhoneStatus && fieldErrors.phone ? "err-phone" : undefined}
-            placeholder="9876543210"
+            placeholder="9000000000"
             required
           />
         </div>

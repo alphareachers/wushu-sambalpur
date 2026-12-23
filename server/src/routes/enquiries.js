@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
+import { hasPermission } from "../auth/permissions.js";
 import { createBoundedLimiter } from "../auth/rateLimitStore.js";
 import { ensureBootstrapped, listAdmins } from "../auth/rbacStore.js";
 import { createEnquiryRecord, validateEnquiryBody } from "../content/enquiryStore.js";
@@ -23,21 +24,29 @@ async function resolveAdminEnquiryRecipients() {
     .filter(Boolean);
   for (const email of explicit) recipients.add(email);
 
+  let activeAdmins = [];
   try {
     await ensureBootstrapped();
-    const admins = await listAdmins({ includeSuperAdmin: true });
-    for (const admin of admins) {
-      if (admin.isSuperAdmin && admin.isActive && admin.status === "active" && admin.email) {
+    activeAdmins = (await listAdmins({ includeSuperAdmin: true })).filter(
+      (admin) => admin.isActive && admin.status === "active" && Boolean(admin.email),
+    );
+    for (const admin of activeAdmins) {
+      if (!admin.isSuperAdmin && hasPermission(admin, "enquiries.manage")) {
         recipients.add(admin.email.trim().toLowerCase());
       }
     }
   } catch {
-    // Fall back to ADMIN_EMAIL if directory lookup is unavailable
+    // Fall back to configured ADMIN_EMAIL if directory lookup is unavailable
   }
 
   const envAdmin = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   if (recipients.size === 0 && envAdmin) {
     recipients.add(envAdmin);
+  }
+  if (recipients.size === 0) {
+    for (const admin of activeAdmins) {
+      if (admin.isSuperAdmin) recipients.add(admin.email.trim().toLowerCase());
+    }
   }
   return [...recipients];
 }

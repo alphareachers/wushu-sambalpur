@@ -27,7 +27,7 @@ export const DEFAULT_SITE_SETTINGS = {
   tickerLabel: "Updates",
   sponsorBarEnabled: true,
   sponsorPages: ["home"],
-  contactPhone: "+91 98765 43210",
+  contactPhone: "+91 00000 00000",
   contactEmail: "sambalpurwushu@gmail.com",
   officeAddress: "District Wushu Training Hall, Sambalpur, Odisha",
 };

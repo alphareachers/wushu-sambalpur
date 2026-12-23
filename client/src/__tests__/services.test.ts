@@ -60,7 +60,10 @@ describe("async content services", () => {
     expect(upcoming.every((item) => item.status === "upcoming")).toBe(true);
     expect(upcoming.length).toBeLessThanOrEqual(2);
     expect(gallery.length).toBeGreaterThan(0);
-    expect(gallery.some((album) => album.type === "videos")).toBe(true);
+    expect(gallery.some((album) => album.type === "photos")).toBe(true);
+    expect(
+      gallery.every((album) => album.media.every((m) => !m.src.includes("mdn.mozilla.net"))),
+    ).toBe(true);
     expect(dojos.length).toBeGreaterThan(0);
     expect(members.length).toBeGreaterThan(0);
     expect(recognitions.length).toBeGreaterThan(0);

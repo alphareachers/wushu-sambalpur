@@ -7,7 +7,7 @@ const siteSettingSchema = new mongoose.Schema(
     tickerLabel: { type: String, default: "Updates", trim: true, maxlength: 40 },
     sponsorBarEnabled: { type: Boolean, default: true },
     sponsorPages: { type: [String], default: () => ["home"] },
-    contactPhone: { type: String, default: "+91 98765 43210", trim: true, maxlength: 30 },
+    contactPhone: { type: String, default: "+91 00000 00000", trim: true, maxlength: 30 },
     contactEmail: {
       type: String,
       default: "sambalpurwushu@gmail.com",

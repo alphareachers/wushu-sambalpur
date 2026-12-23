@@ -19,7 +19,7 @@ describe("security & enquiry validation", () => {
     expect(isSafeUrl("/images/hero/sanda.webp")).toBe(true);
     expect(isSafeUrl("#/events")).toBe(true);
     expect(isSafeUrl("mailto:sambalpurwushu@gmail.com")).toBe(true);
-    expect(isSafeUrl("tel:+919876543210")).toBe(true);
+    expect(isSafeUrl("tel:+919000143210")).toBe(true);
 
     const unsafeJsUrl = ["java", "script:alert(1)"].join("");
     expect(isSafeUrl(unsafeJsUrl)).toBe(false);
@@ -31,14 +31,14 @@ describe("security & enquiry validation", () => {
 
   it("strips control characters from user input and caps Indian phone digits to 10", () => {
     expect(sanitizeTextInput("  Subham\u0000 Mohanty \u0007 ")).toBe("Subham Mohanty");
-    expect(sanitizeIndianPhoneDigits("+91 98765-43210999")).toBe("9876543210");
-    expect(sanitizeIndianPhoneDigits("abc9876543210xyz")).toBe("9876543210");
+    expect(sanitizeIndianPhoneDigits("+91 90001-43210999")).toBe("9000143210");
+    expect(sanitizeIndianPhoneDigits("abc9000143210xyz")).toBe("9000143210");
   });
 
   it("enforces 10-digit Indian phone numbers and strict email format", () => {
-    expect(isValidPhoneNumber("+91 98765 43210")).toBe(true);
-    expect(isValidPhoneNumber("9876543210")).toBe(true);
-    expect(isValidPhoneNumber("98765")).toBe(false);
+    expect(isValidPhoneNumber("+91 90001 43210")).toBe(true);
+    expect(isValidPhoneNumber("9000143210")).toBe(true);
+    expect(isValidPhoneNumber("90001")).toBe(false);
     expect(isValidPhoneNumber("----------")).toBe(false);
     expect(isValidPhoneNumber("0000000000")).toBe(false);
     expect(isValidPhoneNumber("12345678901")).toBe(false);
@@ -53,7 +53,7 @@ describe("security & enquiry validation", () => {
     expect(
       validateEnquiryPayload({
         senderName: "12345",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
         consentAccepted: true,
@@ -74,7 +74,7 @@ describe("security & enquiry validation", () => {
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         email: "bad-email",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
@@ -85,7 +85,7 @@ describe("security & enquiry validation", () => {
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         topic: "General Enquiry",
         message: "Hi",
         consentAccepted: true,
@@ -95,7 +95,7 @@ describe("security & enquiry validation", () => {
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
         consentAccepted: false,
@@ -105,7 +105,7 @@ describe("security & enquiry validation", () => {
     expect(
       validateEnquiryPayload({
         senderName: "Subham",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         topic: "General Enquiry",
         message: "Looking to join the winter conditioning camp.",
       }),
@@ -133,7 +133,7 @@ describe("security & enquiry validation", () => {
     const missingConsent = await submitEnquiry(
       {
         senderName: "Subham Mohanty",
-        phone: "+91 98765 43210",
+        phone: "+91 90001 43210",
         email: "subham@example.com",
         topic: "General Enquiry",
         message: "Please share upcoming Sambalpur Sanda camp dates.",
@@ -146,7 +146,7 @@ describe("security & enquiry validation", () => {
 
     const valid = {
       senderName: "Subham Mohanty",
-      phone: "+91 98765 43210",
+      phone: "+91 90001 43210",
       email: "subham@example.com",
       topic: "General Enquiry",
       message: "Please share upcoming Sambalpur Sanda camp dates.",

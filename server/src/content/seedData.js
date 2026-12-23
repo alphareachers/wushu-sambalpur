@@ -252,24 +252,6 @@ export const INITIAL_SECTION_SEED = {
       summary: "Photo highlights from Sambalpur Wushu camps, seminars, and tournaments.",
     },
     {
-      id: "district-championship-video-1",
-      title: "Championship Highlights Clip",
-      category: "Tournaments",
-      type: "videos",
-      eventId: "district-championship",
-      date: "2027-02-18",
-      image: mediaPresets.taolu,
-      media: [
-        {
-          id: "district-championship-video-1-clip-1",
-          src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
-          alt: "Sample highlight video clip featured in the Video Gallery",
-          kind: "video",
-        },
-      ],
-      summary: "Sample video clip featured in the Video Gallery section.",
-    },
-    {
       id: "sports-day-1",
       title: "Traditional Weapon Demo",
       category: "Other Activities",
@@ -305,7 +287,7 @@ export const INITIAL_SECTION_SEED = {
       locality: "Hans Nagar",
       location: "Hans Nagar, Kacheri Road / Ring Road, Sambalpur – 768001",
       instructor: "Senior Coach Subash Behera",
-      contact: "+91 98765 00001",
+      contact: "+91 00000 00001 (Sample)",
       training: "Sanda, Taolu, Self-Defense & Youth Camps • Mon–Sat, 6:00 AM & 5:30 PM.",
       image: mediaPresets.dojo,
     },
@@ -315,7 +297,7 @@ export const INITIAL_SECTION_SEED = {
       locality: "Burla",
       location: "Burla Sports Ground Complex, Sambalpur – 768017",
       instructor: "Coach Rakesh Naik",
-      contact: "+91 98765 00002",
+      contact: "+91 00000 00002 (Sample)",
       training:
         "Sub-Junior & Junior Taolu (Changquan, Nanquan) & Weapons • Mon–Sat, 6:00 AM – 8:00 AM.",
       image: mediaPresets.camp,
