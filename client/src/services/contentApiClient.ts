@@ -14,9 +14,14 @@ export function invalidatePublicSectionCache(section?: string): void {
   sectionCache.clear();
 }
 
+export function isBundledFallbackAllowed(): boolean {
+  return Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test";
+}
+
 /**
  * Fetches live records for a public section from the backend API with in-flight deduplication
- * and short memory caching, falling back cleanly to local `data/` fixtures when offline/test.
+ * and short memory caching. Bundled `data/` fallbacks are only used in dev/test; production throws
+ * so pages display their error + Try Again state instead of stale/deleted fixtures.
  */
 export async function fetchPublicSectionWithFallback<T>(
   section: string,
@@ -36,6 +41,7 @@ export async function fetchPublicSectionWithFallback<T>(
     return [...((await pending) as T[])];
   }
 
+  const allowFallback = isBundledFallbackAllowed();
   const request = (async () => {
     try {
       const signal =
@@ -43,13 +49,21 @@ export async function fetchPublicSectionWithFallback<T>(
           ? AbortSignal.timeout(FETCH_TIMEOUT_MS)
           : undefined;
       const response = await fetch(`${env.apiBaseUrl}/content/${section}`, { signal });
-      if (!response.ok) return [...fallback];
+      if (!response.ok) {
+        if (allowFallback) return [...fallback];
+        throw new Error(`Unable to load ${section} (${response.status}).`);
+      }
       const body = (await response.json()) as { items?: T[] };
-      const items = Array.isArray(body.items) ? body.items : [...fallback];
+      if (!Array.isArray(body.items)) {
+        if (allowFallback) return [...fallback];
+        throw new Error(`Unexpected response format while loading ${section}.`);
+      }
+      const items = body.items;
       sectionCache.set(section, { items, expiresAt: Date.now() + CLIENT_CACHE_TTL_MS });
       return items;
-    } catch {
-      return [...fallback];
+    } catch (err) {
+      if (allowFallback) return [...fallback];
+      throw err instanceof Error ? err : new Error(`Unable to reach backend for ${section}.`);
     } finally {
       inFlightRequests.delete(section);
     }
