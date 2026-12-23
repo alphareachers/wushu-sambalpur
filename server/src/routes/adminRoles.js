@@ -2,7 +2,7 @@ import { Router } from "express";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { hashPassword, validateDirectPassword } from "../auth/passwords.js";
 import { SUPER_ADMIN_GUARDED_IDS } from "../auth/permissionRegistry.js";
-import { hasPermission, requireAuth, requirePermission } from "../auth/permissions.js";
+import { canGrant, hasPermission, requireAuth, requirePermission } from "../auth/permissions.js";
 import {
   createAdminAccount,
   createRoleRecord,
@@ -58,6 +58,12 @@ router.post(
     if (!req.user.isSuperAdmin && requestedPerms.some((p) => SUPER_ADMIN_GUARDED_IDS.has(p))) {
       res.status(403).json({
         error: "Only Platform Admin can grant protected Admin, Role, or Permission controls.",
+      });
+      return;
+    }
+    if (!canGrant(req.user, requestedPerms)) {
+      res.status(403).json({
+        error: "You cannot create a role with permissions that you do not hold yourself.",
       });
       return;
     }
@@ -173,6 +179,10 @@ router.put(
       res.status(403).json({ error: "Only Platform Admin can modify protected system roles." });
       return;
     }
+    if (!req.user.isSuperAdmin && String(existing.id) === String(req.user.roleId)) {
+      res.status(403).json({ error: "You cannot edit the role assigned to your own account." });
+      return;
+    }
     const body = req.body ?? {};
     if (
       !req.user.isSuperAdmin &&
@@ -183,6 +193,12 @@ router.put(
     ) {
       res.status(403).json({
         error: "Only Platform Admin can grant protected Admin, Role, or Permission controls.",
+      });
+      return;
+    }
+    if (Array.isArray(body.permissions) && !canGrant(req.user, body.permissions)) {
+      res.status(403).json({
+        error: "You cannot grant permissions to a role that you do not hold yourself.",
       });
       return;
     }
