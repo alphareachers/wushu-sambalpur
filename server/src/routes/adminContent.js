@@ -14,20 +14,33 @@ import { NOTICE_DISPLAY_MODES, SECTION_PERMISSIONS } from "../content/validators
 const router = Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-function resolveRequiredPermission(req, rules, action) {
-  if (action === "create" && req.params.section === "gallery") {
-    const isVideo =
-      req.body?.type === "videos" ||
-      req.body?.kind === "video" ||
-      req.body?.mediaType === "video" ||
-      Boolean(req.body?.videoUrl);
-    if (isVideo && rules.createVideo) return rules.createVideo;
+function hasGalleryVideoPayload(body) {
+  if (!body || typeof body !== "object") return false;
+  if (
+    body.type === "videos" ||
+    body.kind === "video" ||
+    body.mediaType === "video" ||
+    Boolean(body.videoUrl) ||
+    body.image?.kind === "video"
+  ) {
+    return true;
+  }
+  return Array.isArray(body.media) && body.media.some((item) => item?.kind === "video");
+}
+
+function resolveRequiredPermissions(req, rules, action) {
+  if (req.params.section === "gallery" && (action === "create" || action === "edit")) {
+    const base = rules[action];
+    if (hasGalleryVideoPayload(req.body)) {
+      return action === "edit" ? [base, rules.createVideo] : [rules.createVideo];
+    }
+    return [base];
   }
   if (action === "hide") {
     const hidden = Boolean(req.body?.hidden);
-    return hidden ? rules.unpublish || rules.hide : rules.publish || rules.hide;
+    return [hidden ? rules.unpublish || rules.hide : rules.publish || rules.hide];
   }
-  return rules[action];
+  return [rules[action]];
 }
 
 function checkSectionAction(action) {
@@ -38,21 +51,22 @@ function checkSectionAction(action) {
       res.status(404).json({ error: "Content section not found." });
       return;
     }
-    const required = resolveRequiredPermission(req, rules, action);
-    if (!hasPermission(req.user, required)) {
+    const requiredList = resolveRequiredPermissions(req, rules, action);
+    const missing = requiredList.find((perm) => !hasPermission(req.user, perm));
+    if (missing) {
       void recordAuditEvent({
         actor: req.user,
         action: "auth.permission_denied",
         targetType: "security",
-        targetId: required,
-        targetLabel: `${req.params.section}:${required}`,
+        targetId: missing,
+        targetLabel: `${req.params.section}:${missing}`,
         metadata: {
           method: req.method,
           path: req.originalUrl,
           roleName: req.user.roleName,
         },
       });
-      res.status(403).json({ error: `Permission "${required}" is required for this action.` });
+      res.status(403).json({ error: `Permission "${missing}" is required for this action.` });
       return;
     }
     next();

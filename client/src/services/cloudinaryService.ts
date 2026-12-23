@@ -11,6 +11,8 @@ export interface CloudinarySignPayload {
   signature: string;
   folder: string;
   resourceType: CloudinaryResourceType;
+  allowedFormats?: string;
+  maxFileBytes?: number;
   uploadUrl: string;
 }
 
@@ -66,6 +68,7 @@ export function deriveVideoPosterUrl(videoUrl: string): string {
 export async function requestCloudinarySignature(
   section: AdminSectionKey,
   resourceType: CloudinaryResourceType,
+  meta?: { fileSize?: number; fileName?: string },
 ): Promise<CloudinarySignPayload> {
   const response = await fetch(`${env.apiBaseUrl}/admin/media/sign`, {
     method: "POST",
@@ -74,7 +77,12 @@ export async function requestCloudinarySignature(
       "Content-Type": "application/json",
       "X-Requested-With": "fetch",
     },
-    body: JSON.stringify({ section, resourceType }),
+    body: JSON.stringify({
+      section,
+      resourceType,
+      ...(meta?.fileSize !== undefined ? { fileSize: meta.fileSize } : {}),
+      ...(meta?.fileName ? { fileName: meta.fileName } : {}),
+    }),
   });
   const body = (await response.json().catch(() => ({}))) as Partial<CloudinarySignPayload> & {
     error?: string;
@@ -137,13 +145,19 @@ export async function uploadMediaToCloudinary(
     throw new Error(fileError);
   }
 
-  const signed = await requestCloudinarySignature(options.section, options.resourceType);
+  const signed = await requestCloudinarySignature(options.section, options.resourceType, {
+    fileSize: file.size,
+    fileName: file.name,
+  });
   const formData = new FormData();
   formData.append("file", file);
   formData.append("api_key", signed.apiKey);
   formData.append("timestamp", String(signed.timestamp));
   formData.append("signature", signed.signature);
   formData.append("folder", signed.folder);
+  if (signed.allowedFormats) {
+    formData.append("allowed_formats", signed.allowedFormats);
+  }
 
   const result = await postFormDataWithProgress(signed.uploadUrl, formData, options.onProgress);
   const secureUrl = typeof result.secure_url === "string" ? result.secure_url.trim() : "";

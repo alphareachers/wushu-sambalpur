@@ -114,17 +114,56 @@ export function makeRecordId(base) {
   return `${slug || "item"}-${Date.now().toString(36)}`;
 }
 
-function normalizeImage(raw, fallbackAlt) {
+export function isCloudinaryMediaUrl(raw, kind = "photo", { allowVideoPoster = false } = {}) {
+  if (!raw || typeof raw !== "string") return false;
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("//")) return false;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    let parsed;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      return false;
+    }
+    if (parsed.protocol !== "https:" || parsed.hostname !== "res.cloudinary.com") {
+      return false;
+    }
+    const configuredCloud = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+    const expectedSegment = kind === "video" ? "/video/upload/" : "/image/upload/";
+    const matchesCloud = configuredCloud
+      ? parsed.pathname.startsWith(`/${encodeURIComponent(configuredCloud)}/`)
+      : /^\/[^/]+\//.test(parsed.pathname);
+    if (!matchesCloud) return false;
+    if (parsed.pathname.includes(expectedSegment)) return true;
+    if (allowVideoPoster && kind === "photo" && parsed.pathname.includes("/video/upload/")) {
+      return /\.(jpe?g|png|webp)$/i.test(parsed.pathname);
+    }
+    return false;
+  }
+
+  if (kind === "video") return false;
+  return (
+    ((trimmed.startsWith("/images/") && !trimmed.startsWith("//")) ||
+      /^[a-z0-9/_-]+\.(webp|jpe?g|png|avif)$/i.test(trimmed)) &&
+    !/\.\./.test(trimmed)
+  );
+}
+
+function normalizeImage(raw, fallbackAlt, options = {}) {
   if (!raw || typeof raw !== "object") return undefined;
   const src = cleanText(raw.src, 500);
   if (!src) return undefined;
-  if (!isSafeMediaOrLink(src)) {
-    throw new Error("Image URL must be an https/http link or a valid image path.");
+  const kind = raw.kind === "video" ? "video" : "photo";
+  if (!isSafeMediaOrLink(src) || !isCloudinaryMediaUrl(src, kind, options)) {
+    throw new Error(
+      "Media URL must point to this association's Cloudinary storage or an approved local image asset.",
+    );
   }
   return {
     src,
     alt: cleanText(raw.alt, 220) || fallbackAlt,
-    kind: raw.kind === "video" ? "video" : "photo",
+    kind,
   };
 }
 
@@ -206,7 +245,7 @@ function normalizeGallery(raw, id) {
   const eventId = cleanText(raw.eventId, 80);
   if (!title || !summary) throw new Error("Album title and summary are required.");
   if (!isValidIsoDate(date)) throw new Error("Date must be in YYYY-MM-DD format.");
-  const image = normalizeImage(raw.image, title) || {
+  const image = normalizeImage(raw.image, title, { allowVideoPoster: type === "videos" }) || {
     src: "sections/camp.webp",
     alt: title,
     kind: "photo",
@@ -216,13 +255,18 @@ function normalizeGallery(raw, id) {
     .map((m, idx) => {
       const src = cleanText(m.src, 500);
       if (!src) return null;
-      if (!isSafeMediaOrLink(src))
-        throw new Error("Media URL must be safe (https/http or local asset path).");
+      const itemKind = m.kind === "video" || type === "videos" ? "video" : "photo";
+      if (!isSafeMediaOrLink(src) || !isCloudinaryMediaUrl(src, itemKind))
+        throw new Error(
+          itemKind === "video"
+            ? "Video links must use your Cloudinary /video/upload/ asset URL."
+            : "Photo links must use your Cloudinary /image/upload/ asset URL or a valid local asset.",
+        );
       return {
         id: cleanText(m.id, 100) || `${id}-item-${idx + 1}`,
         src,
         alt: cleanText(m.alt, 220) || title,
-        kind: m.kind === "video" || type === "videos" ? "video" : "photo",
+        kind: itemKind,
       };
     })
     .filter(Boolean);
