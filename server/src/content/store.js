@@ -49,8 +49,11 @@ function extractCleanItem(doc, includeHidden = false) {
   }
   if (includeHidden) {
     copy.hidden = Boolean(doc?.hidden);
+    if (doc?.isDraft) copy.isDraft = true;
+    else Reflect.deleteProperty(copy, "isDraft");
   } else {
     Reflect.deleteProperty(copy, "hidden");
+    Reflect.deleteProperty(copy, "isDraft");
   }
   if (copy.startDate && copy.venue !== undefined) {
     copy.status = computeEventStatus(copy);
@@ -271,17 +274,24 @@ export async function listAdminSection(section) {
   return docs.map((doc) => extractCleanItem(doc, true));
 }
 
-export async function createSectionItem(section, rawInput) {
+export async function createSectionItem(section, rawInput, options = {}) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
   const baseLabel = rawInput?.title || rawInput?.question || rawInput?.author || section;
   const id = makeRecordId(baseLabel);
   const payload = normalizeSectionPayload(section, rawInput, id);
+  const initialHidden = Boolean(options.initialHidden);
+  const isDraft = Boolean(options.isDraft);
 
   if (!isDbConnected()) {
     assertMemoryFallbackAllowed();
     const list = getMemorySection(section);
     const minSort = list.reduce((min, e) => Math.min(min, e.sortOrder ?? 0), 0);
-    const entry = { ...structuredClone(payload), hidden: false, sortOrder: minSort - 1 };
+    const entry = {
+      ...structuredClone(payload),
+      hidden: initialHidden,
+      ...(isDraft ? { isDraft: true } : {}),
+      sortOrder: minSort - 1,
+    };
     list.unshift(entry);
     return extractCleanItem(entry, true);
   }
@@ -292,7 +302,8 @@ export async function createSectionItem(section, rawInput) {
   const sortOrder = minDoc ? (minDoc.sortOrder ?? 0) - 1 : 0;
   const created = await Model.create({
     ...payload,
-    hidden: false,
+    hidden: initialHidden,
+    ...(isDraft ? { isDraft: true } : {}),
     sortOrder,
   });
   invalidateSectionCache(section);
@@ -325,6 +336,7 @@ export async function updateSectionItem(section, id, rawInput, options = {}) {
     list[idx] = {
       ...structuredClone(payload),
       hidden: Boolean(prev.hidden),
+      ...(prev.isDraft ? { isDraft: true } : {}),
       sortOrder: prev.sortOrder,
     };
     return extractCleanItem(list[idx], true);
@@ -341,6 +353,7 @@ export async function updateSectionItem(section, id, rawInput, options = {}) {
     ...payload,
     id: existing.id || payload.id,
     hidden: Boolean(existing.hidden),
+    ...(existing.isDraft ? { isDraft: true } : {}),
     sortOrder: typeof existing.sortOrder === "number" ? existing.sortOrder : 0,
     createdAt: existing.createdAt || new Date(),
     updatedAt: new Date(),
@@ -388,16 +401,20 @@ export async function setSectionItemVisibility(section, id, hidden) {
     const idx = list.findIndex((entry) => entry.id === id);
     if (idx === -1) return undefined;
     list[idx].hidden = Boolean(hidden);
+    if (!hidden) {
+      Reflect.deleteProperty(list[idx], "isDraft");
+    }
     return extractCleanItem(list[idx], true);
   }
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);
-  const updated = await Model.findOneAndUpdate(
-    buildRecordFilter(id),
-    { $set: { hidden: Boolean(hidden) } },
-    { returnDocument: "after" },
-  ).lean();
+  const updateQuery = hidden
+    ? { $set: { hidden: true } }
+    : { $set: { hidden: false }, $unset: { isDraft: "" } };
+  const updated = await Model.findOneAndUpdate(buildRecordFilter(id), updateQuery, {
+    returnDocument: "after",
+  }).lean();
   if (!updated) return undefined;
   invalidateSectionCache(section);
   return extractCleanItem(updated, true);

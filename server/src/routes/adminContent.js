@@ -119,15 +119,27 @@ router.post(
       return;
     }
     try {
-      const created = await createSectionItem(req.params.section, req.body);
+      const publishPerm = SECTION_PERMISSIONS[req.params.section]?.publish;
+      const savedAsDraft = Boolean(publishPerm && !hasPermission(req.user, publishPerm));
+      const created = await createSectionItem(req.params.section, req.body, {
+        initialHidden: savedAsDraft,
+        isDraft: savedAsDraft,
+      });
       await recordAuditEvent({
         actor: req.user,
         action: "content.created",
         targetType: "content",
         targetId: String(created.id),
         targetLabel: `${req.params.section}: ${created.title || created.name || created.question || created.id}`,
+        metadata: savedAsDraft ? { savedAsDraft: true } : {},
       });
-      res.status(201).json({ item: created });
+      res.status(201).json({
+        item: created,
+        savedAsDraft,
+        ...(savedAsDraft
+          ? { message: "Saved as draft. Someone with Publish rights must show it." }
+          : {}),
+      });
     } catch (err) {
       if (typeof err?.status === "number") throw err;
       if (err instanceof Error && err.message) {
