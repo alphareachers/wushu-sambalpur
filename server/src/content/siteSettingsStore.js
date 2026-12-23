@@ -140,6 +140,42 @@ export async function getPublicSiteSettings() {
   return publicView;
 }
 
+const SETTINGS_EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+const SETTINGS_PHONE_RE = /^[+\d\s()-]{7,30}$/;
+
+function validateContactEmailInput(rawEmail, currentEmail) {
+  if (rawEmail === undefined) return currentEmail;
+  if (typeof rawEmail !== "string") {
+    const err = new Error("Contact email must be a valid email address.");
+    err.status = 400;
+    throw err;
+  }
+  const cleaned = rawEmail.trim().slice(0, 120);
+  if (cleaned && !SETTINGS_EMAIL_RE.test(cleaned)) {
+    const err = new Error("Please enter a valid contact email address.");
+    err.status = 400;
+    throw err;
+  }
+  return cleaned;
+}
+
+function validateContactPhoneInput(rawPhone, currentPhone) {
+  if (rawPhone === undefined) return currentPhone;
+  if (typeof rawPhone !== "string") {
+    const err = new Error("Contact phone must be a valid phone number.");
+    err.status = 400;
+    throw err;
+  }
+  const cleaned = rawPhone.trim().slice(0, 30);
+  const digits = cleaned.replace(/\D/g, "");
+  if (cleaned && (!SETTINGS_PHONE_RE.test(cleaned) || digits.length < 7 || digits.length > 15)) {
+    const err = new Error("Please enter a valid contact phone number (7–15 digits).");
+    err.status = 400;
+    throw err;
+  }
+  return cleaned;
+}
+
 export async function updateSiteSettingsRecord(rawBody = {}) {
   const current = await getSiteSettingsRecord();
   const update = {
@@ -156,14 +192,8 @@ export async function updateSiteSettingsRecord(rawBody = {}) {
     sponsorPages: Array.isArray(rawBody.sponsorPages)
       ? sanitizeSponsorPages(rawBody.sponsorPages, current.sponsorPages)
       : current.sponsorPages,
-    contactPhone:
-      typeof rawBody.contactPhone === "string"
-        ? rawBody.contactPhone.trim().slice(0, 30)
-        : current.contactPhone,
-    contactEmail:
-      typeof rawBody.contactEmail === "string"
-        ? rawBody.contactEmail.trim().slice(0, 120)
-        : current.contactEmail,
+    contactPhone: validateContactPhoneInput(rawBody.contactPhone, current.contactPhone),
+    contactEmail: validateContactEmailInput(rawBody.contactEmail, current.contactEmail),
     officeAddress:
       typeof rawBody.officeAddress === "string"
         ? rawBody.officeAddress.trim().slice(0, 240)

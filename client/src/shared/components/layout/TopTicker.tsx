@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { tickerSettings } from "../../../config/siteSettings";
 import { getEvents } from "../../../services/eventsService";
 import { getNews } from "../../../services/newsService";
-import { getHomeContent } from "../../../services/siteContentService";
+import { getHomeContent, getPublicSiteSettings } from "../../../services/siteContentService";
 import type { EventItem, NewsItem } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { formatDate, formatDateRange } from "../../utils/dates";
@@ -24,14 +24,17 @@ type TickerEntry =
 export function TopTicker() {
   const [activeNotice, setActiveNotice] = useState<ActiveNoticeModal>(null);
   const { data } = useAsyncData(async () => {
-    const [newsItems, events, homeData] = await Promise.all([
+    const [newsItems, events, homeData, siteSettings] = await Promise.all([
       getNews(),
       getEvents(),
       getHomeContent(),
+      getPublicSiteSettings(),
     ]);
-    return { newsItems, events, tickerFallback: homeData.tickerFallback };
+    return { newsItems, events, tickerFallback: homeData.tickerFallback, siteSettings };
   });
 
+  const tickerEnabled = data?.siteSettings.tickerEnabled ?? tickerSettings.enabled;
+  const tickerLabel = data?.siteSettings.tickerLabel || tickerSettings.label;
   const selectedNews = selectNoticeNews(data?.newsItems ?? [], tickerSettings.defaultNewsCount);
   const selectedEvents = selectNoticeEvents(data?.events ?? [], tickerSettings.defaultEventsCount);
   const fallback = data?.tickerFallback;
@@ -63,9 +66,9 @@ export function TopTicker() {
   return (
     <>
       <div className="top" aria-label="District notices bar">
-        {tickerSettings.enabled && tickerEntries.length > 0 ? (
+        {tickerEnabled && tickerEntries.length > 0 ? (
           <div className="wrap ticker-bar">
-            <span className="ticker-badge">{tickerSettings.label}</span>
+            <span className="ticker-badge">{tickerLabel}</span>
             <div className="ticker-viewport">
               <div className="ticker-track">
                 {[0, 1].map((copy) => (

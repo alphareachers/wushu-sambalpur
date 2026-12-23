@@ -1,5 +1,5 @@
 import type { EventItem, NewsItem, NoticeDisplayMode } from "../../types";
-import { sortByDateDesc } from "./dates";
+import { getEventStatus, sortByDateDesc } from "./dates";
 
 export function getNoticeMode(item: { noticeDisplay?: NoticeDisplayMode }): NoticeDisplayMode {
   return item.noticeDisplay === "show" || item.noticeDisplay === "hide"
@@ -42,10 +42,10 @@ export function selectNoticeNews(items: readonly NewsItem[], limit = 3): NewsIte
  */
 export function sortEventsForNotices(items: readonly EventItem[]): EventItem[] {
   const upcoming = items
-    .filter((event) => event.status === "upcoming")
+    .filter((event) => getEventStatus(event) === "upcoming")
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
   const past = items
-    .filter((event) => event.status !== "upcoming")
+    .filter((event) => getEventStatus(event) !== "upcoming")
     .sort((a, b) => b.startDate.localeCompare(a.startDate));
   return [...upcoming, ...past];
 }

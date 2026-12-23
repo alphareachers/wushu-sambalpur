@@ -162,6 +162,12 @@ function normalizeNews(raw, id) {
   };
 }
 
+export function computeEventStatus(event, todayIso = new Date().toISOString().slice(0, 10)) {
+  const effectiveEnd = cleanText(event?.endDate, 20) || cleanText(event?.startDate, 20);
+  if (!effectiveEnd) return "upcoming";
+  return effectiveEnd >= todayIso ? "upcoming" : "past";
+}
+
 function normalizeEvent(raw, id) {
   const title = cleanText(raw.title, 180);
   const category = cleanText(raw.category, 60) || "Camps";
@@ -176,15 +182,12 @@ function normalizeEvent(raw, id) {
   if (endDate && (!isValidIsoDate(endDate) || endDate < startDate)) {
     throw new Error("End date must be valid and on or after start date.");
   }
-  const today = new Date().toISOString().slice(0, 10);
-  const status = (endDate || startDate) >= today ? "upcoming" : "past";
   const image = normalizeImage(raw.image, title);
   const noticeDisplay = normalizeNoticeDisplay(raw.noticeDisplay);
   return {
     id,
     title,
     category,
-    status,
     registration: Boolean(raw.registration),
     startDate,
     ...(endDate ? { endDate } : {}),

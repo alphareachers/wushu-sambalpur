@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { events } from "../data";
-import { news } from "../data";
+import { events, news } from "../data";
+import { getEventStatus } from "../shared/utils/dates";
 import { selectNoticeEvents, selectNoticeNews } from "../shared/utils/notices";
 
 describe("notice section selection", () => {
@@ -13,9 +13,9 @@ describe("notice section selection", () => {
 
     const selectedEvents = selectNoticeEvents(events, 3);
     expect(selectedEvents).toHaveLength(Math.min(3, events.length));
-    const upcomingCount = events.filter((e) => e.status === "upcoming").length;
+    const upcomingCount = events.filter((e) => getEventStatus(e) === "upcoming").length;
     if (upcomingCount >= 3) {
-      expect(selectedEvents.every((e) => e.status === "upcoming")).toBe(true);
+      expect(selectedEvents.every((e) => getEventStatus(e) === "upcoming")).toBe(true);
     }
   });
 
@@ -29,10 +29,10 @@ describe("notice section selection", () => {
     expect(new Set(selectedNews.map((n) => n.id)).size).toBe(selectedNews.length);
 
     const customEvents = events.map((ev) =>
-      ev.status === "past" ? { ...ev, noticeDisplay: "show" as const } : ev,
+      getEventStatus(ev) === "past" ? { ...ev, noticeDisplay: "show" as const } : ev,
     );
     const selectedEvents = selectNoticeEvents(customEvents, 3);
-    expect(selectedEvents.some((ev) => ev.status === "past")).toBe(true);
+    expect(selectedEvents.some((ev) => getEventStatus(ev) === "past")).toBe(true);
   });
 
   it("excludes hidden notice items and fills top 3 from remaining eligible records", () => {
@@ -44,5 +44,18 @@ describe("notice section selection", () => {
     const updated = selectNoticeNews(customNews, 3);
     expect(updated.some((item) => item.id === hiddenId)).toBe(false);
     expect(updated).toHaveLength(3);
+  });
+
+  it("computes upcoming vs past dynamically from endDate and startDate", () => {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yesterdayIso = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
+
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowIso = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${String(tomorrow.getDate()).padStart(2, "0")}`;
+
+    expect(getEventStatus({ startDate: yesterdayIso, endDate: yesterdayIso })).toBe("past");
+    expect(getEventStatus({ startDate: yesterdayIso, endDate: tomorrowIso })).toBe("upcoming");
   });
 });

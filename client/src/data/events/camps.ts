@@ -9,7 +9,6 @@ export const campsEvents: EventItem[] = [
     startDate: "2027-01-12",
     endDate: "2027-01-20",
     venue: "District Indoor Hall, Sambalpur",
-    status: "upcoming",
     summary: "Nine-day intensive conditioning, stance mechanics, and tactical sparring camp.",
     body: "Open to registered Sub-Junior, Junior, and Senior athletes from affiliated Sambalpur dojos. The winter camp focuses on explosive leg power, Taolu landing stability, Sanda ring footwork, and pre-season endurance testing under certified district coaches.",
     image: camp,
