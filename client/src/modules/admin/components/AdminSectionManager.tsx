@@ -78,6 +78,13 @@ export function AdminSectionManager({
     (schema.key === "gallery" && hasPermission(user, "gallery.upload_videos"));
   const canEdit = hasPermission(user, schema.editPermission);
   const canHide = hasPermission(user, schema.hidePermission);
+  const publishPermission =
+    schema.key === "news"
+      ? "news.publish"
+      : schema.key === "events"
+        ? "events.publish"
+        : schema.hidePermission;
+  const canPublish = hasPermission(user, publishPermission);
   const canDelete = hasPermission(user, schema.deletePermission);
   const isNoticeSection = schema.key === "news" || schema.key === "events";
   const canManageNotices = isNoticeSection && hasPermission(user, "notices.manage");
@@ -107,7 +114,10 @@ export function AdminSectionManager({
       setStatusMessage(
         editing
           ? `Updated "${recordHeading(result.item)}" in database.`
-          : `Added "${recordHeading(result.item)}" to database.`,
+          : result.message ||
+              (result.savedAsDraft
+                ? "Saved as draft. Someone with Publish rights must show it."
+                : `Added "${recordHeading(result.item)}" to database.`),
       );
       retry();
     } finally {
@@ -204,6 +214,9 @@ export function AdminSectionManager({
         {filtered.map((item) => {
           const meta = recordMeta(item);
           const isConfirming = confirmDeleteId === item.id;
+          const isDraftItem = Boolean(item.isDraft) || (isNoticeSection && Boolean(item.hidden));
+          const visibilityLabel = isDraftItem ? "Draft" : item.hidden ? "Hidden" : "Live";
+          const canToggleVisibility = item.hidden ? canPublish : canHide;
           return (
             <article
               key={item.id}
@@ -213,7 +226,7 @@ export function AdminSectionManager({
                 <div className="admin-record-title-line">
                   <strong>{recordHeading(item)}</strong>
                   <span className={`portal-badge${item.hidden ? "" : " is-active-status"}`}>
-                    {item.hidden ? "Hidden" : "Live"}
+                    {visibilityLabel}
                   </span>
                   {isNoticeSection && item.noticeDisplay === "show" && (
                     <span className="portal-badge is-active-status">Notice: Pinned</span>
@@ -247,13 +260,13 @@ export function AdminSectionManager({
                     Edit
                   </button>
                 )}
-                {canHide && (
+                {canToggleVisibility && (
                   <button
                     type="button"
                     className="btn outline"
                     onClick={() => handleToggleVisibility(item)}
                   >
-                    {item.hidden ? "Show" : "Hide"}
+                    {item.hidden ? (isNoticeSection ? "Publish" : "Show") : "Hide"}
                   </button>
                 )}
                 {canDelete &&

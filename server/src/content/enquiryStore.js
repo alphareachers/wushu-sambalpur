@@ -115,11 +115,8 @@ export async function listEnquiryRecords() {
 export async function updateEnquiryRecord(id, { status, notes }) {
   if (useMongo()) {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await EnquiryModel.findByIdAndUpdate(
-      id,
-      { status, notes },
-      { new: true },
-    ).lean();
+    const updatePayload = notes !== undefined ? { status, notes } : { status };
+    const updated = await EnquiryModel.findByIdAndUpdate(id, updatePayload, { new: true }).lean();
     if (!updated) return null;
     return {
       ...updated,
@@ -130,7 +127,11 @@ export async function updateEnquiryRecord(id, { status, notes }) {
   assertEnquiryMemoryAllowed();
   const existing = memoryEnquiries.get(id);
   if (!existing) return null;
-  const updated = { ...existing, status, notes };
+  const updated = {
+    ...existing,
+    status,
+    notes: notes !== undefined ? notes : existing.notes,
+  };
   memoryEnquiries.set(id, updated);
   return updated;
 }

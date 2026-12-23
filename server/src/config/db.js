@@ -6,7 +6,8 @@ function normalizeMongoUri(uri) {
 
 export async function connectDB(uri) {
   if (!uri) {
-    throw new Error("MONGODB_URI is missing. Check server/.env");
+    console.error("Missing MONGODB_URI environment configuration.");
+    throw new Error("Database connection is not configured.");
   }
   await mongoose.connect(normalizeMongoUri(uri));
   console.log(`Database connected: ${mongoose.connection.name}`);

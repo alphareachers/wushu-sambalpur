@@ -10,24 +10,20 @@ import {
 import { hasPermission } from "../shared/permissions/permissions";
 
 describe("auth service and admin permissions", () => {
-  it("loads three portal options with only districtAdmin enabled", async () => {
+  it("loads unified sign-in UI content without hardcoded role portals", async () => {
     const content = await getAuthContent();
-    expect(content.portals.map((p) => p.key)).toEqual(["districtAdmin", "editor", "mediaManager"]);
-    expect(content.portals.find((p) => p.key === "districtAdmin")?.enabled).toBe(true);
-    expect(content.portals.find((p) => p.key === "editor")?.enabled).toBe(false);
-    expect(content.portals.find((p) => p.key === "mediaManager")?.enabled).toBe(false);
+    expect(content.loginPage.portalHeading).toBeTruthy();
+    expect(content.modules.length).toBeGreaterThan(0);
   });
 
   it("validates email and password before calling login or recovery endpoints", async () => {
     const badEmail = await loginWithPassword({
-      portal: "districtAdmin",
       email: "invalid-email",
       password: "secret",
     });
     expect(badEmail.ok).toBe(false);
 
     const emptyPassword = await loginWithPassword({
-      portal: "districtAdmin",
       email: "admin@sambalpurwushu.org",
       password: "",
     });

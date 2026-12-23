@@ -1,13 +1,7 @@
 import { env } from "../config/env";
 import { adminImagePresets, adminSectionSchemas, authContent } from "../data";
 import { isValidEmail } from "../shared/utils/security";
-import type {
-  AdminOverviewData,
-  AdminSectionSchema,
-  AuthContentData,
-  AuthUser,
-  LoginPortalKey,
-} from "../types";
+import type { AdminOverviewData, AdminSectionSchema, AuthContentData, AuthUser } from "../types";
 
 export type LoginResult = { ok: true; user: AuthUser } | { ok: false; message: string };
 export type ActionResult = {
@@ -17,26 +11,10 @@ export type ActionResult = {
   requiresRelogin?: boolean;
 };
 
-export type LoginRoleOption = { id: string; name: string; slug: string };
-
 const CSRF_HEADER = { "X-Requested-With": "fetch" } as const;
 
 export async function getAuthContent(): Promise<AuthContentData> {
   return authContent;
-}
-
-export async function getLoginRoles(): Promise<LoginRoleOption[]> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/roles`, {
-      headers: CSRF_HEADER,
-      credentials: "include",
-    });
-    if (!response.ok) return [];
-    const body = (await response.json().catch(() => ({}))) as { roles?: LoginRoleOption[] };
-    return Array.isArray(body.roles) ? body.roles : [];
-  } catch {
-    return [];
-  }
 }
 
 export async function getAdminSectionConfig(): Promise<{
@@ -47,11 +25,8 @@ export async function getAdminSectionConfig(): Promise<{
 }
 
 export async function loginWithPassword(input: {
-  portal?: LoginPortalKey;
-  roleId?: string;
   email: string;
   password: string;
-  rememberMe?: boolean;
 }): Promise<LoginResult> {
   const email = input.email.trim();
   if (!isValidEmail(email)) {
@@ -67,11 +42,8 @@ export async function loginWithPassword(input: {
       headers: { "Content-Type": "application/json", ...CSRF_HEADER },
       credentials: "include",
       body: JSON.stringify({
-        portal: input.portal ?? "districtAdmin",
-        roleId: input.roleId,
         email,
         password: input.password,
-        rememberMe: Boolean(input.rememberMe),
       }),
     });
     const body = (await response.json().catch(() => ({}))) as {
@@ -117,10 +89,7 @@ export async function getGoogleAuthConfig(): Promise<{ enabled: boolean; clientI
   }
 }
 
-export async function loginWithGoogle(input: {
-  credential: string;
-  rememberMe?: boolean;
-}): Promise<LoginResult> {
+export async function loginWithGoogle(input: { credential: string }): Promise<LoginResult> {
   if (!input.credential) {
     return { ok: false, message: "Missing Google sign-in token." };
   }
@@ -131,7 +100,6 @@ export async function loginWithGoogle(input: {
       credentials: "include",
       body: JSON.stringify({
         credential: input.credential,
-        rememberMe: Boolean(input.rememberMe),
       }),
     });
     const body = (await response.json().catch(() => ({}))) as {

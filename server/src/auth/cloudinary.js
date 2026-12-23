@@ -75,9 +75,10 @@ export function buildSignedUploadPayload({ section = "gallery", resourceType = "
 
   const { cloudName, apiKey, apiSecret, folderPrefix } = getCloudinaryConfig();
   if (!cloudName || !apiKey || !apiSecret) {
-    const err = new Error(
-      "Cloudinary upload is not configured yet. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in server/.env.",
+    console.warn(
+      "Cloudinary media upload requested while CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, or CLOUDINARY_API_SECRET is missing.",
     );
+    const err = new Error("Media upload service is not configured yet.");
     err.status = 503;
     throw err;
   }

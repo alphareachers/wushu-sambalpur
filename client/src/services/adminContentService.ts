@@ -5,9 +5,12 @@ import { invalidatePublicSectionCache } from "./contentApiClient";
 export type AdminRecordEnvelope<T = Record<string, unknown>> = T & {
   id: string;
   hidden?: boolean;
+  isDraft?: boolean;
 };
 
-type ApiItemResult<T> = { ok: true; item: AdminRecordEnvelope<T> } | { ok: false; message: string };
+type ApiItemResult<T> =
+  | { ok: true; item: AdminRecordEnvelope<T>; savedAsDraft?: boolean; message?: string }
+  | { ok: false; message: string };
 
 type ApiDeleteResult = { ok: true } | { ok: false; message: string };
 
@@ -50,9 +53,18 @@ export async function createAdminRecord(
     if (!response.ok) {
       return { ok: false, message: await readErrorMessage(response, "Unable to save record.") };
     }
-    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    const body = (await response.json()) as {
+      item: AdminRecordEnvelope;
+      savedAsDraft?: boolean;
+      message?: string;
+    };
     invalidatePublicSectionCache(section);
-    return { ok: true, item: body.item };
+    return {
+      ok: true,
+      item: body.item,
+      savedAsDraft: Boolean(body.savedAsDraft),
+      message: body.message,
+    };
   } catch {
     return { ok: false, message: "Backend server unreachable while saving record." };
   }
@@ -73,9 +85,18 @@ export async function updateAdminRecord(
     if (!response.ok) {
       return { ok: false, message: await readErrorMessage(response, "Unable to update record.") };
     }
-    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    const body = (await response.json()) as {
+      item: AdminRecordEnvelope;
+      savedAsDraft?: boolean;
+      message?: string;
+    };
     invalidatePublicSectionCache(section);
-    return { ok: true, item: body.item };
+    return {
+      ok: true,
+      item: body.item,
+      savedAsDraft: Boolean(body.savedAsDraft),
+      message: body.message,
+    };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating record." };
   }
@@ -99,9 +120,18 @@ export async function setAdminRecordVisibility(
         message: await readErrorMessage(response, "Unable to change record visibility."),
       };
     }
-    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    const body = (await response.json()) as {
+      item: AdminRecordEnvelope;
+      savedAsDraft?: boolean;
+      message?: string;
+    };
     invalidatePublicSectionCache(section);
-    return { ok: true, item: body.item };
+    return {
+      ok: true,
+      item: body.item,
+      savedAsDraft: Boolean(body.savedAsDraft),
+      message: body.message,
+    };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating visibility." };
   }
@@ -125,9 +155,18 @@ export async function setAdminRecordNoticeDisplay(
         message: await readErrorMessage(response, "Unable to update notice display."),
       };
     }
-    const body = (await response.json()) as { item: AdminRecordEnvelope };
+    const body = (await response.json()) as {
+      item: AdminRecordEnvelope;
+      savedAsDraft?: boolean;
+      message?: string;
+    };
     invalidatePublicSectionCache(section);
-    return { ok: true, item: body.item };
+    return {
+      ok: true,
+      item: body.item,
+      savedAsDraft: Boolean(body.savedAsDraft),
+      message: body.message,
+    };
   } catch {
     return { ok: false, message: "Backend server unreachable while updating notice display." };
   }
