@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { PERMISSION_CATEGORIES, SUPER_ADMIN_GUARDED_IDS } from "../auth/permissionRegistry.js";
-import { requireAuth, requirePermission, requireSuperAdmin } from "../auth/permissions.js";
+import {
+  canGrant,
+  requireAuth,
+  requirePermission,
+  requireSuperAdmin,
+} from "../auth/permissions.js";
 import {
   listPermissionsWithRoles,
   setRolesForPermission,
@@ -64,8 +69,16 @@ router.put(
       });
       return;
     }
+    if (!canGrant(req.user, [req.params.key])) {
+      res.status(403).json({
+        error: "You cannot assign or remove a permission that you do not hold yourself.",
+      });
+      return;
+    }
     const result = await setRolesForPermission(req.params.key, req.body?.roleIds, {
       preserveSuperAdmin: !req.user.isSuperAdmin,
+      preserveSystemRoles: !req.user.isSuperAdmin,
+      callerRoleId: req.user.isSuperAdmin ? "" : req.user.roleId,
     });
     if (!result.ok) {
       res.status(result.status).json({ error: result.error });

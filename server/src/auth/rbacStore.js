@@ -838,6 +838,7 @@ export async function updateAdminAccount(adminId, { name, email, roleId, isActiv
       if (dup)
         return { ok: false, status: 409, error: "Email is already assigned to another admin." };
     }
+    const emailChanged = nextEmail !== current.email;
     const existingDoc = await AdminModel.findById(current.id);
     existingDoc.name = nextName;
     existingDoc.email = nextEmail;
@@ -848,6 +849,9 @@ export async function updateAdminAccount(adminId, { name, email, roleId, isActiv
         ? "active"
         : "pending_invite"
       : "inactive";
+    if (emailChanged) {
+      existingDoc.tokenVersion = (existingDoc.tokenVersion || 0) + 1;
+    }
     await existingDoc.save();
     return { ok: true, admin: resolveAdminPayload(existingDoc, nextRole), previous: current };
   }
@@ -858,12 +862,16 @@ export async function updateAdminAccount(adminId, { name, email, roleId, isActiv
   ) {
     return { ok: false, status: 409, error: "Email is already assigned to another admin." };
   }
+  const emailChanged = nextEmail !== current.email;
   const doc = memAdmins.get(current.id);
   doc.name = nextName;
   doc.email = nextEmail;
   doc.roleId = nextRole.id;
   doc.isActive = nextActive;
   doc.status = nextActive ? (doc.passwordHash ? "active" : "pending_invite") : "inactive";
+  if (emailChanged) {
+    doc.tokenVersion = (doc.tokenVersion || 0) + 1;
+  }
   doc.updatedAt = new Date();
   return { ok: true, admin: resolveAdminPayload(doc, nextRole), previous: current };
 }
@@ -1131,7 +1139,11 @@ export async function updatePermissionMetadata(key, { name, description }) {
   return { ok: true, permission: { ...base, name: nextName, description: nextDesc } };
 }
 
-export async function setRolesForPermission(key, roleIds, { preserveSuperAdmin = false } = {}) {
+export async function setRolesForPermission(
+  key,
+  roleIds,
+  { preserveSuperAdmin = false, preserveSystemRoles = false, callerRoleId = "" } = {},
+) {
   if (!PERMISSION_MAP.has(key)) {
     return { ok: false, status: 404, error: "Permission identifier not found in registry." };
   }
@@ -1140,7 +1152,7 @@ export async function setRolesForPermission(key, roleIds, { preserveSuperAdmin =
   }
 
   const targetSet = new Set(roleIds.map(String));
-  const roles = await listRoles();
+  const roles = await listRoles({ includeSuperAdmin: !preserveSuperAdmin });
   const changes = [];
 
   for (const role of roles) {
@@ -1154,6 +1166,20 @@ export async function setRolesForPermission(key, roleIds, { preserveSuperAdmin =
         ok: false,
         status: 403,
         error: "Cannot remove permissions from the protected Super Admin role.",
+      };
+    }
+    if (preserveSystemRoles && (role.isSystemRole || role.isSuperAdmin)) {
+      return {
+        ok: false,
+        status: 403,
+        error: "Only Platform Admin can modify protected system roles.",
+      };
+    }
+    if (callerRoleId && String(role.id) === String(callerRoleId)) {
+      return {
+        ok: false,
+        status: 403,
+        error: "You cannot edit the role assigned to your own account.",
       };
     }
 

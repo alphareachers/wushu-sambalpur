@@ -800,6 +800,9 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
               permissions: [
                 "dashboard.view",
                 "audit.view",
+                "news.view",
+                "gallery.view",
+                "gallery.upload_images",
                 "admins.view",
                 "admins.create",
                 "admins.assign_role",
@@ -961,8 +964,14 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
           false,
         );
 
-        // Delegated role assignment on regular permissions succeeds while preserving Super Admin silently
+        // Delegated role assignment on regular permissions succeeds while preserving Super Admin, system roles, and caller's own role
         const customHelperId = (await customByDelegate.json()).item.id;
+        const districtSysRole = delegateRolesList.items.find((r) => r.slug === "district_admin");
+        const preservedRoleIds = [
+          ...(districtSysRole ? [districtSysRole.id] : []),
+          delegatedRole.item.id,
+          customHelperId,
+        ];
         const delegatePermAssign = await fetch(`${baseUrl}/api/admin/permissions/news.view/roles`, {
           method: "PUT",
           headers: {
@@ -970,7 +979,7 @@ test("RBAC Roles, Permissions, Admin Lifecycle & Super Admin Protection", async 
             "X-Requested-With": "fetch",
             Cookie: delegateLogin.cookie,
           },
-          body: JSON.stringify({ roleIds: [customHelperId] }),
+          body: JSON.stringify({ roleIds: preservedRoleIds }),
         });
         assert.equal(delegatePermAssign.status, 200);
 
@@ -1309,5 +1318,262 @@ test("Three-tier hierarchy: District Administrator portal hides IT Super Admin a
         assert.ok(allRoles.some((r) => r.slug === "super_admin"));
         assert.ok(allRoles.some((r) => r.slug === "district_admin"));
       }),
+  );
+});
+
+test("canGrant boundaries block privilege escalation, self-role edits, system-role permission edits, and stronger account takeover", async () => {
+  resetRbacMemoryForTests();
+  resetAuditMemoryForTests();
+  clearAuthRateLimitForTests();
+
+  const itPass = "PlatformIT#2026";
+  const districtPass = "DistrictHead#2026";
+  const sentNotices = [];
+  const originalFetch = globalThis.fetch;
+
+  await withEnv(
+    {
+      SUPER_ADMIN_NAME: "IT Platform Root",
+      SUPER_ADMIN_EMAIL: "it-root@sambalpurwushu.org",
+      SUPER_ADMIN_PASSWORD_HASH: hashPassword(itPass),
+      ADMIN_NAME: "District Administrator",
+      ADMIN_EMAIL: "district@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(districtPass),
+      ADMIN_ROLE: "district_admin",
+      RESEND_API_KEY: "re_test_grant_bounds",
+      RESEND_FROM: "Sambalpur Wushu <no-reply@sambalpurwushu.org>",
+      AUTH_SECRET: "grant-bounds-test-secret-key",
+    },
+    async () => {
+      globalThis.fetch = async (url, init) => {
+        if (String(url).startsWith("https://api.resend.com/emails")) {
+          const payload = JSON.parse(String(init?.body || "{}"));
+          sentNotices.push(payload);
+          return new Response(JSON.stringify({ id: "email-ok" }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+        return originalFetch(url, init);
+      };
+
+      try {
+        await withServer(async (baseUrl) => {
+          const itLogin = await loginAs(baseUrl, "it-root@sambalpurwushu.org", itPass);
+          assert.equal(itLogin.res.status, 200);
+          const districtLogin = await loginAs(baseUrl, "district@sambalpurwushu.org", districtPass);
+          assert.equal(districtLogin.res.status, 200);
+
+          const roles = (
+            await (
+              await fetch(`${baseUrl}/api/admin/roles`, { headers: { Cookie: itLogin.cookie } })
+            ).json()
+          ).items;
+          const districtRole = roles.find((r) => r.slug === "district_admin");
+          assert.ok(districtRole);
+
+          // Create a limited Coordinator role (has user/role/permission rights, NO content/settings/enquiries rights)
+          const coordRes = await fetch(`${baseUrl}/api/admin/roles`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: itLogin.cookie,
+            },
+            body: JSON.stringify({
+              name: "Coordinator",
+              description: "Limited coordinator",
+              permissions: [
+                "dashboard.view",
+                "admins.view",
+                "admins.create",
+                "admins.edit",
+                "admins.assign_role",
+                "roles.view",
+                "roles.create",
+                "roles.edit",
+                "permissions.view",
+                "permissions.assign",
+                "permissions.remove",
+              ],
+              initialAdmin: {
+                name: "Coord User",
+                email: "coord@sambalpurwushu.org",
+                password: "CoordInit#2026",
+                confirmPassword: "CoordInit#2026",
+              },
+            }),
+          });
+          assert.equal(coordRes.status, 201);
+          const coordPayload = await coordRes.json();
+          const coordRole = coordPayload.item;
+
+          // Complete mandatory first-login password change for Coordinator
+          const initCoordLogin = await loginAs(
+            baseUrl,
+            "coord@sambalpurwushu.org",
+            "CoordInit#2026",
+          );
+          assert.equal(initCoordLogin.res.status, 200);
+          const changePassRes = await fetch(`${baseUrl}/api/auth/change-password`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: initCoordLogin.cookie,
+            },
+            body: JSON.stringify({
+              currentPassword: "CoordInit#2026",
+              newPassword: "CoordFinal#2026",
+              confirmPassword: "CoordFinal#2026",
+            }),
+          });
+          assert.equal(changePassRes.status, 200);
+          const coordLogin = await loginAs(baseUrl, "coord@sambalpurwushu.org", "CoordFinal#2026");
+          assert.equal(coordLogin.res.status, 200);
+
+          // 1) Coordinator cannot assign District Administrator (which has news.delete etc. that Coordinator lacks)
+          const assignDistrictOnCreate = await fetch(`${baseUrl}/api/admin/users`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: coordLogin.cookie,
+            },
+            body: JSON.stringify({
+              name: "Escalated User",
+              email: "escalated@sambalpurwushu.org",
+              roleId: districtRole.id,
+              password: "EscPass#2026",
+              confirmPassword: "EscPass#2026",
+            }),
+          });
+          assert.equal(assignDistrictOnCreate.status, 403);
+
+          // Create an equal lower account to test PATCH role escalation as well
+          const helperUserRes = await fetch(`${baseUrl}/api/admin/users`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: coordLogin.cookie,
+            },
+            body: JSON.stringify({
+              name: "Helper User",
+              email: "helper@sambalpurwushu.org",
+              roleId: coordRole.id,
+              password: "HelpPass#2026",
+              confirmPassword: "HelpPass#2026",
+            }),
+          });
+          assert.equal(helperUserRes.status, 201);
+          const helperId = (await helperUserRes.json()).item.id;
+
+          const assignDistrictOnPatch = await fetch(`${baseUrl}/api/admin/users/${helperId}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: coordLogin.cookie,
+            },
+            body: JSON.stringify({ roleId: districtRole.id }),
+          });
+          assert.equal(assignDistrictOnPatch.status, 403);
+
+          // 2) Coordinator cannot create a role with a permission it lacks (e.g. news.delete)
+          const createRoleWithExtra = await fetch(`${baseUrl}/api/admin/roles`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: coordLogin.cookie,
+            },
+            body: JSON.stringify({
+              name: "Rogue News Role",
+              permissions: ["dashboard.view", "news.delete"],
+              initialAdmin: {
+                name: "Rogue Staff",
+                email: "rogue@sambalpurwushu.org",
+                password: "RoguePass#2026",
+                confirmPassword: "RoguePass#2026",
+              },
+            }),
+          });
+          assert.equal(createRoleWithExtra.status, 403);
+
+          // 3) Non-Super Admin cannot add a permission to (or edit) its own role
+          const selfRoleEdit = await fetch(`${baseUrl}/api/admin/roles/${coordRole.id}`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: coordLogin.cookie,
+            },
+            body: JSON.stringify({
+              permissions: [...coordRole.permissions, "news.delete"],
+            }),
+          });
+          assert.equal(selfRoleEdit.status, 403);
+
+          // 4) District Administrator cannot change a system role through PUT /api/admin/permissions/:key/roles
+          const stripDistrictViaPerm = await fetch(
+            `${baseUrl}/api/admin/permissions/news.view/roles`,
+            {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "fetch",
+                Cookie: districtLogin.cookie,
+              },
+              body: JSON.stringify({ roleIds: [] }),
+            },
+          );
+          assert.equal(stripDistrictViaPerm.status, 403);
+
+          // 5) Fix 2: Coordinator cannot edit District Head's email to take over their account
+          const takeoverAttempt = await fetch(
+            `${baseUrl}/api/admin/users/${districtLogin.user.id}`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "fetch",
+                Cookie: coordLogin.cookie,
+              },
+              body: JSON.stringify({ email: "attacker-owned@sambalpurwushu.org" }),
+            },
+          );
+          assert.equal(takeoverAttempt.status, 403);
+
+          // Also verify Super Admin changing District Head email invalidates District Head session & notifies old address
+          const legalEmailChange = await fetch(
+            `${baseUrl}/api/admin/users/${districtLogin.user.id}`,
+            {
+              method: "PATCH",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Requested-With": "fetch",
+                Cookie: itLogin.cookie,
+              },
+              body: JSON.stringify({ email: "district-updated@sambalpurwushu.org" }),
+            },
+          );
+          assert.equal(legalEmailChange.status, 200);
+          const oldSessionAfterEmailChange = await fetch(`${baseUrl}/api/auth/me`, {
+            headers: { Cookie: districtLogin.cookie },
+          });
+          assert.equal(oldSessionAfterEmailChange.status, 401);
+          assert.ok(
+            sentNotices.some((msg) =>
+              Array.isArray(msg.to)
+                ? msg.to.includes("district@sambalpurwushu.org")
+                : msg.to === "district@sambalpurwushu.org",
+            ),
+          );
+        });
+      } finally {
+        globalThis.fetch = originalFetch;
+      }
+    },
   );
 });

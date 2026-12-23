@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { recordAuditEvent } from "../auth/auditLogger.js";
-import { isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
+import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
 import { generateSecureToken, hashPassword, validateDirectPassword } from "../auth/passwords.js";
-import { hasPermission, requireAuth, requirePermission } from "../auth/permissions.js";
+import { canGrant, hasPermission, requireAuth, requirePermission } from "../auth/permissions.js";
 import {
   createAdminAccount,
   deleteAdminAccount,
@@ -92,6 +92,12 @@ router.post(
       });
       return;
     }
+    if (!canGrant(req.user, requestedRole.permissions)) {
+      res.status(403).json({
+        error: "You cannot assign a role containing permissions that you do not hold yourself.",
+      });
+      return;
+    }
 
     let passwordHash = null;
     if (useDirectPassword) {
@@ -166,6 +172,12 @@ router.post(
       res.status(403).json({ error: "Only Platform Admin can manage Platform Admin invites." });
       return;
     }
+    if (!canGrant(req.user, target.permissions)) {
+      res.status(403).json({
+        error: "You cannot manage an account whose role holds permissions you do not have.",
+      });
+      return;
+    }
     if (target.status === "active") {
       res.status(400).json({ error: "This administrator account is already active." });
       return;
@@ -217,6 +229,12 @@ router.patch(
       });
       return;
     }
+    if (existing.id !== req.user.id && !canGrant(req.user, existing.permissions)) {
+      res.status(403).json({
+        error: "You cannot modify an account whose role contains permissions you do not hold.",
+      });
+      return;
+    }
 
     if (wantsRoleChange) {
       if (!hasPermission(req.user, "admins.assign_role")) {
@@ -235,6 +253,12 @@ router.patch(
       if (nextRole.isSuperAdmin && !req.user.isSuperAdmin) {
         res.status(403).json({
           error: "Only Platform Admin (Super Admin) can assign the Platform Admin role.",
+        });
+        return;
+      }
+      if (!canGrant(req.user, nextRole.permissions)) {
+        res.status(403).json({
+          error: "You cannot assign a role containing permissions that you do not hold yourself.",
         });
         return;
       }
@@ -273,6 +297,23 @@ router.patch(
       return;
     }
 
+    const emailWasChanged = updated.previous.email !== updated.admin.email;
+    if (emailWasChanged && isMailerConfigured()) {
+      try {
+        await sendAuthEmail({
+          to: updated.previous.email,
+          subject: "Sambalpur Wushu District Association — Sign-in Email Updated",
+          text: `Hello ${updated.previous.name},\n\nThe sign-in email for your ${updated.admin.roleName} account was changed from ${updated.previous.email} to ${updated.admin.email} by ${req.user.name}. Active sessions were signed out for security. Contact the administrator immediately if you did not authorize this change.`,
+          html: `<p>Hello ${escapeHtml(updated.previous.name)},</p><p>The sign-in email for your <strong>${escapeHtml(updated.admin.roleName)}</strong> account was changed from <code>${escapeHtml(updated.previous.email)}</code> to <code>${escapeHtml(updated.admin.email)}</code> by ${escapeHtml(req.user.name)}.</p><p>All active sessions have been signed out for security. Contact the administrator immediately if you did not authorize this change.</p>`,
+        });
+      } catch (err) {
+        console.warn(
+          "Email-change security alert delivery failed:",
+          err instanceof Error ? err.message : "unknown",
+        );
+      }
+    }
+
     const auditAction = wantsRoleChange
       ? "admin.role_changed"
       : wantsActiveToggle
@@ -307,6 +348,12 @@ router.delete(
     if (target?.isSuperAdmin && !req.user.isSuperAdmin) {
       res.status(403).json({
         error: "Only Platform Admin (Super Admin) can delete a Platform Admin account.",
+      });
+      return;
+    }
+    if (target && !canGrant(req.user, target.permissions)) {
+      res.status(403).json({
+        error: "You cannot delete an account whose role holds permissions you do not have.",
       });
       return;
     }

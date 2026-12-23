@@ -18,6 +18,13 @@ export function hasPermission(user, permission) {
   return user.permissions.includes(permission);
 }
 
+export function canGrant(actor, permissionIds) {
+  if (!actor || !Array.isArray(actor.permissions)) return false;
+  if (actor.isSuperAdmin) return true;
+  const list = Array.isArray(permissionIds) ? permissionIds : [permissionIds];
+  return list.every((id) => typeof id === "string" && actor.permissions.includes(id));
+}
+
 export function denyIfMustChangePassword(req, res, targetLabel = "password_change_required") {
   if (!req.user?.mustChangePassword) return false;
   void recordAuditEvent({
