@@ -14,6 +14,15 @@ const MAX_ACTIVE_MEMORY = 5000;
 const revokedMemorySessions = new Map();
 const activeMemorySessions = new Map();
 
+function assertTokenDbOrTest() {
+  if (mongoose.connection.readyState === 1) return;
+  if (process.env.NODE_ENV !== "test") {
+    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+    err.status = 503;
+    throw err;
+  }
+}
+
 export function getSessionInactivityMs() {
   const raw = Number(process.env.SESSION_INACTIVITY_MS);
   if (Number.isFinite(raw) && raw > 0) return raw;
@@ -46,6 +55,7 @@ function pruneActiveMemory(nowMs = Date.now()) {
 }
 
 export async function registerActiveSession(sid, adminId, expSeconds, nowMs = Date.now()) {
+  assertTokenDbOrTest();
   if (!sid || typeof sid !== "string") return;
   const expiresAtMs =
     (typeof expSeconds === "number" ? expSeconds : Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS) *
@@ -77,6 +87,7 @@ export async function registerActiveSession(sid, adminId, expSeconds, nowMs = Da
 }
 
 export async function validateAndTouchSession(payload, nowMs = Date.now()) {
+  assertTokenDbOrTest();
   const sid = payload?.sid;
   const inactivityMs = getSessionInactivityMs();
   if (!sid || typeof sid !== "string") {
@@ -130,6 +141,7 @@ export async function validateAndTouchSession(payload, nowMs = Date.now()) {
 }
 
 export async function revokeSessionId(sid, expSeconds) {
+  assertTokenDbOrTest();
   if (!sid || typeof sid !== "string") return;
   activeMemorySessions.delete(sid);
   const expMs =
@@ -152,6 +164,7 @@ export async function revokeSessionId(sid, expSeconds) {
 }
 
 export async function isSessionRevoked(sid) {
+  assertTokenDbOrTest();
   if (!sid || typeof sid !== "string") return false;
   const memExp = revokedMemorySessions.get(sid);
   if (memExp !== undefined) {

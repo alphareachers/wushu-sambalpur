@@ -9,6 +9,15 @@ function useMongo() {
   return mongoose.connection.readyState === 1;
 }
 
+function assertAuditDbOrTest() {
+  if (useMongo()) return;
+  if (process.env.NODE_ENV !== "test") {
+    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+    err.status = 503;
+    throw err;
+  }
+}
+
 export function sanitizeAuditMetadata(value, depth = 0) {
   if (depth > 3 || value == null) return null;
   if (typeof value === "string") return value.slice(0, 300);
@@ -60,6 +69,10 @@ export async function recordAuditEvent({
     // Non-blocking audit persistence in degraded mode
   }
 
+  if (process.env.NODE_ENV !== "test") {
+    return null;
+  }
+
   const memEntry = {
     id: `audit-${memorySeq++}`,
     ...entry,
@@ -76,6 +89,7 @@ export async function listAuditLogs({
   search = "",
   limit = 100,
 } = {}) {
+  assertAuditDbOrTest();
   const safeLimit = Math.min(200, Math.max(1, Number(limit) || 100));
   if (useMongo()) {
     const query = {};
