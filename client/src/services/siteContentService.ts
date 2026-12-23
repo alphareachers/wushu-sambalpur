@@ -201,8 +201,31 @@ export async function getSponsors(): Promise<SponsorData> {
   };
 }
 
+function buildPhoneHref(phoneDisplay: string, fallbackHref: string): string {
+  const cleaned = phoneDisplay.replace(/[^+\d]/g, "");
+  return cleaned.length >= 7 ? cleaned : fallbackHref;
+}
+
 export async function getSiteContact(): Promise<SiteContactData> {
-  return siteContact;
+  const live = await getPublicSiteSettings();
+  const phoneDisplay = live.contactPhone.trim() || siteContact.phoneDisplay;
+  const email = live.contactEmail.trim() || siteContact.email;
+  const shortAddress = live.officeAddress.trim() || siteContact.shortAddress;
+  const encodedAddr = encodeURIComponent(shortAddress);
+  const customMap = live.officeAddress.trim() && shortAddress !== siteContact.shortAddress;
+  return {
+    ...siteContact,
+    phoneDisplay,
+    phoneHref: buildPhoneHref(phoneDisplay, siteContact.phoneHref),
+    email,
+    shortAddress,
+    ...(customMap
+      ? {
+          mapExternalUrl: `https://maps.google.com/?q=${encodedAddr}`,
+          mapEmbedUrl: `https://maps.google.com/maps?q=${encodedAddr}&t=&z=14&ie=UTF8&iwloc=&output=embed`,
+        }
+      : {}),
+  };
 }
 
 export async function getPrivacyPolicyContent(): Promise<PrivacyPolicyData> {

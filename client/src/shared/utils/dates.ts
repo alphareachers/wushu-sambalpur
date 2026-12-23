@@ -86,6 +86,25 @@ export function formatRecordDate(record: {
   return formatDate(record.date);
 }
 
+/** Format a local Date as `YYYY-MM-DD`. */
+export function toLocalIsoDate(date = new Date()): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Dynamically compute whether an event is upcoming or past based on endDate (or startDate). */
+export function getEventStatus(
+  event: { startDate?: string; endDate?: string },
+  referenceDate = new Date(),
+): "upcoming" | "past" {
+  const todayIso = toLocalIsoDate(referenceDate);
+  const effectiveEnd = (event.endDate || event.startDate || "").trim();
+  if (!effectiveEnd) return "upcoming";
+  return effectiveEnd >= todayIso ? "upcoming" : "past";
+}
+
 /** Return a new array sorted descending by ISO `date` or `startDate`. */
 export function sortByDateDesc<T extends { date?: string; startDate?: string }>(
   items: readonly T[],

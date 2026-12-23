@@ -60,7 +60,7 @@ export type EventItem = {
   id: string;
   title: string;
   category: string;
-  status: "upcoming" | "past";
+  status?: "upcoming" | "past";
   registration?: boolean;
   startDate: string;
   endDate?: string;

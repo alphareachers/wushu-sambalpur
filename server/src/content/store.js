@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { getSectionModel, SECTION_MODELS, SeedMetaModel } from "../models/ContentRecord.js";
 import { INITIAL_SECTION_SEED } from "./seedData.js";
 import {
+  computeEventStatus,
   makeRecordId,
   normalizeNoticeDisplay,
   normalizeSectionPayload,
@@ -50,6 +51,9 @@ function extractCleanItem(doc, includeHidden = false) {
     copy.hidden = Boolean(doc?.hidden);
   } else {
     Reflect.deleteProperty(copy, "hidden");
+  }
+  if (copy.startDate && copy.venue !== undefined) {
+    copy.status = computeEventStatus(copy);
   }
   return copy;
 }
@@ -201,7 +205,11 @@ export async function listPublicSection(section) {
   }
   const cached = publicSectionCache.get(section);
   if (cached && cached.expiresAt > Date.now()) {
-    return structuredClone(cached.items);
+    const items = structuredClone(cached.items);
+    if (section === "events") {
+      return items.map((item) => ({ ...item, status: computeEventStatus(item) }));
+    }
+    return items;
   }
   await ensureSeeded(section);
   const Model = getSectionModel(section);
