@@ -31,7 +31,8 @@ router.patch(
       res.status(400).json({ error: "Invalid enquiry status." });
       return;
     }
-    const notes = typeof req.body?.notes === "string" ? req.body.notes.trim().slice(0, 500) : "";
+    const hasNotes = Object.hasOwn(req.body ?? {}, "notes") && typeof req.body?.notes === "string";
+    const notes = hasNotes ? req.body.notes.trim().slice(0, 500) : undefined;
 
     const updated = await updateEnquiryRecord(req.params.id, { status, notes });
     if (!updated) {

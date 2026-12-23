@@ -114,7 +114,23 @@ export function createApp() {
   app.use("/api/admin/media", adminMediaRouter);
   app.use("/api/admin", adminRouter);
 
+  app.use("/api", (_req, res) => {
+    res.status(404).json({ error: "API endpoint not found." });
+  });
+
   app.use((err, _req, res, _next) => {
+    if (err && typeof err === "object" && "code" in err && err.code === 11000) {
+      res.status(409).json({ error: "A record with these unique details already exists." });
+      return;
+    }
+    if (err instanceof Error && err.name === "ValidationError") {
+      res.status(400).json({ error: "Please check the submitted fields and try again." });
+      return;
+    }
+    if (err instanceof Error && err.name === "CastError") {
+      res.status(400).json({ error: "Invalid record identifier." });
+      return;
+    }
     const status = typeof err?.status === "number" ? err.status : 500;
     const safeMessage =
       status < 500

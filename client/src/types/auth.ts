@@ -2,18 +2,6 @@ import type { Permission } from "../shared/permissions/permissions";
 
 export type { Permission };
 
-export type LoginPortalKey = "districtAdmin" | "editor" | "mediaManager";
-
-export interface LoginPortalOption {
-  id: string;
-  key: LoginPortalKey;
-  title: string;
-  subtitle: string;
-  badge: string;
-  enabled: boolean;
-  unavailableNote?: string;
-}
-
 export interface AuthUser {
   id: string;
   name: string;
@@ -228,7 +216,6 @@ export interface AuthContentData {
     emailPlaceholder: string;
     passwordLabel: string;
     passwordPlaceholder: string;
-    rememberMeLabel: string;
     forgotPasswordLabel: string;
     forgotPasswordHelp: string;
     submitLabel: string;
@@ -250,6 +237,5 @@ export interface AuthContentData {
     permissionsHeading: string;
     visitPageLabel: string;
   };
-  portals: readonly LoginPortalOption[];
   modules: readonly AdminModuleSpec[];
 }

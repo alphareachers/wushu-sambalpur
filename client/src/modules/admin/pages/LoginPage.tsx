@@ -37,7 +37,6 @@ export function LoginPage() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const [showForgotForm, setShowForgotForm] = useState(false);
@@ -80,7 +79,6 @@ export function LoginPage() {
       const result = await loginWithPassword({
         email,
         password,
-        rememberMe,
       });
       if (!result.ok) {
         setFormError(result.message);
@@ -347,14 +345,6 @@ export function LoginPage() {
             </div>
 
             <div className="login-utility-row">
-              <label className="remember-check">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                <span>{content.loginPage.rememberMeLabel}</span>
-              </label>
               <button
                 type="button"
                 className="forgot-link-btn"
@@ -383,7 +373,6 @@ export function LoginPage() {
             {googleConfig.enabled && (
               <GoogleSignInButton
                 clientId={googleConfig.clientId}
-                rememberMe={rememberMe}
                 disabled={submitting}
                 onSuccess={() => navigate(routePath("admin"))}
                 onError={(msg) => setFormError(msg)}

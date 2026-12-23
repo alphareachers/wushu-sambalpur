@@ -20,10 +20,10 @@ const router = Router();
 
 async function dispatchInviteEmail(admin, rawToken) {
   if (!isMailerConfigured()) {
+    console.warn("Invite email skipped: email provider credentials are not configured.");
     return {
       sent: false,
-      notice:
-        "SMTP email is not configured on the server (server/.env). Configure SMTP_* credentials to deliver activation emails.",
+      notice: "Account created, but email delivery is currently unavailable.",
     };
   }
   const clientOrigin = (process.env.CLIENT_URL || "http://localhost:5174").replace(/\/+$/, "");
@@ -32,7 +32,7 @@ async function dispatchInviteEmail(admin, rawToken) {
     to: admin.email,
     subject: "Sambalpur Wushu District Association — Admin Account Activation",
     text: `Hello ${admin.name},\n\nYou have been invited as ${admin.roleName} on the Sambalpur Wushu District Association portal.\nSet your password and activate your account using this single-use link (valid for 48 hours):\n${inviteUrl}`,
-    html: `<p>Hello ${admin.name},</p><p>You have been invited as <strong>${admin.roleName}</strong> on the Sambalpur Wushu District Association portal.</p><p><a href="${inviteUrl}">Activate Admin Account</a></p>`,
+    html: `<p>Hello ${escapeHtml(admin.name)},</p><p>You have been invited as <strong>${escapeHtml(admin.roleName)}</strong> on the Sambalpur Wushu District Association portal.</p><p><a href="${inviteUrl}">Activate Admin Account</a></p>`,
   });
   return { sent: true, notice: "Activation link sent to the administrator email address." };
 }
@@ -183,8 +183,9 @@ router.post(
       return;
     }
     if (!isMailerConfigured()) {
+      console.warn("Resend invite skipped: email provider is not configured.");
       res.status(503).json({
-        error: "SMTP email service is not configured on the server (server/.env).",
+        error: "Email delivery service is currently unavailable.",
       });
       return;
     }

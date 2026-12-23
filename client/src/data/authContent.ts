@@ -11,7 +11,6 @@ export const authContent: AuthContentData = {
     emailPlaceholder: "e.g. admin@sambalpurwushu.org",
     passwordLabel: "Password",
     passwordPlaceholder: "••••••••••",
-    rememberMeLabel: "Remember me",
     forgotPasswordLabel: "Forgot password?",
     forgotPasswordHelp: "Enter your registered email to receive a recovery code.",
     submitLabel: "Login",
@@ -33,37 +32,6 @@ export const authContent: AuthContentData = {
     permissionsHeading: "Assigned Permissions",
     visitPageLabel: "View Live Page",
   },
-  portals: [
-    {
-      id: "portal-district-admin",
-      key: "districtAdmin",
-      title: "District Admin",
-      subtitle:
-        "Full district oversight across news publishing, camps & events, dojos, media, users, settings, and audit.",
-      badge: "Active",
-      enabled: true,
-    },
-    {
-      id: "portal-editor",
-      key: "editor",
-      title: "Content Editor",
-      subtitle: "Draft news dispatches, camps & event schedules, and dojo listings.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Content Editor login opens in a future update. Only the District Admin section is active right now.",
-    },
-    {
-      id: "portal-media-manager",
-      key: "mediaManager",
-      title: "Media Manager",
-      subtitle: "Upload camp photography, gallery albums, and district media assets.",
-      badge: "Coming Soon",
-      enabled: false,
-      unavailableNote:
-        "Media Manager login opens in a future update. Only the District Admin section is active right now.",
-    },
-  ],
   modules: [
     {
       id: "mod-profile",

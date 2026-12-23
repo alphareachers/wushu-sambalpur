@@ -13,8 +13,6 @@ export type {
   AuthContentData,
   AuthUser,
   EnquiryStatsSummary,
-  LoginPortalKey,
-  LoginPortalOption,
   MedalStatsSummary,
   Permission,
   PublicSiteSettingsData,

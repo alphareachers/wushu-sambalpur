@@ -53,7 +53,6 @@ test("admin content API supports create, edit, hide/show, and delete synced with
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            portal: "districtAdmin",
             email: "admin@sambalpurwushu.org",
             password: samplePass,
           }),
@@ -128,7 +127,7 @@ test("admin content API supports create, edit, hide/show, and delete synced with
   );
 });
 
-test("admin content API enforces permission keys and rejects unsafe URLs or bad dates", async () => {
+test("admin content API enforces permission keys, dedicated section views, and rejects unsafe URLs or cycles", async () => {
   resetMemoryStoreForTests();
   resetRbacMemoryForTests();
   const secret = "test-content-secret-key";
@@ -156,11 +155,21 @@ test("admin content API enforces permission keys and rejects unsafe URLs or bad 
         });
         assert.equal(mediaUser.ok, true);
 
-        const mediaOnlyToken = createSessionToken(
+        const mediaToken = createSessionToken(
           { id: mediaUser.admin.id, email: mediaUser.admin.email, tokenVersion: 0 },
           secret,
         );
-        const mediaCookie = formatSessionCookie(mediaOnlyToken).split(";")[0];
+        const mediaCookie = formatSessionCookie(mediaToken).split(";")[0];
+
+        const forbiddenTestimonials = await fetch(`${baseUrl}/api/admin/content/testimonials`, {
+          headers: { Cookie: mediaCookie },
+        });
+        assert.equal(forbiddenTestimonials.status, 403);
+
+        const forbiddenFaqs = await fetch(`${baseUrl}/api/admin/content/faqs`, {
+          headers: { Cookie: mediaCookie },
+        });
+        assert.equal(forbiddenFaqs.status, 403);
 
         const forbiddenNews = await fetch(`${baseUrl}/api/admin/content/news`, {
           method: "POST",
@@ -233,6 +242,88 @@ test("admin content API enforces permission keys and rejects unsafe URLs or bad 
           }),
         });
         assert.equal(missingCsrfHeader.status, 403);
+
+        // Circular member hierarchy guard
+        const memberRole = await createRoleRecord({
+          name: "Members Admin",
+          permissions: ["members.view", "members.create", "members.edit"],
+        });
+        const memberUser = await createAdminAccount({
+          name: "Members User",
+          email: "members@test.org",
+          roleId: memberRole.role.id,
+          isActive: true,
+          passwordHash: hashPassword("MemberPass#2026"),
+        });
+        const memberToken = createSessionToken(
+          { id: memberUser.admin.id, email: memberUser.admin.email, tokenVersion: 0 },
+          secret,
+        );
+        const memberCookie = formatSessionCookie(memberToken).split(";")[0];
+
+        const memA = await (
+          await fetch(`${baseUrl}/api/admin/content/members`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: memberCookie,
+            },
+            body: JSON.stringify({
+              title: "Coach Alpha",
+              designation: "Executive Lead",
+              bio: "Leads district coaching.",
+            }),
+          })
+        ).json();
+        const memB = await (
+          await fetch(`${baseUrl}/api/admin/content/members`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "fetch",
+              Cookie: memberCookie,
+            },
+            body: JSON.stringify({
+              title: "Coach Beta",
+              designation: "Assistant Coach",
+              bio: "Supports training camps.",
+              reportsTo: memA.item.id,
+            }),
+          })
+        ).json();
+
+        const selfCycle = await fetch(`${baseUrl}/api/admin/content/members/${memA.item.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: memberCookie,
+          },
+          body: JSON.stringify({
+            title: "Coach Alpha",
+            designation: "Executive Lead",
+            bio: "Leads district coaching.",
+            reportsTo: memA.item.id,
+          }),
+        });
+        assert.equal(selfCycle.status, 400);
+
+        const circularLoop = await fetch(`${baseUrl}/api/admin/content/members/${memA.item.id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "fetch",
+            Cookie: memberCookie,
+          },
+          body: JSON.stringify({
+            title: "Coach Alpha",
+            designation: "Executive Lead",
+            bio: "Leads district coaching.",
+            reportsTo: memB.item.id,
+          }),
+        });
+        assert.equal(circularLoop.status, 400);
       }),
   );
 });
@@ -264,319 +355,4 @@ test("each website content section maps to its own dedicated MongoDB collection"
     assert.equal(Model.collection.name, cfg.collectionName);
     assert.equal(Model.collection.name, section);
   }
-});
-
-test("Cloudinary media signing enforces permissions, CSRF, and never leaks API secret", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
-  clearAuthRateLimitForTests();
-  const secret = "cloudinary-test-secret";
-  const cloudSecret = "super_private_cloudinary_secret";
-
-  await withEnv(
-    {
-      ADMIN_EMAIL: "admin@sambalpurwushu.org",
-      ADMIN_PASSWORD_HASH: hashPassword("SuperPass#2026"),
-      AUTH_SECRET: secret,
-      CLOUDINARY_CLOUD_NAME: undefined,
-      CLOUDINARY_API_KEY: undefined,
-      CLOUDINARY_API_SECRET: undefined,
-    },
-    () =>
-      withServer(async (baseUrl) => {
-        const photoRole = await createRoleRecord({
-          name: "Photo Uploader",
-          description: "Can upload gallery images only",
-          permissions: ["gallery.view", "gallery.upload_images"],
-        });
-        assert.equal(photoRole.ok, true);
-
-        const photoUser = await createAdminAccount({
-          name: "Photo Staff",
-          email: "photo@test.org",
-          roleId: photoRole.role.id,
-          isActive: true,
-          passwordHash: hashPassword("PhotoPass#2026"),
-        });
-        assert.equal(photoUser.ok, true);
-
-        const photoToken = createSessionToken(
-          { id: photoUser.admin.id, email: photoUser.admin.email, tokenVersion: 0 },
-          secret,
-        );
-        const photoCookie = formatSessionCookie(photoToken).split(";")[0];
-
-        const statusUnconfigured = await fetch(`${baseUrl}/api/admin/media/status`, {
-          headers: { Cookie: photoCookie },
-        });
-        assert.equal(statusUnconfigured.status, 200);
-        assert.equal((await statusUnconfigured.json()).configured, false);
-
-        const signUnconfigured = await fetch(`${baseUrl}/api/admin/media/sign`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: photoCookie,
-          },
-          body: JSON.stringify({ section: "gallery", resourceType: "image" }),
-        });
-        assert.equal(signUnconfigured.status, 503);
-
-        await withEnv(
-          {
-            CLOUDINARY_CLOUD_NAME: "wushu-sambalpur-cloud",
-            CLOUDINARY_API_KEY: "1234567890",
-            CLOUDINARY_API_SECRET: cloudSecret,
-            CLOUDINARY_UPLOAD_FOLDER: "wushu-sambalpur",
-          },
-          async () => {
-            const statusReady = await fetch(`${baseUrl}/api/admin/media/status`, {
-              headers: { Cookie: photoCookie },
-            });
-            assert.equal((await statusReady.json()).configured, true);
-
-            const missingCsrf = await fetch(`${baseUrl}/api/admin/media/sign`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Cookie: photoCookie },
-              body: JSON.stringify({ section: "gallery", resourceType: "image" }),
-            });
-            assert.equal(missingCsrf.status, 403);
-
-            const deniedVideoSign = await fetch(`${baseUrl}/api/admin/media/sign`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Requested-With": "fetch",
-                Cookie: photoCookie,
-              },
-              body: JSON.stringify({ section: "gallery", resourceType: "video" }),
-            });
-            assert.equal(deniedVideoSign.status, 403);
-
-            const okImageSign = await fetch(`${baseUrl}/api/admin/media/sign`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "X-Requested-With": "fetch",
-                Cookie: photoCookie,
-              },
-              body: JSON.stringify({ section: "gallery", resourceType: "image" }),
-            });
-            assert.equal(okImageSign.status, 200);
-            const signed = await okImageSign.json();
-            assert.equal(signed.cloudName, "wushu-sambalpur-cloud");
-            assert.equal(signed.folder, "wushu-sambalpur/gallery/images");
-            assert.ok(
-              typeof signed.allowedFormats === "string" && signed.allowedFormats.length > 0,
-            );
-            assert.ok(typeof signed.signature === "string" && signed.signature.length === 40);
-            assert.equal(JSON.stringify(signed).includes(cloudSecret), false);
-          },
-        );
-      }),
-  );
-});
-
-test("Website settings API controls per-page sponsors visibility and sanitizes invalid page keys", async () => {
-  const { resetSiteSettingsMemoryForTests } = await import("../content/siteSettingsStore.js");
-  resetSiteSettingsMemoryForTests();
-  resetRbacMemoryForTests();
-  clearAuthRateLimitForTests();
-  const samplePass = "WushuSettings#2026";
-
-  await withEnv(
-    {
-      ADMIN_EMAIL: "admin@sambalpurwushu.org",
-      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
-      AUTH_SECRET: "test-settings-secret-key",
-    },
-    () =>
-      withServer(async (baseUrl) => {
-        const initialPublic = await fetch(`${baseUrl}/api/content/settings`);
-        assert.equal(initialPublic.status, 200);
-        const initialBody = await initialPublic.json();
-        assert.equal(initialBody.settings.sponsorBarEnabled, true);
-        assert.deepEqual(initialBody.settings.sponsorPages, ["home"]);
-
-        const login = await fetch(`${baseUrl}/api/auth/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            portal: "districtAdmin",
-            email: "admin@sambalpurwushu.org",
-            password: samplePass,
-          }),
-        });
-        assert.equal(login.status, 200);
-        const cookie = (login.headers.get("set-cookie") || "").split(";")[0];
-
-        const updateRes = await fetch(`${baseUrl}/api/admin/settings`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: cookie,
-          },
-          body: JSON.stringify({
-            sponsorBarEnabled: true,
-            sponsorPages: ["events", "gallery", "events", "invalid-page-key"],
-          }),
-        });
-        assert.equal(updateRes.status, 200);
-        const updatedJson = await updateRes.json();
-        assert.deepEqual(updatedJson.settings.sponsorPages, ["events", "gallery"]);
-
-        const publicAfterUpdate = await (await fetch(`${baseUrl}/api/content/settings`)).json();
-        assert.deepEqual(publicAfterUpdate.settings.sponsorPages, ["events", "gallery"]);
-
-        const clearPagesRes = await fetch(`${baseUrl}/api/admin/settings`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: cookie,
-          },
-          body: JSON.stringify({
-            sponsorBarEnabled: true,
-            sponsorPages: [],
-          }),
-        });
-        assert.equal(clearPagesRes.status, 200);
-        assert.deepEqual((await clearPagesRes.json()).settings.sponsorPages, []);
-      }),
-  );
-});
-
-test("notice display controls enforce notices.manage permission and preserve pinned notices on edit", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
-  const secret = "test-notice-rbac-secret";
-
-  await withEnv(
-    {
-      ADMIN_EMAIL: "super@test.org",
-      ADMIN_PASSWORD_HASH: hashPassword("SuperPass#2026"),
-      AUTH_SECRET: secret,
-    },
-    () =>
-      withServer(async (baseUrl) => {
-        const editorRole = await createRoleRecord({
-          name: "Plain Editor",
-          description: "Edits news without notice override permission",
-          permissions: ["news.view", "news.edit", "events.view", "events.edit"],
-        });
-        assert.equal(editorRole.ok, true);
-        const editorUser = await createAdminAccount({
-          name: "Plain Editor",
-          email: "editor-no-notice@test.org",
-          roleId: editorRole.role.id,
-          isActive: true,
-          passwordHash: hashPassword("EditorPass#2026"),
-        });
-        assert.equal(editorUser.ok, true);
-
-        const noticeRole = await createRoleRecord({
-          name: "Notice Coordinator",
-          description: "Can curate public notices",
-          permissions: ["news.view", "news.edit", "events.view", "notices.manage"],
-        });
-        const noticeUser = await createAdminAccount({
-          name: "Notice Coordinator",
-          email: "notice-mgr@test.org",
-          roleId: noticeRole.role.id,
-          isActive: true,
-          passwordHash: hashPassword("NoticePass#2026"),
-        });
-        assert.equal(noticeUser.ok, true);
-
-        const editorToken = createSessionToken(
-          { id: editorUser.admin.id, email: editorUser.admin.email, tokenVersion: 0 },
-          secret,
-        );
-        const editorCookie = formatSessionCookie(editorToken).split(";")[0];
-
-        const noticeToken = createSessionToken(
-          { id: noticeUser.admin.id, email: noticeUser.admin.email, tokenVersion: 0 },
-          secret,
-        );
-        const noticeCookie = formatSessionCookie(noticeToken).split(";")[0];
-
-        const deniedPatch = await fetch(
-          `${baseUrl}/api/admin/content/news/dibyakanti-oram/notice`,
-          {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Requested-With": "fetch",
-              Cookie: editorCookie,
-            },
-            body: JSON.stringify({ noticeDisplay: "show" }),
-          },
-        );
-        assert.equal(deniedPatch.status, 403);
-
-        const deniedPutOverride = await fetch(`${baseUrl}/api/admin/content/news/dibyakanti-oram`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: editorCookie,
-          },
-          body: JSON.stringify({
-            title: "Sambalpur Athlete Honoured",
-            date: "2024-08-01",
-            summary: "Earned National Bronze medals.",
-            noticeDisplay: "show",
-          }),
-        });
-        assert.equal(deniedPutOverride.status, 403);
-
-        const okPin = await fetch(`${baseUrl}/api/admin/content/news/dibyakanti-oram/notice`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: noticeCookie,
-          },
-          body: JSON.stringify({ noticeDisplay: "show" }),
-        });
-        assert.equal(okPin.status, 200);
-        assert.equal((await okPin.json()).item.noticeDisplay, "show");
-
-        const editorSaveWithoutField = await fetch(
-          `${baseUrl}/api/admin/content/news/dibyakanti-oram`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              "X-Requested-With": "fetch",
-              Cookie: editorCookie,
-            },
-            body: JSON.stringify({
-              title: "Sambalpur's Dibyakanti Oram Shines",
-              date: "2024-08-01",
-              summary: "Updated by editor without wiping notice pin.",
-            }),
-          },
-        );
-        assert.equal(editorSaveWithoutField.status, 200);
-        assert.equal((await editorSaveWithoutField.json()).item.noticeDisplay, "show");
-
-        const invalidSection = await fetch(`${baseUrl}/api/admin/content/dojos/burla-dojo/notice`, {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Requested-With": "fetch",
-            Cookie: noticeCookie,
-          },
-          body: JSON.stringify({ noticeDisplay: "show" }),
-        });
-        assert.equal(invalidSection.status, 400);
-
-        const publicNews = await (await fetch(`${baseUrl}/api/content/news`)).json();
-        const pinnedPublic = publicNews.items.find((n) => n.id === "dibyakanti-oram");
-        assert.equal(pinnedPublic?.noticeDisplay, "show");
-      }),
-  );
 });

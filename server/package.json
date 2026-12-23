@@ -10,8 +10,9 @@
     "lint": "oxlint src",
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
+    "check:size": "node scripts/check-file-size.mjs",
     "test": "node scripts/run-tests.mjs",
-    "ci": "npm run lint && npm run format:check && npm test"
+    "ci": "npm run lint && npm run format:check && npm run check:size && npm test"
   },
   "keywords": [],
   "author": "",

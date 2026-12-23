@@ -129,33 +129,6 @@ export function requirePermission(permission) {
   };
 }
 
-export function requireRole(expectedRole) {
-  return (req, res, next) => {
-    if (!req.user) {
-      res.status(401).json({ error: "Authentication required." });
-      return;
-    }
-    if (denyIfMustChangePassword(req, res, `role:${expectedRole}`)) return;
-    if (req.user.roleSlug !== expectedRole && req.user.roleId !== expectedRole) {
-      void recordAuditEvent({
-        actor: req.user,
-        action: "auth.permission_denied",
-        targetType: "security",
-        targetId: String(expectedRole),
-        targetLabel: `role:${expectedRole}`,
-        metadata: {
-          method: req.method,
-          path: req.originalUrl,
-          roleName: req.user.roleName,
-        },
-      });
-      res.status(403).json({ error: "Insufficient role access for this action." });
-      return;
-    }
-    next();
-  };
-}
-
 export function requireSuperAdmin(req, res, next) {
   if (!req.user) {
     res.status(401).json({ error: "Authentication required." });

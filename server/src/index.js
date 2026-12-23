@@ -15,6 +15,14 @@ if (process.env.NODE_ENV === "production") {
   }
 }
 
+if (process.env.NODE_ENV !== "test") {
+  const authSecret = String(process.env.AUTH_SECRET || "").trim();
+  if (authSecret.length < 32) {
+    console.error("AUTH_SECRET must be set to at least 32 characters before starting the server.");
+    process.exit(1);
+  }
+}
+
 connectDB(process.env.MONGODB_URI)
   .then(() => Promise.all([ensureBootstrapped(), migrateLegacyContentCollections()]))
   .then(() => {

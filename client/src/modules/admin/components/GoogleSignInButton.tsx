@@ -63,29 +63,25 @@ function loadGoogleIdentityScript(): Promise<void> {
 
 export function GoogleSignInButton({
   clientId,
-  rememberMe,
   disabled,
   onSuccess,
   onError,
 }: {
   clientId: string;
-  rememberMe: boolean;
   disabled?: boolean;
   onSuccess: () => void;
   onError: (message: string) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const rememberRef = useRef(rememberMe);
   const onSuccessRef = useRef(onSuccess);
   const onErrorRef = useRef(onError);
   const [scriptReady, setScriptReady] = useState(false);
   const [scriptError, setScriptError] = useState("");
 
   useEffect(() => {
-    rememberRef.current = rememberMe;
     onSuccessRef.current = onSuccess;
     onErrorRef.current = onError;
-  }, [rememberMe, onSuccess, onError]);
+  }, [onSuccess, onError]);
 
   useEffect(() => {
     if (!clientId) return;
@@ -109,7 +105,6 @@ export function GoogleSignInButton({
             }
             const loginResult = await loginWithGoogle({
               credential: res.credential,
-              rememberMe: rememberRef.current,
             });
             if (!loginResult.ok) {
               onErrorRef.current(loginResult.message);

@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_ROLE_PERMISSIONS,
-  hasPermission,
-  visitorSubject,
-} from "../shared/permissions/permissions";
+import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 
 describe("permission-based access control", () => {
   it("grants visitor public view and enquiry submission only", () => {
@@ -19,21 +15,21 @@ describe("permission-based access control", () => {
     expect(hasPermission(undefined, "public.view")).toBe(false);
   });
 
-  it("maps editor, media manager, and admin permissions cleanly", () => {
-    const media = { permissions: DEFAULT_ROLE_PERMISSIONS.mediaManager };
-    const editor = { permissions: DEFAULT_ROLE_PERMISSIONS.editor };
-    const admin = { permissions: DEFAULT_ROLE_PERMISSIONS.districtAdmin };
+  it("evaluates granular role permissions and Super Admin bypass cleanly", () => {
+    const media = {
+      permissions: ["gallery.view", "gallery.upload_images", "gallery.upload_videos"] as const,
+    };
+    const editor = { permissions: ["news.view", "news.create", "news.edit"] as const };
+    const testimonialsViewer = { permissions: ["testimonials.view"] as const };
+    const superAdmin = { permissions: [] as const, isSuperAdmin: true };
 
     expect(hasPermission(media, "gallery.upload_images")).toBe(true);
     expect(hasPermission(media, "gallery.upload_videos")).toBe(true);
     expect(hasPermission(media, "news.publish")).toBe(false);
     expect(hasPermission(editor, "news.create")).toBe(true);
     expect(hasPermission(editor, "roles.edit")).toBe(false);
-    expect(hasPermission(editor, "notices.manage")).toBe(false);
-    expect(hasPermission(admin, "admins.create")).toBe(true);
-    expect(hasPermission(admin, "roles.create")).toBe(true);
-    expect(hasPermission(admin, "permissions.assign")).toBe(true);
-    expect(hasPermission(admin, "audit.view")).toBe(true);
-    expect(hasPermission(admin, "notices.manage")).toBe(true);
+    expect(hasPermission(testimonialsViewer, "testimonials.view")).toBe(true);
+    expect(hasPermission(testimonialsViewer, "recognitions.view")).toBe(false);
+    expect(hasPermission(superAdmin, "roles.create")).toBe(true);
   });
 });

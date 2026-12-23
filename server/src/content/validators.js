@@ -55,14 +55,14 @@ export const SECTION_PERMISSIONS = {
     delete: "recognitions.delete",
   },
   testimonials: {
-    view: "recognitions.view",
+    view: "testimonials.view",
     create: "testimonials.manage",
     edit: "testimonials.manage",
     hide: "testimonials.manage",
     delete: "testimonials.manage",
   },
   faqs: {
-    view: "recognitions.view",
+    view: "faqs.view",
     create: "faqs.manage",
     edit: "faqs.manage",
     hide: "faqs.manage",
