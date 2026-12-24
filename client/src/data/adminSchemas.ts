@@ -151,6 +151,7 @@ export const adminSectionSchemas: readonly AdminSectionSchema[] = [
       { key: "designation", label: "Designation", type: "text", required: true, maxLength: 100 },
       { key: "reportsTo", label: "Tree Parent (Optional)", type: "reportsTo" },
       { key: "bio", label: "Individual Role", type: "textarea", required: true, maxLength: 500 },
+      { key: "image", label: "Member Photo (Optional)", type: "image" },
     ],
   },
   {
