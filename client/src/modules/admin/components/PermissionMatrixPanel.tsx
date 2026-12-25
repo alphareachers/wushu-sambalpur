@@ -6,7 +6,7 @@ import {
   updatePermissionMeta,
 } from "../../../services/rbacService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import type { AuthUser, RbacRole, RegistryPermission } from "../../../types";
 
@@ -21,10 +21,15 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
     loading,
     error: loadError,
     retry,
-  } = useAsyncData(async () => {
-    const [permData, roles] = await Promise.all([listRegistryPermissions(), listRoles()]);
-    return { categories: permData.categories, permissions: permData.items, roles };
-  });
+    setData,
+  } = useAsyncData(
+    async () => {
+      const [permData, roles] = await Promise.all([listRegistryPermissions(), listRoles()]);
+      return { categories: permData.categories, permissions: permData.items, roles };
+    },
+    [],
+    { keepPrevious: true },
+  );
 
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -87,9 +92,27 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
     setActionError(null);
     try {
       await setPermissionRoles(assignTarget.id, selectedRoleIds);
+      const nextRoleSummaries = (data?.roles ?? [])
+        .filter(
+          (role) =>
+            selectedRoleIds.includes(role.id) ||
+            (role.isSuperAdmin && assignTarget.roles.some((ar) => ar.id === role.id)),
+        )
+        .map((role) => ({ id: role.id, name: role.name, isSuperAdmin: role.isSuperAdmin }));
+      setData((prev) =>
+        prev
+          ? {
+              ...prev,
+              permissions: replaceById(prev.permissions, {
+                ...assignTarget,
+                roleCount: nextRoleSummaries.length,
+                roles: nextRoleSummaries,
+              }),
+            }
+          : prev,
+      );
       setNotice(`Updated role assignments for "${assignTarget.id}".`);
       setAssignTarget(null);
-      retry();
       await onRbacChanged();
     } catch (err) {
       setActionError(
@@ -106,13 +129,15 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
     setSaving(true);
     setActionError(null);
     try {
-      await updatePermissionMeta(metaTarget.id, {
+      const updated = await updatePermissionMeta(metaTarget.id, {
         name: metaName.trim(),
         description: metaDesc.trim(),
       });
+      setData((prev) =>
+        prev ? { ...prev, permissions: replaceById(prev.permissions, updated) } : prev,
+      );
       setNotice(`Updated label and description for "${metaTarget.id}".`);
       setMetaTarget(null);
-      retry();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to save permission metadata.");
     } finally {
@@ -120,8 +145,11 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
     }
   }
 
-  if (loading || loadError || !data) {
+  if (!data && (loading || loadError)) {
     return <AsyncStatus loading={loading} error={loadError} onRetry={retry} />;
+  }
+  if (!data) {
+    return <AsyncStatus loading={false} error={loadError} onRetry={retry} />;
   }
 
   return (

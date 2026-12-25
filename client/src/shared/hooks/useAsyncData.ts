@@ -5,11 +5,27 @@ export type AsyncDataState<T> = {
   loading: boolean;
   error: Error | null;
   retry: () => void;
+  setData: (updater: T | ((prev: T | undefined) => T | undefined)) => void;
 };
+
+/** Replaces only the matching item by `id`, keeping every sibling reference untouched. */
+export function replaceById<T extends { id: string }>(items: readonly T[], updated: T): T[] {
+  return items.map((item) => (item.id === updated.id ? updated : item));
+}
+
+/** Prepends a newly created item without mutating existing item references. */
+export function prependItem<T>(items: readonly T[], created: T): T[] {
+  return [created, ...items];
+}
+
+/** Removes only the matching item by `id`, preserving all sibling item references. */
+export function removeById<T extends { id: string }>(items: readonly T[], id: string): T[] {
+  return items.filter((item) => item.id !== id);
+}
 
 /**
  * Loads async service data with cancellation handling, derived loading state,
- * error reporting, and retry support.
+ * targeted in-place updates (`setData`), error reporting, and retry support.
  */
 export function useAsyncData<T>(
   loader: () => Promise<T>,
@@ -67,11 +83,22 @@ export function useAsyncData<T>(
     setAttempt((n) => n + 1);
   }, []);
 
+  const setData = useCallback((updater: T | ((prev: T | undefined) => T | undefined)) => {
+    setSettled((prev) => {
+      const nextData =
+        typeof updater === "function"
+          ? (updater as (current: T | undefined) => T | undefined)(prev.data)
+          : updater;
+      return { ...prev, data: nextData, error: null };
+    });
+  }, []);
+
   const isCurrent = settled.token === requestToken;
   return {
     data: isCurrent || options.keepPrevious ? settled.data : undefined,
     loading: !isCurrent,
     error: isCurrent ? settled.error : null,
     retry,
+    setData,
   };
 }

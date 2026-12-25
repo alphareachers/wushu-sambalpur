@@ -7,13 +7,17 @@ import {
   updateRole,
 } from "../../../services/rbacService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import {
+  prependItem,
+  removeById,
+  replaceById,
+  useAsyncData,
+} from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
-import { formatDate } from "../../../shared/utils/dates";
-import { groupPermissionsByModule } from "../../../shared/utils/permissionGroups";
 import type { AuthUser, Permission, RbacRole } from "../../../types";
 import CredentialFields from "./CredentialFields";
 import PermissionPickerGrid from "./PermissionPickerGrid";
+import { RoleCardGrid } from "./RoleCardGrid";
 
 export interface RoleManagerPanelProps {
   user: AuthUser;
@@ -26,10 +30,15 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
     loading,
     error: loadError,
     retry,
-  } = useAsyncData(async () => {
-    const [roles, permData] = await Promise.all([listRoles(), listRegistryPermissions()]);
-    return { roles, categories: permData.categories, registry: permData.items };
-  });
+    setData,
+  } = useAsyncData(
+    async () => {
+      const [roles, permData] = await Promise.all([listRoles(), listRegistryPermissions()]);
+      return { roles, categories: permData.categories, registry: permData.items };
+    },
+    [],
+    { keepPrevious: true },
+  );
 
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -103,6 +112,9 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
             confirmPassword: loginConfirmPassword,
           },
         });
+        setData((prev) =>
+          prev ? { ...prev, roles: prependItem(prev.roles, created.item) } : prev,
+        );
         setNotice(
           `Created role "${created.item.name}" and login account for ${created.createdAdmin?.email ?? loginEmail.trim()}. They must change this initial password before accessing their dashboard.`,
         );
@@ -112,10 +124,10 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
           description: roleDesc.trim(),
           permissions: selectedPerms,
         });
+        setData((prev) => (prev ? { ...prev, roles: replaceById(prev.roles, updated) } : prev));
         setNotice(`Updated "${updated.name}" and propagated permissions to assigned admins.`);
       }
       setMode("closed");
-      retry();
       await onRbacChanged();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to save role.");
@@ -144,9 +156,9 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
     setNotice(null);
     try {
       await deleteRole(role.id);
+      setData((prev) => (prev ? { ...prev, roles: removeById(prev.roles, role.id) } : prev));
       setConfirmDeleteRole(null);
       setNotice(`Deleted role "${role.name}".`);
-      retry();
       await onRbacChanged();
     } catch (err) {
       setConfirmDeleteRole(null);
@@ -154,8 +166,11 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
     }
   }
 
-  if (loading || loadError || !data) {
+  if (!data && (loading || loadError)) {
     return <AsyncStatus loading={loading} error={loadError} onRetry={retry} />;
+  }
+  if (!data) {
+    return <AsyncStatus loading={false} error={loadError} onRetry={retry} />;
   }
 
   return (
@@ -308,90 +323,15 @@ export default function RoleManagerPanel({ user, onRbacChanged }: RoleManagerPan
         </form>
       )}
 
-      <div className="rbac-roles-grid">
-        {data.roles.map((role) => {
-          const totalRegistry = Math.max(1, data.registry.length);
-          const pct = Math.round((role.permissions.length / totalRegistry) * 100);
-          const groups = groupPermissionsByModule(role.permissions);
-          return (
-            <article key={role.id} className="glass-card rbac-role-card">
-              <div className="rbac-section-head">
-                <div className="rbac-role-title-block">
-                  <h4>{role.name}</h4>
-                  <p className="section-sub">{role.description || "Custom association role."}</p>
-                </div>
-                <span className={`tag-chip${role.isSystemRole ? " rbac-system-chip" : ""}`}>
-                  {role.isSuperAdmin ? "IT Platform" : role.isSystemRole ? "System" : "Custom"}
-                </span>
-              </div>
-
-              <div className="rbac-role-metrics">
-                <div>
-                  <span>Admins</span>
-                  <strong>{role.assignedCount}</strong>
-                </div>
-                <div>
-                  <span>Permissions</span>
-                  <strong>
-                    {role.permissions.length}/{data.registry.length}
-                  </strong>
-                </div>
-                <div>
-                  <span>Modules</span>
-                  <strong>{groups.length}</strong>
-                </div>
-                <div>
-                  <span>Created</span>
-                  <strong>{role.createdAt ? formatDate(role.createdAt.slice(0, 10)) : "—"}</strong>
-                </div>
-              </div>
-
-              <div className="dash-kpi-meter" aria-hidden="true">
-                <span style={{ width: `${pct}%` }} />
-              </div>
-
-              <div className="admin-permissions-pills">
-                {groups.slice(0, 5).map((grp) => (
-                  <span key={grp.key} className="tag-chip">
-                    {grp.label} ({grp.items.length})
-                  </span>
-                ))}
-                {groups.length > 5 && (
-                  <span className="tag-chip">+{groups.length - 5} more modules</span>
-                )}
-              </div>
-
-              <div className="rbac-actions-cell">
-                <button
-                  type="button"
-                  className="btn outline btn-sm"
-                  onClick={() => openRoleModal(role, "view")}
-                >
-                  View Permissions
-                </button>
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="btn outline btn-sm"
-                    onClick={() => openRoleModal(role, "edit")}
-                  >
-                    Edit Role
-                  </button>
-                )}
-                {canDelete && !role.isSystemRole && (
-                  <button
-                    type="button"
-                    className="btn outline btn-sm rbac-danger-btn"
-                    onClick={() => requestDelete(role)}
-                  >
-                    Delete
-                  </button>
-                )}
-              </div>
-            </article>
-          );
-        })}
-      </div>
+      <RoleCardGrid
+        roles={data.roles}
+        totalRegistry={data.registry.length}
+        canEdit={canEdit}
+        canDelete={canDelete}
+        onView={(role) => openRoleModal(role, "view")}
+        onEdit={(role) => openRoleModal(role, "edit")}
+        onDelete={requestDelete}
+      />
     </section>
   );
 }

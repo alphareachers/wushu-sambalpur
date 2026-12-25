@@ -5,7 +5,7 @@ import {
   updateAdminEnquiry,
 } from "../../../services/rbacService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { removeById, replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import type { AdminEnquiryItem, AuthUser } from "../../../types";
 
@@ -19,34 +19,45 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
     loading,
     error: loadError,
     retry,
-  } = useAsyncData(() => listAdminEnquiries(), []);
+    setData,
+  } = useAsyncData(() => listAdminEnquiries(), [], { keepPrevious: true });
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const canManage = hasPermission(user, "enquiries.manage");
   const canDelete = hasPermission(user, "enquiries.delete");
 
   async function handleStatusChange(item: AdminEnquiryItem, status: AdminEnquiryItem["status"]) {
     setActionError(null);
+    setBusyId(item.id);
     try {
-      await updateAdminEnquiry(item.id, { status, notes: item.notes });
-      retry();
+      const updated = await updateAdminEnquiry(item.id, { status, notes: item.notes });
+      setData((prev) => (prev ? replaceById(prev, updated) : prev));
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to update enquiry.");
+    } finally {
+      setBusyId(null);
     }
   }
 
   async function handleDelete(item: AdminEnquiryItem) {
     if (!window.confirm(`Delete enquiry from "${item.senderName}"?`)) return;
     setActionError(null);
+    setBusyId(item.id);
     try {
       await deleteAdminEnquiry(item.id);
-      retry();
+      setData((prev) => (prev ? removeById(prev, item.id) : prev));
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to delete enquiry.");
+    } finally {
+      setBusyId(null);
     }
   }
 
-  if (loading || loadError || !items) {
+  if (!items && (loading || loadError)) {
     return <AsyncStatus loading={loading} error={loadError} onRetry={retry} />;
+  }
+  if (!items) {
+    return <AsyncStatus loading={false} error={loadError} onRetry={retry} />;
   }
 
   return (
@@ -105,6 +116,7 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
                     {canManage && (
                       <select
                         value={item.status}
+                        disabled={busyId === item.id}
                         aria-label={`Status for ${item.senderName}`}
                         onChange={(e) =>
                           void handleStatusChange(
@@ -121,6 +133,7 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
                     {canDelete && (
                       <button
                         type="button"
+                        disabled={busyId === item.id}
                         className="btn outline btn-sm rbac-danger-btn"
                         onClick={() => void handleDelete(item)}
                       >

@@ -46,19 +46,23 @@ export function AdminDashboardPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
-  const { data, loading, error, retry } = useAsyncData(async () => {
-    const [content, user, sectionConfig] = await Promise.all([
-      getAuthContent(),
-      getCurrentUser(),
-      getAdminSectionConfig(),
-    ]);
-    const canOverview =
-      user &&
-      !user.mustChangePassword &&
-      (hasPermission(user, "dashboard.view") || hasPermission(user, "audit.view"));
-    const overview = canOverview ? await getAdminOverview() : null;
-    return { content, user, sectionConfig, overview };
-  });
+  const { data, loading, error, retry } = useAsyncData(
+    async () => {
+      const [content, user, sectionConfig] = await Promise.all([
+        getAuthContent(),
+        getCurrentUser(),
+        getAdminSectionConfig(),
+      ]);
+      const canOverview =
+        user &&
+        !user.mustChangePassword &&
+        (hasPermission(user, "dashboard.view") || hasPermission(user, "audit.view"));
+      const overview = canOverview ? await getAdminOverview() : null;
+      return { content, user, sectionConfig, overview };
+    },
+    [],
+    { keepPrevious: true },
+  );
 
   useIdleLogout({
     enabled: Boolean(data?.user),
@@ -74,7 +78,7 @@ export function AdminDashboardPage() {
     },
   });
 
-  if (loading || error || !data) {
+  if (!data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
 
