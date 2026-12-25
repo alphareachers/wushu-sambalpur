@@ -10,7 +10,12 @@ import {
   type AdminRecordEnvelope,
 } from "../../../services/adminContentService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import {
+  prependItem,
+  removeById,
+  replaceById,
+  useAsyncData,
+} from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { getNoticeMode } from "../../../shared/utils/notices";
 import { matchesSearchQuery, routePath } from "../../../shared/utils/routing";
@@ -46,13 +51,14 @@ export function AdminSectionManager({
   schema: AdminSectionSchema;
   imagePresets: readonly ImagePreset[];
 }) {
-  const { data, loading, error, retry } = useAsyncData(
+  const { data, loading, error, retry, setData } = useAsyncData(
     () => listAdminSection(schema.key),
     [schema.key],
   );
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<AdminRecordEnvelope | null | undefined>(undefined);
   const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [actionError, setActionError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -106,6 +112,7 @@ export function AdminSectionManager({
     setSaving(true);
     setActionError("");
     try {
+      const targetId = editing?.id;
       const result = editing
         ? await updateAdminRecord(schema.key, editing.id, payload)
         : await createAdminRecord(schema.key, payload);
@@ -113,16 +120,24 @@ export function AdminSectionManager({
         setActionError(result.message);
         return;
       }
+      setData((prev) => {
+        if (!prev?.ok) return prev;
+        return {
+          ...prev,
+          items: targetId
+            ? replaceById(prev.items, result.item)
+            : prependItem(prev.items, result.item),
+        };
+      });
       setEditing(undefined);
       setStatusMessage(
-        editing
+        targetId
           ? `Updated "${recordHeading(result.item)}" in database.`
           : result.message ||
               (result.savedAsDraft
                 ? "Saved as draft. Someone with Publish rights must show it."
                 : `Added "${recordHeading(result.item)}" to database.`),
       );
-      retry();
     } finally {
       setSaving(false);
     }
@@ -130,49 +145,68 @@ export function AdminSectionManager({
 
   async function handleToggleVisibility(item: AdminRecordEnvelope) {
     setStatusMessage("");
-    const result = await setAdminRecordVisibility(schema.key, item.id, !item.hidden);
-    if (!result.ok) {
-      setStatusMessage(result.message);
-      return;
+    setBusyId(item.id);
+    try {
+      const result = await setAdminRecordVisibility(schema.key, item.id, !item.hidden);
+      if (!result.ok) {
+        setStatusMessage(result.message);
+        return;
+      }
+      setData((prev) =>
+        prev?.ok ? { ...prev, items: replaceById(prev.items, result.item) } : prev,
+      );
+      const label = isTestimonials
+        ? result.item.hidden
+          ? `Hidden "${recordHeading(item)}" from visitor testimonials.`
+          : `Approved and published "${recordHeading(item)}" to visitor testimonials.`
+        : result.item.hidden
+          ? `Hidden "${recordHeading(item)}" from visitor site.`
+          : `Published "${recordHeading(item)}" back to visitor site.`;
+      setStatusMessage(label);
+    } finally {
+      setBusyId(null);
     }
-    const label = isTestimonials
-      ? result.item.hidden
-        ? `Hidden "${recordHeading(item)}" from visitor testimonials.`
-        : `Approved and published "${recordHeading(item)}" to visitor testimonials.`
-      : result.item.hidden
-        ? `Hidden "${recordHeading(item)}" from visitor site.`
-        : `Published "${recordHeading(item)}" back to visitor site.`;
-    setStatusMessage(label);
-    retry();
   }
 
   async function handleDelete(item: AdminRecordEnvelope) {
-    const result = await deleteAdminRecord(schema.key, item.id);
-    setConfirmDeleteId(null);
-    if (!result.ok) {
-      setStatusMessage(result.message);
-      return;
+    setBusyId(item.id);
+    try {
+      const result = await deleteAdminRecord(schema.key, item.id);
+      setConfirmDeleteId(null);
+      if (!result.ok) {
+        setStatusMessage(result.message);
+        return;
+      }
+      setData((prev) => (prev?.ok ? { ...prev, items: removeById(prev.items, item.id) } : prev));
+      setStatusMessage(`Deleted "${recordHeading(item)}" permanently.`);
+    } finally {
+      setBusyId(null);
     }
-    setStatusMessage(`Deleted "${recordHeading(item)}" permanently.`);
-    retry();
   }
 
   async function handleNoticeChange(item: AdminRecordEnvelope, mode: NoticeDisplayMode) {
     if (schema.key !== "news" && schema.key !== "events") return;
     setStatusMessage("");
-    const result = await setAdminRecordNoticeDisplay(schema.key, item.id, mode);
-    if (!result.ok) {
-      setStatusMessage(result.message);
-      return;
+    setBusyId(item.id);
+    try {
+      const result = await setAdminRecordNoticeDisplay(schema.key, item.id, mode);
+      if (!result.ok) {
+        setStatusMessage(result.message);
+        return;
+      }
+      setData((prev) =>
+        prev?.ok ? { ...prev, items: replaceById(prev.items, result.item) } : prev,
+      );
+      const label =
+        mode === "show"
+          ? "pinned to Notices"
+          : mode === "hide"
+            ? "hidden from Notices"
+            : "set to Auto (Top 3)";
+      setStatusMessage(`"${recordHeading(item)}" ${label}.`);
+    } finally {
+      setBusyId(null);
     }
-    const label =
-      mode === "show"
-        ? "pinned to Notices"
-        : mode === "hide"
-          ? "hidden from Notices"
-          : "set to Auto (Top 3)";
-    setStatusMessage(`"${recordHeading(item)}" ${label}.`);
-    retry();
   }
 
   return (
@@ -220,6 +254,7 @@ export function AdminSectionManager({
         {filtered.map((item) => {
           const meta = recordMeta(item);
           const isConfirming = confirmDeleteId === item.id;
+          const isRowBusy = busyId === item.id;
           const isDraftItem = Boolean(item.isDraft) || (isNoticeSection && Boolean(item.hidden));
           const visibilityLabel = isDraftItem ? "Draft" : item.hidden ? "Hidden" : "Live";
           const canToggleVisibility = item.hidden ? canPublish : canHide;
@@ -255,6 +290,7 @@ export function AdminSectionManager({
                     value={getNoticeMode({
                       noticeDisplay: item.noticeDisplay as NoticeDisplayMode | undefined,
                     })}
+                    disabled={isRowBusy}
                     ariaLabel={`Notice visibility for ${recordHeading(item)}`}
                     onChange={(next) => void handleNoticeChange(item, next)}
                   />
@@ -263,6 +299,7 @@ export function AdminSectionManager({
                   <button
                     type="button"
                     className="btn outline"
+                    disabled={isRowBusy}
                     onClick={() => {
                       setActionError("");
                       setEditing(item);
@@ -275,6 +312,7 @@ export function AdminSectionManager({
                   <button
                     type="button"
                     className="btn outline"
+                    disabled={isRowBusy}
                     onClick={() => handleToggleVisibility(item)}
                   >
                     {item.hidden
@@ -292,6 +330,7 @@ export function AdminSectionManager({
                       <button
                         type="button"
                         className="btn primary"
+                        disabled={isRowBusy}
                         onClick={() => handleDelete(item)}
                       >
                         Confirm Delete
@@ -299,6 +338,7 @@ export function AdminSectionManager({
                       <button
                         type="button"
                         className="btn outline"
+                        disabled={isRowBusy}
                         onClick={() => setConfirmDeleteId(null)}
                       >
                         Cancel
@@ -308,6 +348,7 @@ export function AdminSectionManager({
                     <button
                       type="button"
                       className="btn outline"
+                      disabled={isRowBusy}
                       onClick={() => setConfirmDeleteId(item.id)}
                     >
                       Delete

@@ -5,7 +5,7 @@ import {
   type AdminRecordEnvelope,
 } from "../../../services/adminContentService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { selectNoticeEvents, selectNoticeNews, getNoticeMode } from "../../../shared/utils/notices";
 import type { AuthUser, EventItem, NewsItem, NoticeDisplayMode } from "../../../types";
@@ -44,7 +44,7 @@ export function AdminNoticeControls({ user }: { user: AuthUser }) {
   const canViewNews = hasPermission(user, "news.view");
   const canViewEvents = hasPermission(user, "events.view");
 
-  const { data, loading, error, retry } = useAsyncData(async () => {
+  const { data, loading, error, retry, setData } = useAsyncData(async () => {
     if (!canManage) return { news: [], events: [] };
     const [newsRes, eventsRes] = await Promise.all([
       canViewNews ? listAdminSection("news") : Promise.resolve({ ok: true as const, items: [] }),
@@ -84,8 +84,8 @@ export function AdminNoticeControls({ user }: { user: AuthUser }) {
       setFeedback(res.message);
       return;
     }
+    setData((prev) => (prev ? { ...prev, [section]: replaceById(prev[section], res.item) } : prev));
     setFeedback(`Updated notice display for "${String(item.title || item.id)}".`);
-    retry();
   }
 
   return (

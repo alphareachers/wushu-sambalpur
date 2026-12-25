@@ -8,7 +8,12 @@ import {
   updateAdminUser,
 } from "../../../services/rbacService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import {
+  prependItem,
+  removeById,
+  replaceById,
+  useAsyncData,
+} from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { formatDate } from "../../../shared/utils/dates";
 import type { AdminAccount, AuthUser } from "../../../types";
@@ -31,13 +36,18 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     loading,
     error: loadError,
     retry,
-  } = useAsyncData(async () => {
-    const [admins, roles] = await Promise.all([
-      listAdminUsers({ search, roleId: roleFilter, status: statusFilter }),
-      listRoles(),
-    ]);
-    return { admins, roles };
-  }, [search, roleFilter, statusFilter]);
+    setData,
+  } = useAsyncData(
+    async () => {
+      const [admins, roles] = await Promise.all([
+        listAdminUsers({ search, roleId: roleFilter, status: statusFilter }),
+        listRoles(),
+      ]);
+      return { admins, roles };
+    },
+    [search, roleFilter, statusFilter],
+    { keepPrevious: true },
+  );
 
   const [formMode, setFormMode] = useState<"closed" | "create" | "edit">("closed");
   const [editing, setEditing] = useState<AdminAccount | null>(null);
@@ -100,18 +110,19 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
           isActive,
           ...(setupMode === "direct" ? { password, confirmPassword } : {}),
         });
+        setData((prev) => (prev ? { ...prev, admins: prependItem(prev.admins, res.item) } : prev));
         setNotice(res.message);
       } else if (formMode === "edit" && editing) {
-        await updateAdminUser(editing.id, {
+        const updated = await updateAdminUser(editing.id, {
           name: fullName.trim(),
           email: email.trim(),
           roleId: canAssignRole ? roleId : undefined,
           isActive: canDeactivate ? isActive : undefined,
         });
+        setData((prev) => (prev ? { ...prev, admins: replaceById(prev.admins, updated) } : prev));
         setNotice(`Updated administrator account for ${email.trim()}.`);
       }
       setFormMode("closed");
-      retry();
       await onRbacChanged();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to save admin account.");
@@ -124,9 +135,9 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     setActionError(null);
     setNotice(null);
     try {
-      await updateAdminUser(target.id, { isActive: !target.isActive });
+      const updated = await updateAdminUser(target.id, { isActive: !target.isActive });
+      setData((prev) => (prev ? { ...prev, admins: replaceById(prev.admins, updated) } : prev));
       setNotice(`${target.email} has been ${target.isActive ? "deactivated" : "activated"}.`);
-      retry();
       await onRbacChanged();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to change status.");
@@ -152,8 +163,8 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     }
     try {
       await deleteAdminUser(target.id);
+      setData((prev) => (prev ? { ...prev, admins: removeById(prev.admins, target.id) } : prev));
       setNotice(`Deleted administrator account "${target.email}".`);
-      retry();
       await onRbacChanged();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : "Failed to delete admin.");
@@ -250,7 +261,7 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
         </select>
       </div>
 
-      {loading ? (
+      {!data && loading ? (
         <p className="muted">Loading administrators…</p>
       ) : (
         <div className="rbac-table-wrap">
