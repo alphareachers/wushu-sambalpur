@@ -1,6 +1,6 @@
 /* Testimonials Grid */
 .testimonials-grid {
-  --grid-gap: 24px;
+  --grid-gap: 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -8,15 +8,15 @@
 }
 
 .testimonials-grid > * {
-  flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
+  flex: 0 1 min(340px, calc((100% - 2 * var(--grid-gap)) / 3));
 }
 
 .testimonials-grid[data-count="1"] > * {
-  flex: 0 1 min(540px, 100%);
+  flex: 0 1 min(360px, 100%);
 }
 
 .testimonials-grid[data-count="2"] > * {
-  flex: 0 1 calc((100% - var(--grid-gap)) / 2);
+  flex: 0 1 min(360px, calc((100% - var(--grid-gap)) / 2));
 }
 
 .testimonial-card {
