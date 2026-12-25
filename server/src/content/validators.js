@@ -316,7 +316,18 @@ function normalizeMember(raw, id) {
   if (!title || !designation || !bio)
     throw new Error("Name, designation, and individual role bio are required.");
   if (reportsTo && reportsTo === id) throw new Error("A member cannot report to themselves.");
-  return { id, title, designation, ...(reportsTo ? { reportsTo } : {}), bio };
+  const image = normalizeImage(raw.image, `${title} (${designation})`);
+  if (image && image.kind !== "photo") {
+    throw new Error("Member photo must be an image asset.");
+  }
+  return {
+    id,
+    title,
+    designation,
+    ...(reportsTo ? { reportsTo } : {}),
+    bio,
+    ...(image ? { image } : {}),
+  };
 }
 
 function normalizeRecognition(raw, id) {

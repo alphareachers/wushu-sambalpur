@@ -9,7 +9,9 @@ import {
   updateAdminRecord,
   type AdminRecordEnvelope,
 } from "../../../services/adminContentService";
+import { getImageUrl } from "../../../services/mediaService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
+import { Icon } from "../../../shared/components/ui/Icon";
 import {
   prependItem,
   removeById,
@@ -19,6 +21,7 @@ import {
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { getNoticeMode } from "../../../shared/utils/notices";
 import { matchesSearchQuery, routePath } from "../../../shared/utils/routing";
+import { isSafeUrl } from "../../../shared/utils/security";
 import type { AdminSectionSchema, AuthUser, NoticeDisplayMode } from "../../../types";
 import { NoticeModeSelect } from "./AdminNoticeControls";
 import { AdminRecordForm } from "./AdminRecordForm";
@@ -258,11 +261,24 @@ export function AdminSectionManager({
           const isDraftItem = Boolean(item.isDraft) || (isNoticeSection && Boolean(item.hidden));
           const visibilityLabel = isDraftItem ? "Draft" : item.hidden ? "Hidden" : "Live";
           const canToggleVisibility = item.hidden ? canPublish : canHide;
+          const rawImage = item.image as { src?: string; alt?: string } | undefined;
+          const photoUrl = rawImage?.src ? getImageUrl(rawImage.src) : "";
+          const showMemberThumb = schema.key === "members";
+          const hasMemberPhoto = Boolean(showMemberThumb && photoUrl && isSafeUrl(photoUrl));
           return (
             <article
               key={item.id}
               className={`admin-record-row${item.hidden ? " is-hidden-record" : ""}`}
             >
+              {showMemberThumb && (
+                <div className="member-avatar admin-member-avatar" aria-hidden="true">
+                  {hasMemberPhoto ? (
+                    <img src={photoUrl} alt={rawImage?.alt || recordHeading(item)} loading="lazy" />
+                  ) : (
+                    <Icon kind="person" />
+                  )}
+                </div>
+              )}
               <div className="admin-record-info">
                 <div className="admin-record-title-line">
                   <strong>{recordHeading(item)}</strong>

@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 
-const ALLOWED_SECTIONS = new Set(["news", "events", "gallery", "dojos"]);
+const ALLOWED_SECTIONS = new Set(["news", "events", "gallery", "dojos", "members"]);
 const ALLOWED_RESOURCE_TYPES = new Set(["image", "video"]);
 export const ALLOWED_IMAGE_FORMATS = "jpg,jpeg,png,webp,avif";
 export const ALLOWED_VIDEO_FORMATS = "mp4,webm,mov";

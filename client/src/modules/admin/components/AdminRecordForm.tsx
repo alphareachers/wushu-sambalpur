@@ -2,9 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { createPortal } from "react-dom";
 import type { AdminRecordEnvelope } from "../../../services/adminContentService";
-import { getImageUrl } from "../../../services/mediaService";
 import { getNoticeMode } from "../../../shared/utils/notices";
-import { isSafeUrl } from "../../../shared/utils/security";
 import type {
   AdminSectionSchema,
   GalleryMediaItem,
@@ -12,8 +10,8 @@ import type {
   MedalTier,
   NoticeDisplayMode,
 } from "../../../types";
+import { AdminImageField } from "./AdminImageField";
 import { NoticeModeSelect } from "./AdminNoticeControls";
-import { CloudinaryUploadField } from "./CloudinaryUploadField";
 import { GalleryMediaField } from "./GalleryMediaField";
 
 type ImagePreset = { readonly label: string; readonly value: string };
@@ -231,48 +229,18 @@ export function AdminRecordForm({
             }
 
             if (field.type === "image") {
-              const previewUrl = getImageUrl(String(val));
               return (
-                <div key={field.key} className="admin-image-picker">
-                  <label htmlFor={inputId}>{field.label}</label>
-                  <CloudinaryUploadField
-                    section={schema.key}
-                    resourceType="image"
-                    disabled={saving}
-                    onUploaded={(assets) => {
-                      if (assets[0]?.url) setValue(field.key, assets[0].url);
-                    }}
-                  />
-                  <select
-                    aria-label={`${field.label} preset`}
-                    value={imagePresets.some((p) => p.value === String(val)) ? String(val) : ""}
-                    onChange={(e) => {
-                      if (e.target.value) setValue(field.key, e.target.value);
-                    }}
-                  >
-                    <option value="">Or choose site preset / paste URL below…</option>
-                    {imagePresets.map((preset) => (
-                      <option key={preset.value} value={preset.value}>
-                        {preset.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    id={inputId}
-                    type="text"
-                    value={String(val)}
-                    onChange={(e) => setValue(field.key, e.target.value)}
-                    placeholder="https://res.cloudinary.com/... or sections/arena.webp"
-                  />
-                  {String(val).trim() && isSafeUrl(previewUrl) && (
-                    <img
-                      className="cloudinary-preview-thumb"
-                      src={previewUrl}
-                      alt={String(values.title || field.label)}
-                      loading="lazy"
-                    />
-                  )}
-                </div>
+                <AdminImageField
+                  key={field.key}
+                  inputId={inputId}
+                  section={schema.key}
+                  label={field.label}
+                  value={String(val)}
+                  altFallback={String(values.title || field.label)}
+                  imagePresets={imagePresets}
+                  disabled={saving}
+                  onChange={(next) => setValue(field.key, next)}
+                />
               );
             }
 
