@@ -180,13 +180,16 @@ export const adminSectionSchemas: readonly AdminSectionSchema[] = [
     key: "testimonials",
     label: "Testimonials",
     singularLabel: "Testimonial",
-    description: "Publish stories from Sambalpur athletes, parents, and coaches.",
+    description:
+      "Review visitor-submitted testimonials, approve & publish them to the site, hide live ones, or delete submissions (admin editing is disabled).",
     visitorTarget: "testimonials",
     viewPermission: "testimonials.view",
     createPermission: "testimonials.manage",
     editPermission: "testimonials.manage",
     hidePermission: "testimonials.manage",
     deletePermission: "testimonials.manage",
+    allowCreate: false,
+    allowEdit: false,
     fields: [
       { key: "author", label: "Author Name", type: "text", required: true, maxLength: 120 },
       { key: "role", label: "Author Role", type: "text", required: true, maxLength: 140 },

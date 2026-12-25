@@ -141,6 +141,9 @@ export function AboutPage() {
         <SectionBackdrop src={siteImages.training} lightSrc={siteImages.lightHero} />
         <div className="wrap">
           <TestimonialsSection />
+          <div className="center-cta">
+            <ActionLink to="testimonials">Share Your Testimonial</ActionLink>
+          </div>
         </div>
       </section>
 

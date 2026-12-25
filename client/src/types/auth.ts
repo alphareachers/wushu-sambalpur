@@ -68,6 +68,8 @@ export interface AdminSectionSchema {
   editPermission: Permission;
   hidePermission: Permission;
   deletePermission: Permission;
+  allowCreate?: boolean;
+  allowEdit?: boolean;
   supportsMedals?: boolean;
   fields: readonly AdminFieldSpec[];
 }

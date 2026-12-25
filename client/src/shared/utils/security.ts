@@ -167,3 +167,65 @@ export function validateEnquiryPayload(payload: EnquiryPayload): string | null {
     null
   );
 }
+
+export type TestimonialFieldName = "author" | "role" | "tag" | "quote" | "consentAccepted";
+
+export type TestimonialPayload = {
+  author: string;
+  role: string;
+  tag: string;
+  quote: string;
+  consentAccepted?: boolean;
+};
+
+/** Validates visitor-submitted testimonial fields and DPDP display consent. */
+export function validateTestimonialFields(
+  payload: TestimonialPayload,
+): Partial<Record<TestimonialFieldName, string>> {
+  const errors: Partial<Record<TestimonialFieldName, string>> = {};
+  const author = sanitizeTextInput(payload.author);
+  const role = sanitizeTextInput(payload.role);
+  const tag = sanitizeTextInput(payload.tag);
+  const quote = sanitizeTextInput(payload.quote);
+
+  if (!author) {
+    errors.author = "Please enter your full name.";
+  } else if (author.length < 2 || author.length > 120 || !HAS_LETTER_RE.test(author)) {
+    errors.author = "Name must be 2–120 characters and include letters.";
+  }
+
+  if (!role) {
+    errors.role = "Please enter your role or affiliation (e.g. Taolu Athlete, Parent).";
+  } else if (role.length < 2 || role.length > 140 || !HAS_LETTER_RE.test(role)) {
+    errors.role = "Role must be 2–140 characters and include letters.";
+  }
+
+  if (!tag || tag.length < 2 || tag.length > 60 || !HAS_LETTER_RE.test(tag)) {
+    errors.tag = "Please choose a category.";
+  }
+
+  if (!quote) {
+    errors.quote = "Please write your testimonial.";
+  } else if (quote.length < 15 || quote.length > 800 || !HAS_LETTER_RE.test(quote)) {
+    errors.quote = "Testimonial must be between 15 and 800 characters.";
+  }
+
+  if (payload.consentAccepted !== true) {
+    errors.consentAccepted =
+      "Please accept the Privacy Policy consent before submitting your testimonial.";
+  }
+
+  return errors;
+}
+
+export function validateTestimonialPayload(payload: TestimonialPayload): string | null {
+  const fieldErrors = validateTestimonialFields(payload);
+  return (
+    fieldErrors.author ??
+    fieldErrors.role ??
+    fieldErrors.tag ??
+    fieldErrors.quote ??
+    fieldErrors.consentAccepted ??
+    null
+  );
+}
