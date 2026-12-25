@@ -76,3 +76,25 @@
   font-size: 12px;
   color: var(--glass-muted);
 }
+
+.testimonial-submit-panel {
+  max-width: 680px;
+  margin: 40px auto 0;
+}
+
+.testimonial-submit-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.testimonial-submit-head h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.testimonial-submit-head p {
+  margin: 0;
+  color: var(--glass-muted);
+  font-size: 14px;
+}

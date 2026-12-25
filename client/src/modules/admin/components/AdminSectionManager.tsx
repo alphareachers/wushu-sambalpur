@@ -26,6 +26,7 @@ function recordHeading(item: AdminRecordEnvelope): string {
 
 function recordMeta(item: AdminRecordEnvelope): string {
   const parts = [
+    item.role,
     item.category,
     item.locality,
     item.designation,
@@ -74,9 +75,10 @@ export function AdminSectionManager({
   }
 
   const canCreate =
-    hasPermission(user, schema.createPermission) ||
-    (schema.key === "gallery" && hasPermission(user, "gallery.upload_videos"));
-  const canEdit = hasPermission(user, schema.editPermission);
+    schema.allowCreate !== false &&
+    (hasPermission(user, schema.createPermission) ||
+      (schema.key === "gallery" && hasPermission(user, "gallery.upload_videos")));
+  const canEdit = schema.allowEdit !== false && hasPermission(user, schema.editPermission);
   const canHide = hasPermission(user, schema.hidePermission);
   const publishPermission =
     schema.key === "news"
@@ -87,6 +89,7 @@ export function AdminSectionManager({
   const canPublish = hasPermission(user, publishPermission);
   const canDelete = hasPermission(user, schema.deletePermission);
   const isNoticeSection = schema.key === "news" || schema.key === "events";
+  const isTestimonials = schema.key === "testimonials";
   const canManageNotices = isNoticeSection && hasPermission(user, "notices.manage");
 
   const filtered = data.items.filter((item) =>
@@ -132,11 +135,14 @@ export function AdminSectionManager({
       setStatusMessage(result.message);
       return;
     }
-    setStatusMessage(
-      result.item.hidden
+    const label = isTestimonials
+      ? result.item.hidden
+        ? `Hidden "${recordHeading(item)}" from visitor testimonials.`
+        : `Approved and published "${recordHeading(item)}" to visitor testimonials.`
+      : result.item.hidden
         ? `Hidden "${recordHeading(item)}" from visitor site.`
-        : `Published "${recordHeading(item)}" back to visitor site.`,
-    );
+        : `Published "${recordHeading(item)}" back to visitor site.`;
+    setStatusMessage(label);
     retry();
   }
 
@@ -226,7 +232,9 @@ export function AdminSectionManager({
                 <div className="admin-record-title-line">
                   <strong>{recordHeading(item)}</strong>
                   <span className={`portal-badge${item.hidden ? "" : " is-active-status"}`}>
-                    {visibilityLabel}
+                    {isTestimonials && item.hidden && item.submissionStatus === "pending"
+                      ? "Pending Approval"
+                      : visibilityLabel}
                   </span>
                   {isNoticeSection && item.noticeDisplay === "show" && (
                     <span className="portal-badge is-active-status">Notice: Pinned</span>
@@ -236,6 +244,9 @@ export function AdminSectionManager({
                   )}
                 </div>
                 {meta && <p className="admin-record-meta">{meta}</p>}
+                {isTestimonials && typeof item.quote === "string" && item.quote && (
+                  <p className="admin-record-meta">“{item.quote}”</p>
+                )}
               </div>
 
               <div className="admin-record-actions">
@@ -266,7 +277,13 @@ export function AdminSectionManager({
                     className="btn outline"
                     onClick={() => handleToggleVisibility(item)}
                   >
-                    {item.hidden ? (isNoticeSection ? "Publish" : "Show") : "Hide"}
+                    {item.hidden
+                      ? isNoticeSection
+                        ? "Publish"
+                        : isTestimonials
+                          ? "Approve & Publish"
+                          : "Show"
+                      : "Hide"}
                   </button>
                 )}
                 {canDelete &&

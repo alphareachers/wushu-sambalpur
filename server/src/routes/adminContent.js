@@ -9,6 +9,10 @@ import {
   setSectionItemVisibility,
   updateSectionItem,
 } from "../content/store.js";
+import {
+  annotatePendingTestimonials,
+  clearTestimonialPendingState,
+} from "../content/testimonialStore.js";
 import { NOTICE_DISPLAY_MODES, SECTION_PERMISSIONS } from "../content/validators.js";
 
 const router = Router();
@@ -80,7 +84,9 @@ router.get(
   checkSectionAction("view"),
   wrap(async (req, res) => {
     const items = await listAdminSection(req.params.section);
-    res.json({ items });
+    res.json({
+      items: req.params.section === "testimonials" ? annotatePendingTestimonials(items) : items,
+    });
   }),
 );
 
@@ -104,10 +110,32 @@ function enforceNoticePermission(req, res, required = "notices.manage") {
   return false;
 }
 
+function blockAdminTestimonialMutation(req, res, action) {
+  if (req.params.section !== "testimonials") return false;
+  void recordAuditEvent({
+    actor: req.user,
+    action: "auth.permission_denied",
+    targetType: "security",
+    targetId: `testimonials.${action}`,
+    targetLabel: `testimonials:${action}`,
+    metadata: {
+      method: req.method,
+      path: req.originalUrl,
+      roleName: req.user?.roleName || "",
+    },
+  });
+  res.status(403).json({
+    error:
+      "Visitor testimonials cannot be created or edited by admins. Review submissions and use Approve, Hide, or Delete.",
+  });
+  return true;
+}
+
 router.post(
   "/:section",
   checkSectionAction("create"),
   wrap(async (req, res) => {
+    if (blockAdminTestimonialMutation(req, res, "create")) return;
     const isNoticeSection = req.params.section === "news" || req.params.section === "events";
     if (
       isNoticeSection &&
@@ -155,6 +183,7 @@ router.put(
   "/:section/:id",
   checkSectionAction("edit"),
   wrap(async (req, res) => {
+    if (blockAdminTestimonialMutation(req, res, "edit")) return;
     const isNoticeSection = req.params.section === "news" || req.params.section === "events";
     const hasNoticeField = Boolean(req.body && Object.hasOwn(req.body, "noticeDisplay"));
     const canManageNotices = hasPermission(req.user, "notices.manage");
@@ -202,6 +231,9 @@ router.patch(
     if (updated === undefined) {
       res.status(404).json({ error: "Record not found." });
       return;
+    }
+    if (req.params.section === "testimonials" && !hidden) {
+      await clearTestimonialPendingState(updated.id);
     }
     await recordAuditEvent({
       actor: req.user,

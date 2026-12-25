@@ -1,17 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetEnquiryCooldownForTests, submitEnquiry } from "../services/enquiryService";
 import {
+  resetTestimonialCooldownForTests,
+  submitTestimonial,
+} from "../services/testimonialsService";
+import {
   isSafeUrl,
   isValidEmail,
   isValidPhoneNumber,
   sanitizeIndianPhoneDigits,
   sanitizeTextInput,
   validateEnquiryPayload,
+  validateTestimonialPayload,
 } from "../shared/utils/security";
 
 describe("security & enquiry validation", () => {
   beforeEach(() => {
     resetEnquiryCooldownForTests();
+    resetTestimonialCooldownForTests();
   });
 
   it("allows safe URLs and blocks dangerous schemes", () => {
@@ -164,5 +170,54 @@ describe("security & enquiry validation", () => {
     const afterCooldown = await submitEnquiry(valid, 110_000);
     expect(afterCooldown.ok).toBe(true);
     expect(afterCooldown.message).toContain("sent to the district administration");
+  });
+
+  it("validates visitor testimonial submissions and enforces DPDP consent", async () => {
+    expect(
+      validateTestimonialPayload({
+        author: "Ananya",
+        role: "Taolu Athlete",
+        tag: "Athlete",
+        quote: "Too short.",
+        consentAccepted: true,
+      }),
+    ).toContain("between 15 and 800");
+
+    expect(
+      validateTestimonialPayload({
+        author: "Ananya",
+        role: "Taolu Athlete",
+        tag: "Athlete",
+        quote: "Dedicated coaching and regular conditioning camps every month.",
+        consentAccepted: false,
+      }),
+    ).toContain("Privacy Policy consent");
+
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            ok: true,
+            id: "test-1",
+            message:
+              "Thank you! Your testimonial has been sent for admin approval and will appear publicly once approved.",
+          }),
+          { status: 201, headers: { "Content-Type": "application/json" } },
+        ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const submitted = await submitTestimonial(
+      {
+        author: "Ananya Nayak",
+        role: "Senior Athlete, Burla Dojo",
+        tag: "Athlete",
+        quote: "Dedicated coaching and regular conditioning camps every month.",
+        consentAccepted: true,
+      },
+      200_000,
+    );
+    expect(submitted.ok).toBe(true);
+    expect(submitted.message).toContain("admin approval");
   });
 });
