@@ -2,6 +2,7 @@ import { getHomeContent } from "../../../../services/siteContentService";
 import { getTestimonials } from "../../../../services/testimonialsService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../../shared/components/ui/Icon";
+import { useViewMore, ViewMoreButton } from "../../../../shared/components/ui/ViewMoreControl";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount } from "../../../../shared/utils/routing";
 import type { HomeSectionCopy } from "../../../../types";
@@ -21,10 +22,13 @@ export function TestimonialsSection({
     return { testimonials, sectionHeading: heading ?? homeData?.sections.testimonials };
   }, [showHeading, !!heading]);
 
+  const testimonials = data?.testimonials ?? [];
+  const { visible, remaining, hasMore, expanded, toggle } = useViewMore(testimonials);
+
   if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
   }
-  const { testimonials, sectionHeading } = data;
+  const { sectionHeading } = data;
   if (!testimonials.length) return null;
   return (
     <div className="testimonials-block">
@@ -35,8 +39,8 @@ export function TestimonialsSection({
           <p>{sectionHeading.subtitle}</p>
         </div>
       )}
-      <div className="testimonials-grid" data-count={gridCount(testimonials.length)}>
-        {testimonials.map((item) => (
+      <div className="testimonials-grid" data-count={gridCount(visible.length)}>
+        {visible.map((item) => (
           <article className="glass-card testimonial-card" key={item.id}>
             <div className="testimonial-top">
               <span className="testimonial-quote-mark" aria-hidden="true">
@@ -57,6 +61,12 @@ export function TestimonialsSection({
           </article>
         ))}
       </div>
+      <ViewMoreButton
+        hasMore={hasMore}
+        expanded={expanded}
+        remaining={remaining}
+        onToggle={toggle}
+      />
     </div>
   );
 }
