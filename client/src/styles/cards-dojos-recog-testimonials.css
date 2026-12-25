@@ -1,6 +1,6 @@
 /* 4. DOJOS: Compact cards with collapsible details */
 .dojo-grid {
-  --grid-gap: 24px;
+  --grid-gap: 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -8,11 +8,11 @@
 }
 
 .dojo-grid > * {
-  flex: 0 1 calc((100% - var(--grid-gap)) / 2);
+  flex: 0 1 min(460px, calc((100% - var(--grid-gap)) / 2));
 }
 
 .dojo-grid[data-count="1"] > * {
-  flex: 0 1 min(620px, 100%);
+  flex: 0 1 min(460px, 100%);
 }
 
 .dojo-card {
@@ -98,7 +98,7 @@
 
 /* 5. RECOGNITIONS: Centered emblem cards */
 .recognition-grid {
-  --grid-gap: 22px;
+  --grid-gap: 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -106,15 +106,15 @@
 }
 
 .recognition-grid > * {
-  flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
+  flex: 0 1 min(340px, calc((100% - 2 * var(--grid-gap)) / 3));
 }
 
 .recognition-grid[data-count="1"] > * {
-  flex: 0 1 min(480px, 100%);
+  flex: 0 1 min(340px, 100%);
 }
 
 .recognition-grid[data-count="2"] > * {
-  flex: 0 1 calc((100% - var(--grid-gap)) / 2);
+  flex: 0 1 min(340px, calc((100% - var(--grid-gap)) / 2));
 }
 
 .recognition-card {
@@ -170,7 +170,7 @@
 
 /* Default Listing Cards */
 .listing-grid {
-  --grid-gap: 24px;
+  --grid-gap: 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -178,15 +178,15 @@
 }
 
 .listing-grid > * {
-  flex: 0 1 calc((100% - 2 * var(--grid-gap)) / 3);
+  flex: 0 1 min(340px, calc((100% - 2 * var(--grid-gap)) / 3));
 }
 
 .listing-grid[data-count="1"] > * {
-  flex: 0 1 min(540px, 100%);
+  flex: 0 1 min(340px, 100%);
 }
 
 .listing-grid[data-count="2"] > * {
-  flex: 0 1 calc((100% - var(--grid-gap)) / 2);
+  flex: 0 1 min(340px, calc((100% - var(--grid-gap)) / 2));
 }
 
 .listing-grid.list-mode {
@@ -221,17 +221,18 @@
 }
 
 .editorial-body {
-  padding: 18px;
+  padding: 14px 16px;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 5px;
 }
 
 .editorial-card .card-image {
   width: 100%;
-  aspect-ratio: 16 / 10;
+  aspect-ratio: 16 / 9;
+  max-height: 172px;
   object-fit: cover;
   object-position: center 24%;
 }
