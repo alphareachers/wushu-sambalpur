@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
+import { formatRolePermissionSummary } from "../shared/utils/permissionGroups";
 
 describe("permission-based access control", () => {
   it("grants visitor public view and enquiry submission only", () => {
@@ -31,5 +32,11 @@ describe("permission-based access control", () => {
     expect(hasPermission(testimonialsViewer, "testimonials.view")).toBe(true);
     expect(hasPermission(testimonialsViewer, "recognitions.view")).toBe(false);
     expect(hasPermission(superAdmin, "roles.create")).toBe(true);
+  });
+
+  it("caps role permission meter percentages and avoids overflowing fractions like 53/42", () => {
+    expect(formatRolePermissionSummary(53, 42)).toEqual({ label: "53 total", percent: 100 });
+    expect(formatRolePermissionSummary(12, 42)).toEqual({ label: "12/42", percent: 29 });
+    expect(formatRolePermissionSummary(0, 42)).toEqual({ label: "0/42", percent: 0 });
   });
 });
