@@ -64,6 +64,13 @@ export function resolveTrustProxySetting() {
   return raw;
 }
 
+export function getCookieSameSite() {
+  const raw = trimEnv("COOKIE_SAME_SITE").toLowerCase();
+  if (raw === "none") return "None";
+  if (raw === "strict") return "Strict";
+  return "Lax";
+}
+
 export function getAuthSecret() {
   return process.env.AUTH_SECRET || "";
 }
@@ -169,6 +176,14 @@ export function validateStartupEnv() {
     return {
       ok: false,
       message: `AUTH_SECRET must be set to at least ${MIN_AUTH_SECRET_LENGTH} characters before starting the server.`,
+    };
+  }
+
+  const rawSameSite = trimEnv("COOKIE_SAME_SITE").toLowerCase();
+  if (rawSameSite && rawSameSite !== "lax" && rawSameSite !== "strict" && rawSameSite !== "none") {
+    return {
+      ok: false,
+      message: `Invalid COOKIE_SAME_SITE value "${rawSameSite}". Expected lax, strict, or none.`,
     };
   }
 

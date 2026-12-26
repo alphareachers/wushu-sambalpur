@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { assertDbOrTest, isDbConnected } from "../config/db.js";
-import { getSessionInactivityMs, isProductionEnv } from "../config/env.js";
+import { getCookieSameSite, getSessionInactivityMs, isProductionEnv } from "../config/env.js";
 import { ActiveSessionModel } from "../models/ActiveSession.js";
 import { RevokedSessionModel } from "../models/RevokedSession.js";
 
@@ -246,16 +246,17 @@ export function parseCookieHeader(cookieHeader) {
 }
 
 export function formatSessionCookie(token, maxAgeSeconds) {
+  const sameSite = getCookieSameSite();
   const parts = [
     `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    `SameSite=${sameSite}`,
   ];
   if (typeof maxAgeSeconds === "number") {
     parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
   }
-  if (isProductionEnv()) {
+  if (isProductionEnv() || sameSite === "None") {
     parts.push("Secure");
   }
   return parts.join("; ");

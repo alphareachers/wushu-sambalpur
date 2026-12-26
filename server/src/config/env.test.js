@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { formatSessionCookie } from "../auth/tokens.js";
 import {
   getClientOrigin,
   getClientUrl,
   getCloudinaryEnv,
+  getCookieSameSite,
   getEnquiryNotifyEmails,
   getPort,
   getSessionInactivityMs,
@@ -117,4 +119,17 @@ test("env helpers normalize proxy settings, folders, recipient lists, and numeri
       assert.equal(getCloudinaryEnv().folderPrefix, "customfolder/sub");
     },
   );
+
+  withEnv({ COOKIE_SAME_SITE: "invalid" }, () => {
+    const res = validateStartupEnv();
+    assert.equal(res.ok, false);
+    assert.match(res.message, /COOKIE_SAME_SITE/);
+  });
+
+  withEnv({ COOKIE_SAME_SITE: "none" }, () => {
+    assert.equal(getCookieSameSite(), "None");
+    const cookie = formatSessionCookie("tok", 300);
+    assert.match(cookie, /SameSite=None/);
+    assert.match(cookie, /Secure/);
+  });
 });

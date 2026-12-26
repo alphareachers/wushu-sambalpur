@@ -76,4 +76,14 @@ npm run ci
 - **CSRF & Rate Limiting:** `Origin` verification + required `X-Requested-With: fetch` header on `/api/admin/*`, `/api/auth/logout`, and `/api/auth/change-password`; bounded `express-rate-limit` stores on auth recovery/login and enquiry endpoints.
 - **URL & Input Validation:** Protocol-relative (`//`), `javascript:`, and `data:` URLs rejected across both `client` (`isSafeUrl`) and `server` (`isSafeMediaOrLink`). MongoDB unavailability outside `NODE_ENV=test` fails safely with `503 Service Unavailable`.
 - **India DPDP Act 2023:** Dedicated `/privacy` policy page, mandatory un-prechecked `consentAccepted` consent checkbox on enquiry submission (validated client & server), neutral placeholder emails, and minor-athlete data guardrails inside the Admin record form.
-- **Static Host Headers on Deploy:** Express `helmet` protects API responses on Render/Node; when deploying the static `client/` frontend (e.g. Vercel or Netlify), configure matching response headers (`Content-Security-Policy`, `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`) on the static host as well.
+- **Static Host Headers on Deploy:** Express `helmet` protects API responses on Render/Node; [client/vercel.json](client/vercel.json) enforces matching security headers (`Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy`) and SPA rewrites on Vercel.
+
+## Production Deployment (Render + Vercel)
+1. **Backend on Render ([render.yaml](render.yaml)):**
+   - Create a Web Service from this repo using Blueprint (`render.yaml`) or Root Directory `server` (`npm ci` / `npm start`, health check `/api/health`).
+   - Set secret env vars: `MONGODB_URI`, `CLIENT_URL` (your Vercel URL, no trailing slash), `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `RESEND_API_KEY`, `RESEND_FROM`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `GOOGLE_CLIENT_ID`.
+   - `TRUST_PROXY=1` and `COOKIE_SAME_SITE=none` are preconfigured in `render.yaml` for HTTPS reverse-proxy rate limiting and cross-domain admin cookies (`vercel.app` -> `onrender.com`).
+2. **Frontend on Vercel ([client/vercel.json](client/vercel.json)):**
+   - Import the repo on Vercel with **Root Directory** set to `client` (Framework Preset: Vite).
+   - Set `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api` and (if using Google Sign-In) `VITE_GOOGLE_CLIENT_ID`.
+   - Add your Vercel URL to `Authorized JavaScript origins` in Google Cloud OAuth and to `CLIENT_URL` on Render.

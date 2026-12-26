@@ -80,7 +80,7 @@ export function createApp() {
       crossOriginEmbedderPolicy: false,
     }),
   );
-  app.use(cors({ origin: getRawClientUrl() || undefined, credentials: true }));
+  app.use(cors({ origin: getClientOrigin() || getRawClientUrl() || undefined, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
 
   app.use("/api/auth/logout", enforceCsrfProtection);

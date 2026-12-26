@@ -1,7 +1,7 @@
 import { env } from "../config/env";
 
 const CLIENT_CACHE_TTL_MS = 30 * 1000;
-const FETCH_TIMEOUT_MS = 4500;
+const FETCH_TIMEOUT_MS = 20000;
 
 const sectionCache = new Map<string, { items: unknown[]; expiresAt: number }>();
 const inFlightRequests = new Map<string, Promise<unknown[]>>();
