@@ -1,6 +1,6 @@
 import nodemailer from "nodemailer";
+import { getResendEnv, getSmtpEnv } from "../config/env.js";
 
-const DEFAULT_RESEND_FROM = "Sambalpur Wushu <onboarding@resend.dev>";
 let customTestTransport = null;
 
 export function escapeHtml(value) {
@@ -17,19 +17,11 @@ export function setMailerTransportForTests(transport) {
 }
 
 export function getResendConfig() {
-  const apiKey = (process.env.RESEND_API_KEY || "").trim();
-  const from = (process.env.RESEND_FROM || process.env.SMTP_FROM || DEFAULT_RESEND_FROM).trim();
-  return { apiKey, from };
+  return getResendEnv();
 }
 
 export function getSmtpConfig() {
-  const host = (process.env.SMTP_HOST || "").trim();
-  const port = Number(process.env.SMTP_PORT || 587);
-  const secure = String(process.env.SMTP_SECURE || "false").toLowerCase() === "true";
-  const user = (process.env.SMTP_USER || "").trim();
-  const pass = process.env.SMTP_PASS || "";
-  const from = (process.env.SMTP_FROM || user || "").trim();
-  return { host, port, secure, user, pass, from };
+  return getSmtpEnv();
 }
 
 export function getMailerProvider() {
@@ -91,7 +83,7 @@ function createSmtpTransport() {
 export async function sendAuthEmail({ to, subject, text, html, replyTo }) {
   if (customTestTransport) {
     const cfg = getSmtpConfig();
-    const from = cfg.from || DEFAULT_RESEND_FROM;
+    const from = cfg.from || getResendConfig().from;
     return customTestTransport.sendMail({
       from,
       to,

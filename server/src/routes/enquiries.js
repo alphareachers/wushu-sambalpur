@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getEnquiryNotifyEmails, getSeedAdminEnv } from "../config/env.js";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
 import { hasPermission } from "../auth/permissions.js";
@@ -17,12 +18,7 @@ export function clearEnquiryRateLimitForTests() {
 }
 
 async function resolveAdminEnquiryRecipients() {
-  const recipients = new Set();
-  const explicit = (process.env.ENQUIRY_NOTIFY_EMAIL || "")
-    .split(",")
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-  for (const email of explicit) recipients.add(email);
+  const recipients = new Set(getEnquiryNotifyEmails());
 
   let activeAdmins = [];
   try {
@@ -39,7 +35,7 @@ async function resolveAdminEnquiryRecipients() {
     // Fall back to configured ADMIN_EMAIL if directory lookup is unavailable
   }
 
-  const envAdmin = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const { adminEmail: envAdmin } = getSeedAdminEnv();
   if (recipients.size === 0 && envAdmin) {
     recipients.add(envAdmin);
   }

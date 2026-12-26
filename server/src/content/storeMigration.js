@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { assertDbOrTest, isDbConnected } from "../config/db.js";
 import { getSectionModel, SECTION_MODELS, SeedMetaModel } from "../models/ContentRecord.js";
 import { INITIAL_SECTION_SEED } from "./seedData.js";
 import { SECTION_PERMISSIONS } from "./validators.js";
@@ -7,17 +8,10 @@ const memoryStore = new Map();
 const seededSections = new Set();
 let legacyMigrationPromise = null;
 
-export function isDbConnected() {
-  return mongoose.connection.readyState === 1;
-}
+export { isDbConnected };
 
 export function assertMemoryFallbackAllowed() {
-  if (isDbConnected()) return;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
+  assertDbOrTest();
 }
 
 export function getDocObjectId(doc) {

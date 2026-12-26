@@ -1,4 +1,5 @@
-import mongoose from "mongoose";
+import { assertDbOrTest, isDbConnected } from "../config/db.js";
+import { isTestEnv } from "../config/env.js";
 import { AuditLogModel } from "../models/AuditLog.js";
 
 const SENSITIVE_KEY_RE = /password|hash|token|secret|cookie|smtp|pass/i;
@@ -6,16 +7,11 @@ const memoryLogs = [];
 let memorySeq = 1;
 
 function useMongo() {
-  return mongoose.connection.readyState === 1;
+  return isDbConnected();
 }
 
 function assertAuditDbOrTest() {
-  if (useMongo()) return;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
+  assertDbOrTest();
 }
 
 export function sanitizeAuditMetadata(value, depth = 0) {
@@ -69,7 +65,7 @@ export async function recordAuditEvent({
     // Non-blocking audit persistence in degraded mode
   }
 
-  if (process.env.NODE_ENV !== "test") {
+  if (!isTestEnv()) {
     return null;
   }
 

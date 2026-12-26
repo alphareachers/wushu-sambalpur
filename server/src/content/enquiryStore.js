@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { assertDbOrTest, isDbConnected } from "../config/db.js";
 import { EnquiryModel } from "../models/Enquiry.js";
 import { cleanText } from "./validators.js";
 
@@ -10,16 +11,11 @@ const memoryEnquiries = new Map();
 let memSeq = 1;
 
 function useMongo() {
-  return mongoose.connection.readyState === 1;
+  return isDbConnected();
 }
 
 function assertEnquiryMemoryAllowed() {
-  if (useMongo()) return;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
+  assertDbOrTest();
 }
 
 function normalizeIndianPhone(raw) {
@@ -116,7 +112,9 @@ export async function updateEnquiryRecord(id, { status, notes }) {
   if (useMongo()) {
     if (!mongoose.isValidObjectId(id)) return null;
     const updatePayload = notes !== undefined ? { status, notes } : { status };
-    const updated = await EnquiryModel.findByIdAndUpdate(id, updatePayload, { new: true }).lean();
+    const updated = await EnquiryModel.findByIdAndUpdate(id, updatePayload, {
+      returnDocument: "after",
+    }).lean();
     if (!updated) return null;
     return {
       ...updated,

@@ -3,7 +3,8 @@ import { recordAuditEvent } from "../auth/auditLogger.js";
 import { getGoogleClientId, verifyGoogleIdToken } from "../auth/googleAuth.js";
 import { hashPassword, validatePasswordStrength } from "../auth/passwords.js";
 import { authenticateRequest, requireAuth } from "../auth/permissions.js";
-import { clientIpKey, createBoundedLimiter } from "../auth/rateLimitStore.js";
+import { getAuthSecret, getSeedAdminEnv } from "../config/env.js";
+import { createBoundedLimiter, clientIpKey } from "../auth/rateLimitStore.js";
 import {
   changeAdminPassword,
   ensureBootstrapped,
@@ -81,9 +82,8 @@ router.post(
       return;
     }
 
-    const configuredEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-    const configuredHash = process.env.ADMIN_PASSWORD_HASH || "";
-    const secret = process.env.AUTH_SECRET || "";
+    const { adminEmail: configuredEmail, adminHash: configuredHash } = getSeedAdminEnv();
+    const secret = getAuthSecret();
 
     await ensureBootstrapped();
     const existingAdmins = await listAdmins();
@@ -148,7 +148,7 @@ router.post(
   loginLimiter.middleware,
   wrap(async (req, res) => {
     const credential = typeof req.body?.credential === "string" ? req.body.credential.trim() : "";
-    const secret = process.env.AUTH_SECRET || "";
+    const secret = getAuthSecret();
 
     if (!secret) {
       res.status(503).json({ error: "Server authentication secret is not configured." });
@@ -230,7 +230,7 @@ router.post(
   "/logout",
   wrap(async (req, res) => {
     const auth = await authenticateRequest(req).catch(() => ({ ok: false }));
-    const secret = process.env.AUTH_SECRET || "";
+    const secret = getAuthSecret();
     const token = parseCookieHeader(req.headers.cookie)[SESSION_COOKIE_NAME];
     const payload = auth?.payload || (secret ? verifySessionToken(token, secret) : null);
     if (payload?.sid) {
@@ -285,7 +285,7 @@ router.post(
 
     const wasForcedFirstChange = Boolean(req.user.mustChangePassword);
     const updated = await changeAdminPassword(req.user.id, hashPassword(newPassword));
-    const secret = process.env.AUTH_SECRET || "";
+    const secret = getAuthSecret();
 
     if (wasForcedFirstChange) {
       res.setHeader("Set-Cookie", formatSessionCookie("", 0));

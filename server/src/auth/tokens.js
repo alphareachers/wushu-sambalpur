@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
-import mongoose from "mongoose";
+import { assertDbOrTest, isDbConnected } from "../config/db.js";
+import { getSessionInactivityMs, isProductionEnv } from "../config/env.js";
 import { ActiveSessionModel } from "../models/ActiveSession.js";
 import { RevokedSessionModel } from "../models/RevokedSession.js";
 
@@ -7,6 +8,7 @@ export const SESSION_COOKIE_NAME = "wushu_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 8;
 export const REMEMBER_TTL_SECONDS = 60 * 60 * 24 * 7;
 export const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
+export { getSessionInactivityMs };
 
 const DB_TOUCH_THROTTLE_MS = 30 * 1000;
 const MAX_REVOKED_MEMORY = 5000;
@@ -15,18 +17,7 @@ const revokedMemorySessions = new Map();
 const activeMemorySessions = new Map();
 
 function assertTokenDbOrTest() {
-  if (mongoose.connection.readyState === 1) return;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
-}
-
-export function getSessionInactivityMs() {
-  const raw = Number(process.env.SESSION_INACTIVITY_MS);
-  if (Number.isFinite(raw) && raw > 0) return raw;
-  return SESSION_INACTIVITY_MS;
+  assertDbOrTest();
 }
 
 function pruneRevokedMemory(nowMs = Date.now()) {
@@ -70,7 +61,7 @@ export async function registerActiveSession(sid, adminId, expSeconds, nowMs = Da
     expiresAtMs,
   });
 
-  if (mongoose.connection.readyState === 1) {
+  if (isDbConnected()) {
     await ActiveSessionModel.updateOne(
       { sid },
       {
@@ -98,7 +89,7 @@ export async function validateAndTouchSession(payload, nowMs = Date.now()) {
   }
 
   let entry = activeMemorySessions.get(sid);
-  if (!entry && mongoose.connection.readyState === 1) {
+  if (!entry && isDbConnected()) {
     const doc = await ActiveSessionModel.findOne({ sid }).lean();
     if (doc) {
       entry = {
@@ -123,17 +114,14 @@ export async function validateAndTouchSession(payload, nowMs = Date.now()) {
   if (nowMs - entry.lastActivityAtMs > inactivityMs) {
     activeMemorySessions.delete(sid);
     await revokeSessionId(sid, payload.exp);
-    if (mongoose.connection.readyState === 1) {
+    if (isDbConnected()) {
       await ActiveSessionModel.deleteOne({ sid });
     }
     return { ok: false, reason: "idle_timeout" };
   }
 
   entry.lastActivityAtMs = nowMs;
-  if (
-    mongoose.connection.readyState === 1 &&
-    nowMs - (entry.lastDbSyncMs || 0) >= DB_TOUCH_THROTTLE_MS
-  ) {
+  if (isDbConnected() && nowMs - (entry.lastDbSyncMs || 0) >= DB_TOUCH_THROTTLE_MS) {
     entry.lastDbSyncMs = nowMs;
     await ActiveSessionModel.updateOne({ sid }, { $set: { lastActivityAt: new Date(nowMs) } });
   }
@@ -153,7 +141,7 @@ export async function revokeSessionId(sid, expSeconds) {
   pruneRevokedMemory();
   revokedMemorySessions.set(sid, expMs);
 
-  if (mongoose.connection.readyState === 1) {
+  if (isDbConnected()) {
     await ActiveSessionModel.deleteOne({ sid });
     await RevokedSessionModel.updateOne(
       { sid },
@@ -171,7 +159,7 @@ export async function isSessionRevoked(sid) {
     if (memExp > Date.now()) return true;
     revokedMemorySessions.delete(sid);
   }
-  if (mongoose.connection.readyState === 1) {
+  if (isDbConnected()) {
     const found = await RevokedSessionModel.exists({ sid, expiresAt: { $gt: new Date() } });
     return Boolean(found);
   }
@@ -267,7 +255,7 @@ export function formatSessionCookie(token, maxAgeSeconds) {
   if (typeof maxAgeSeconds === "number") {
     parts.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSeconds))}`);
   }
-  if (process.env.NODE_ENV === "production") {
+  if (isProductionEnv()) {
     parts.push("Secure");
   }
   return parts.join("; ");

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { getCloudinaryEnv } from "../config/env.js";
 
 const ALLOWED_SECTIONS = new Set(["news", "events", "gallery", "dojos", "members"]);
 const ALLOWED_RESOURCE_TYPES = new Set(["image", "video"]);
@@ -10,14 +11,7 @@ const IMAGE_EXT_RE = /\.(jpe?g|png|webp|avif)$/i;
 const VIDEO_EXT_RE = /\.(mp4|webm|mov)$/i;
 
 export function getCloudinaryConfig() {
-  const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
-  const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
-  const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
-  const rawFolder = String(process.env.CLOUDINARY_UPLOAD_FOLDER || "wushu-sambalpur").trim();
-  const folderPrefix =
-    rawFolder.replace(/[^a-zA-Z0-9/_-]/g, "").replace(/^\/+|\/+$/g, "") || "wushu-sambalpur";
-
-  return { cloudName, apiKey, apiSecret, folderPrefix };
+  return getCloudinaryEnv();
 }
 
 export function isCloudinaryConfigured() {

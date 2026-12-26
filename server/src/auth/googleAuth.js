@@ -1,4 +1,5 @@
 import { OAuth2Client } from "google-auth-library";
+import { getGoogleClientIdEnv } from "../config/env.js";
 
 let testVerifier = null;
 let cachedClient = null;
@@ -9,7 +10,7 @@ export function setGoogleVerifierForTests(fn) {
 }
 
 export function getGoogleClientId() {
-  return (process.env.GOOGLE_CLIENT_ID || "").trim();
+  return getGoogleClientIdEnv();
 }
 
 function getOAuthClient(clientId) {
