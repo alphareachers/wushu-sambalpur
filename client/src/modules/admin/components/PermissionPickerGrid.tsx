@@ -20,6 +20,10 @@ export default function PermissionPickerGrid({
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
 
   const selectedSet = useMemo(() => new Set<Permission>(selected), [selected]);
+  const visibleSelectedCount = useMemo(
+    () => permissions.filter((perm) => selectedSet.has(perm.id)).length,
+    [permissions, selectedSet],
+  );
 
   const filteredByCategory = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -92,7 +96,7 @@ export default function PermissionPickerGrid({
           aria-label="Search permissions"
         />
         <span className="tag-chip perm-count-chip">
-          {selected.length} / {permissions.length} selected
+          {visibleSelectedCount} / {permissions.length} selected
         </span>
         {!disabled && (
           <div className="perm-bulk-actions">

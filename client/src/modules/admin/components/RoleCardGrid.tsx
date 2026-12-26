@@ -1,5 +1,8 @@
 import { formatDate } from "../../../shared/utils/dates";
-import { groupPermissionsByModule } from "../../../shared/utils/permissionGroups";
+import {
+  formatRolePermissionSummary,
+  groupPermissionsByModule,
+} from "../../../shared/utils/permissionGroups";
 import type { RbacRole } from "../../../types";
 
 type RoleCardGridProps = {
@@ -21,12 +24,13 @@ export function RoleCardGrid({
   onEdit,
   onDelete,
 }: RoleCardGridProps) {
-  const safeTotal = Math.max(1, totalRegistry);
-
   return (
     <div className="rbac-roles-grid">
       {roles.map((role) => {
-        const pct = Math.round((role.permissions.length / safeTotal) * 100);
+        const { label: permLabel, percent: pct } = formatRolePermissionSummary(
+          role.permissions.length,
+          totalRegistry,
+        );
         const groups = groupPermissionsByModule(role.permissions);
         return (
           <article key={role.id} className="glass-card rbac-role-card">
@@ -47,9 +51,7 @@ export function RoleCardGrid({
               </div>
               <div>
                 <span>Permissions</span>
-                <strong>
-                  {role.permissions.length}/{totalRegistry}
-                </strong>
+                <strong>{permLabel}</strong>
               </div>
               <div>
                 <span>Modules</span>

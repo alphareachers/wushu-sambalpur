@@ -69,3 +69,20 @@ export function groupPermissionsByModule(
     return orderA - orderB;
   });
 }
+
+/**
+ * Formats a role's permission count and clamped progress percentage against the
+ * assignable registry so higher-privilege system roles never display `53/42`.
+ */
+export function formatRolePermissionSummary(
+  grantedCount: number,
+  assignableTotal: number,
+): { label: string; percent: number } {
+  const safeTotal = Math.max(1, assignableTotal);
+  const percent = Math.min(100, Math.max(0, Math.round((grantedCount / safeTotal) * 100)));
+  const label =
+    assignableTotal > 0 && grantedCount > assignableTotal
+      ? `${grantedCount} total`
+      : `${grantedCount}/${assignableTotal}`;
+  return { label, percent };
+}
