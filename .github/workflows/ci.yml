@@ -26,5 +26,11 @@ jobs:
         working-directory: server
         run: npm ci
 
+      - name: Cache MongoDB Memory Server binaries
+        uses: actions/cache@v4
+        with:
+          path: server/node_modules/.cache/mongodb-binaries
+          key: ${{ runner.os }}-mongoms-${{ hashFiles('server/package-lock.json') }}
+
       - name: Run client and server CI
         run: npm run ci

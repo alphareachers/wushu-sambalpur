@@ -158,7 +158,7 @@ export async function updateRoleRecord(roleId, { name, description, permissions 
     const updated = await RoleModel.findByIdAndUpdate(
       existing.id,
       { name: nextName, slug: nextSlug, description: nextDesc, permissions: nextPermissions },
-      { new: true },
+      { returnDocument: "after" },
     ).lean();
     return { ok: true, role: serializeRole(updated, existing.assignedCount), previous: existing };
   }
@@ -254,7 +254,7 @@ export async function updatePermissionMetadata(key, { name, description }) {
         category: base.category,
         isProtected: base.isProtected,
       },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     ).lean();
     return { ok: true, permission: { ...base, name: doc.name, description: doc.description } };
   }

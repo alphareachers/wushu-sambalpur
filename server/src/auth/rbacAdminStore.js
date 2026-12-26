@@ -213,7 +213,7 @@ export async function refreshInviteToken(
     const admin = await AdminModel.findByIdAndUpdate(
       adminId,
       { inviteTokenHash: tokenHash, inviteTokenExpires: expires },
-      { new: true },
+      { returnDocument: "after" },
     ).lean();
     if (!admin) return null;
     const role = await RoleModel.findById(admin.roleId).lean();
