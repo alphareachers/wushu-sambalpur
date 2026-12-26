@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getClientUrl } from "../config/env.js";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
 import {
@@ -74,8 +75,7 @@ router.post(
       const rawToken = generateSecureToken();
       const recoveryCode = generateRecoveryCode();
       await setPasswordResetToken(admin.id, rawToken, 15 * 60 * 1000, recoveryCode);
-      const clientOrigin = (process.env.CLIENT_URL || "http://localhost:5174").replace(/\/+$/, "");
-      const resetUrl = `${clientOrigin}/reset-password?token=${encodeURIComponent(rawToken)}`;
+      const resetUrl = `${getClientUrl()}/reset-password?token=${encodeURIComponent(rawToken)}`;
       const safeName = escapeHtml(admin.name);
       const safeRoleName = escapeHtml(admin.roleName);
 

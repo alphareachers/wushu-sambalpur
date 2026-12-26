@@ -1,6 +1,12 @@
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
+import {
+  getClientOrigin,
+  getRawClientUrl,
+  normalizeOrigin,
+  resolveTrustProxySetting,
+} from "./config/env.js";
 import adminRouter from "./routes/admin.js";
 import adminAuditRouter from "./routes/adminAudit.js";
 import adminContentRouter from "./routes/adminContent.js";
@@ -17,15 +23,6 @@ import healthRouter from "./routes/health.js";
 
 const CSRF_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
-function normalizeOrigin(raw) {
-  if (!raw || typeof raw !== "string") return "";
-  try {
-    return new URL(raw.trim()).origin;
-  } catch {
-    return "";
-  }
-}
-
 function enforceCsrfProtection(req, res, next) {
   if (!CSRF_METHODS.has(req.method)) {
     next();
@@ -33,7 +30,7 @@ function enforceCsrfProtection(req, res, next) {
   }
   const requestOrigin = req.get("origin");
   if (requestOrigin) {
-    const allowedOrigin = normalizeOrigin(process.env.CLIENT_URL);
+    const allowedOrigin = getClientOrigin();
     if (!allowedOrigin || normalizeOrigin(requestOrigin) !== allowedOrigin) {
       res.status(403).json({ error: "Cross-origin state-changing request rejected." });
       return;
@@ -44,15 +41,6 @@ function enforceCsrfProtection(req, res, next) {
     return;
   }
   next();
-}
-
-function resolveTrustProxySetting() {
-  const raw = String(process.env.TRUST_PROXY || "").trim();
-  if (!raw || raw === "0" || raw.toLowerCase() === "false") return false;
-  if (raw.toLowerCase() === "true") return 1;
-  const hops = Number(raw);
-  if (Number.isInteger(hops) && hops > 0) return hops;
-  return raw;
 }
 
 export function createApp() {
@@ -92,7 +80,7 @@ export function createApp() {
       crossOriginEmbedderPolicy: false,
     }),
   );
-  app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+  app.use(cors({ origin: getRawClientUrl() || undefined, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
 
   app.use("/api/auth/logout", enforceCsrfProtection);

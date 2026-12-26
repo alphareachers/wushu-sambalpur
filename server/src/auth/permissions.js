@@ -1,3 +1,4 @@
+import { getAuthSecret } from "../config/env.js";
 import { recordAuditEvent } from "./auditLogger.js";
 import { ALL_PERMISSION_IDS } from "./permissionRegistry.js";
 import { getResolvedAdminById } from "./rbacStore.js";
@@ -47,7 +48,7 @@ export function denyIfMustChangePassword(req, res, targetLabel = "password_chang
 }
 
 export async function authenticateRequest(req) {
-  const secret = process.env.AUTH_SECRET || "";
+  const secret = getAuthSecret();
   if (!secret) {
     return { ok: false, status: 401, error: "Authentication required." };
   }

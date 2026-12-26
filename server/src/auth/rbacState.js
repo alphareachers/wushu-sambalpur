@@ -1,4 +1,5 @@
-import mongoose from "mongoose";
+import { assertDbOrTest } from "../config/db.js";
+import { getSeedAdminEnv, isTestEnv } from "../config/env.js";
 import { AdminModel } from "../models/Admin.js";
 import { SeedMetaModel } from "../models/ContentRecord.js";
 import { RoleModel } from "../models/Role.js";
@@ -21,13 +22,7 @@ export function nextMemAdminId() {
 }
 
 export function useMongo() {
-  if (mongoose.connection.readyState === 1) return true;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
-  return false;
+  return assertDbOrTest();
 }
 
 export function slugifyRoleName(name) {
@@ -165,11 +160,11 @@ function ensureMemRole(now, { name, slug, description, permissions, isSuperAdmin
   return role;
 }
 
-function shouldSeedAdminAsDistrictAdmin(superEmail, envEmail) {
-  if (process.env.ADMIN_ROLE === "district_admin") return true;
-  if (process.env.ADMIN_ROLE === "super_admin") return false;
+function shouldSeedAdminAsDistrictAdmin(superEmail, envEmail, adminRole) {
+  if (adminRole === "district_admin") return true;
+  if (adminRole === "super_admin") return false;
   if (superEmail && superEmail !== envEmail) return true;
-  return process.env.NODE_ENV !== "test";
+  return !isTestEnv();
 }
 
 function seedMemEnvAdmin(now, { email, hash, name, roleId }) {
@@ -205,14 +200,16 @@ function seedMemEnvAdmin(now, { email, hash, name, roleId }) {
 }
 
 export async function ensureBootstrapped() {
-  const superEmail = (process.env.SUPER_ADMIN_EMAIL || "").trim().toLowerCase();
-  const superHash = process.env.SUPER_ADMIN_PASSWORD_HASH || "";
-  const superName = (process.env.SUPER_ADMIN_NAME || "Platform IT Admin").trim();
-
-  const envEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const envHash = process.env.ADMIN_PASSWORD_HASH || "";
-  const envName = (process.env.ADMIN_NAME || "District Administrator").trim();
-  const assignToDistrictRole = shouldSeedAdminAsDistrictAdmin(superEmail, envEmail);
+  const {
+    adminRole,
+    superAdminEmail: superEmail,
+    superAdminHash: superHash,
+    superAdminName: superName,
+    adminEmail: envEmail,
+    adminHash: envHash,
+    adminName: envName,
+  } = getSeedAdminEnv();
+  const assignToDistrictRole = shouldSeedAdminAsDistrictAdmin(superEmail, envEmail, adminRole);
 
   const superSpec = {
     name: "Super Admin",

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { getClientUrl } from "../config/env.js";
 import { recordAuditEvent } from "../auth/auditLogger.js";
 import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
 import { generateSecureToken, hashPassword, validateDirectPassword } from "../auth/passwords.js";
@@ -26,8 +27,7 @@ async function dispatchInviteEmail(admin, rawToken) {
       notice: "Account created, but email delivery is currently unavailable.",
     };
   }
-  const clientOrigin = (process.env.CLIENT_URL || "http://localhost:5174").replace(/\/+$/, "");
-  const inviteUrl = `${clientOrigin}/activate-account?token=${encodeURIComponent(rawToken)}`;
+  const inviteUrl = `${getClientUrl()}/activate-account?token=${encodeURIComponent(rawToken)}`;
   await sendAuthEmail({
     to: admin.email,
     subject: "Sambalpur Wushu District Association — Admin Account Activation",

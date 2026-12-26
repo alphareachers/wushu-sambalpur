@@ -1,3 +1,5 @@
+import { getCloudinaryEnv } from "../config/env.js";
+
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const SAFE_SCHEMES = new Set(["http:", "https:"]);
 export const NOTICE_DISPLAY_MODES = new Set(["auto", "show", "hide"]);
@@ -129,7 +131,7 @@ export function isCloudinaryMediaUrl(raw, kind = "photo", { allowVideoPoster = f
     if (parsed.protocol !== "https:" || parsed.hostname !== "res.cloudinary.com") {
       return false;
     }
-    const configuredCloud = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+    const configuredCloud = getCloudinaryEnv().cloudName;
     const expectedSegment = kind === "video" ? "/video/upload/" : "/image/upload/";
     const matchesCloud = configuredCloud
       ? parsed.pathname.startsWith(`/${encodeURIComponent(configuredCloud)}/`)

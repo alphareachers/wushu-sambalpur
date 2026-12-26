@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import { assertDbOrTest, isDbConnected } from "../config/db.js";
 import { SiteSettingModel } from "../models/SiteSetting.js";
 
 export const PUBLIC_SPONSOR_PAGE_KEYS = [
@@ -35,17 +35,8 @@ export const DEFAULT_SITE_SETTINGS = {
 let memorySettings = structuredClone(DEFAULT_SITE_SETTINGS);
 let publicSettingsCache = null;
 
-function isDbConnected() {
-  return mongoose.connection.readyState === 1;
-}
-
 function assertMemoryFallbackAllowed() {
-  if (isDbConnected()) return;
-  if (process.env.NODE_ENV !== "test") {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
+  assertDbOrTest();
 }
 
 export function sanitizeSponsorPages(rawPages, fallback = DEFAULT_SITE_SETTINGS.sponsorPages) {
@@ -205,7 +196,7 @@ export async function updateSiteSettingsRecord(rawBody = {}) {
     const doc = await SiteSettingModel.findOneAndUpdate(
       { key: DEFAULT_SITE_SETTINGS.key },
       { key: DEFAULT_SITE_SETTINGS.key, ...update },
-      { new: true, upsert: true },
+      { returnDocument: "after", upsert: true },
     ).lean();
     saved = normalizeSettings(doc);
   } else {
