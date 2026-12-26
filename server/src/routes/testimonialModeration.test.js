@@ -9,8 +9,11 @@ import {
 } from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
 import { resetMemoryStoreForTests } from "../content/store.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
 import { clearTestimonialRateLimitForTests } from "./content.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");

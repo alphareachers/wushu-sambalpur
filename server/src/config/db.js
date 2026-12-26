@@ -9,15 +9,20 @@ export function isDbConnected() {
   return mongoose.connection.readyState === 1;
 }
 
+export function requireDb() {
+  if (isDbConnected()) return;
+  const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+  err.status = 503;
+  throw err;
+}
+
 /**
  * Throws HTTP 503 when MongoDB is disconnected outside of test mode.
  */
 export function assertDbOrTest() {
   if (isDbConnected()) return true;
   if (!isTestEnv()) {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
+    requireDb();
   }
   return false;
 }

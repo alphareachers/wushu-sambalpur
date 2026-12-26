@@ -9,7 +9,10 @@ import {
 } from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
 import { resetMemoryStoreForTests } from "../content/store.js";
+import { disconnectMongoForTest, registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -329,6 +332,7 @@ test("admin content API enforces permission keys, dedicated section views, and r
 });
 
 test("store.js throws 503 when MongoDB is disconnected outside NODE_ENV=test", async () => {
+  await disconnectMongoForTest();
   const { listPublicSection, createSectionItem } = await import("../content/store.js");
   await withEnv({ NODE_ENV: "production" }, async () => {
     await assert.rejects(

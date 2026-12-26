@@ -4,7 +4,10 @@ import { createApp } from "../app.js";
 import { setGoogleVerifierForTests } from "../auth/googleAuth.js";
 import { hashPassword } from "../auth/passwords.js";
 import { SESSION_INACTIVITY_MS } from "../auth/tokens.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");

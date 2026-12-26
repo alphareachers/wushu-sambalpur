@@ -9,6 +9,9 @@ import {
 } from "../auth/rbacStore.js";
 import { clearEnquiryRateLimitForTests } from "./enquiries.js";
 import { resetEnquiriesForTests } from "../content/enquiryStore.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");

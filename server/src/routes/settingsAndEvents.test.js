@@ -5,7 +5,10 @@ import { hashPassword } from "../auth/passwords.js";
 import { resetRbacMemoryForTests } from "../auth/rbacStore.js";
 import { resetSiteSettingsMemoryForTests } from "../content/siteSettingsStore.js";
 import { resetMemoryStoreForTests } from "../content/store.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
