@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
-import { resetAuditMemoryForTests } from "../auth/auditLogger.js";
 import { setMailerTransportForTests } from "../auth/mailer.js";
 import { hashPassword } from "../auth/passwords.js";
-import { resetRbacMemoryForTests } from "../auth/rbacStore.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -46,8 +47,6 @@ async function loginAs(baseUrl, email, password) {
 }
 
 test("RBAC Onboarding, Hierarchy Visibility, Audit Trails & Enquiries DPDP Consent", async () => {
-  resetRbacMemoryForTests();
-  resetAuditMemoryForTests();
   clearAuthRateLimitForTests();
 
   const superPass = "RootWushu#2026";

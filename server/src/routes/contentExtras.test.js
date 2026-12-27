@@ -2,15 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import {
-  createAdminAccount,
-  createRoleRecord,
-  resetRbacMemoryForTests,
-} from "../auth/rbacStore.js";
+import { createAdminAccount, createRoleRecord } from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
-import { resetSiteSettingsMemoryForTests } from "../content/siteSettingsStore.js";
-import { resetMemoryStoreForTests } from "../content/store.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -39,8 +36,6 @@ function withEnv(overrides, fn) {
 }
 
 test("Cloudinary media signing enforces permissions, CSRF, and never leaks API secret", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
   clearAuthRateLimitForTests();
   const secret = "cloudinary-test-secret";
   const cloudSecret = "super_private_cloudinary_secret";
@@ -151,8 +146,6 @@ test("Cloudinary media signing enforces permissions, CSRF, and never leaks API s
 });
 
 test("Website settings API controls per-page sponsors visibility and sanitizes invalid page keys", async () => {
-  resetSiteSettingsMemoryForTests();
-  resetRbacMemoryForTests();
   clearAuthRateLimitForTests();
   const samplePass = "WushuSettings#2026";
 
@@ -219,8 +212,6 @@ test("Website settings API controls per-page sponsors visibility and sanitizes i
 });
 
 test("notice display controls enforce notices.manage and preserve pinned notices and enquiry notes on partial updates", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
   const secret = "test-notice-rbac-secret";
 
   await withEnv(
