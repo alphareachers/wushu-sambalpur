@@ -1,18 +1,11 @@
 import mongoose from "mongoose";
-import { assertDbOrTest, isDbConnected } from "../config/db.js";
+import { isDbConnected, requireDb } from "../config/db.js";
 import { getSectionModel, SECTION_MODELS, SeedMetaModel } from "../models/ContentRecord.js";
 import { INITIAL_SECTION_SEED } from "./seedData.js";
 import { SECTION_PERMISSIONS } from "./validators.js";
 
-const memoryStore = new Map();
 const seededSections = new Set();
 let legacyMigrationPromise = null;
-
-export { isDbConnected };
-
-export function assertMemoryFallbackAllowed() {
-  assertDbOrTest();
-}
 
 export function getDocObjectId(doc) {
   return Reflect.get(doc || {}, "_id");
@@ -47,20 +40,7 @@ export function extractCleanItem(doc, includeHidden = false, computeEventStatus 
   return copy;
 }
 
-export function getMemorySection(section) {
-  if (!memoryStore.has(section)) {
-    const initial = (INITIAL_SECTION_SEED[section] || []).map((item, idx) => ({
-      ...structuredClone(item),
-      hidden: false,
-      sortOrder: idx,
-    }));
-    memoryStore.set(section, initial);
-  }
-  return memoryStore.get(section);
-}
-
 export function resetSeedMigrationState() {
-  memoryStore.clear();
   seededSections.clear();
   legacyMigrationPromise = null;
 }
@@ -128,11 +108,12 @@ export async function migrateLegacyContentCollections(computeEventStatus = null)
 }
 
 export async function ensureSeeded(section) {
+  requireDb();
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) {
     throw new Error("Unsupported content section.");
   }
   const Model = getSectionModel(section);
-  if (!Model || !isDbConnected() || seededSections.has(section)) return;
+  if (!Model || seededSections.has(section)) return;
 
   await migrateLegacyContentCollections();
 

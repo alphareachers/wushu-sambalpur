@@ -1,4 +1,4 @@
-import { assertDbOrTest, isDbConnected } from "../config/db.js";
+import { requireDb } from "../config/db.js";
 import { SiteSettingModel } from "../models/SiteSetting.js";
 
 export const PUBLIC_SPONSOR_PAGE_KEYS = [
@@ -32,12 +32,7 @@ export const DEFAULT_SITE_SETTINGS = {
   officeAddress: "District Wushu Training Hall, Sambalpur, Odisha",
 };
 
-let memorySettings = structuredClone(DEFAULT_SITE_SETTINGS);
 let publicSettingsCache = null;
-
-function assertMemoryFallbackAllowed() {
-  assertDbOrTest();
-}
 
 export function sanitizeSponsorPages(rawPages, fallback = DEFAULT_SITE_SETTINGS.sponsorPages) {
   if (!Array.isArray(rawPages)) return [...fallback];
@@ -92,16 +87,8 @@ export function invalidateSiteSettingsCache() {
   publicSettingsCache = null;
 }
 
-export function resetSiteSettingsMemoryForTests() {
-  memorySettings = structuredClone(DEFAULT_SITE_SETTINGS);
-  publicSettingsCache = null;
-}
-
 export async function getSiteSettingsRecord() {
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    return normalizeSettings(memorySettings);
-  }
+  requireDb();
   const existing = await SiteSettingModel.findOne({ key: DEFAULT_SITE_SETTINGS.key }).lean();
   if (!existing) {
     const created = await SiteSettingModel.create(DEFAULT_SITE_SETTINGS);
@@ -191,20 +178,12 @@ export async function updateSiteSettingsRecord(rawBody = {}) {
         : current.officeAddress,
   };
 
-  let saved;
-  if (isDbConnected()) {
-    const doc = await SiteSettingModel.findOneAndUpdate(
-      { key: DEFAULT_SITE_SETTINGS.key },
-      { key: DEFAULT_SITE_SETTINGS.key, ...update },
-      { returnDocument: "after", upsert: true },
-    ).lean();
-    saved = normalizeSettings(doc);
-  } else {
-    assertMemoryFallbackAllowed();
-    memorySettings = normalizeSettings({ key: DEFAULT_SITE_SETTINGS.key, ...update });
-    saved = structuredClone(memorySettings);
-  }
+  const doc = await SiteSettingModel.findOneAndUpdate(
+    { key: DEFAULT_SITE_SETTINGS.key },
+    { key: DEFAULT_SITE_SETTINGS.key, ...update },
+    { returnDocument: "after", upsert: true },
+  ).lean();
 
   invalidateSiteSettingsCache();
-  return saved;
+  return normalizeSettings(doc);
 }

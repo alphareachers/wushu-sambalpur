@@ -1,10 +1,8 @@
-import mongoose from "mongoose";
+import { requireDb } from "../config/db.js";
 import { TestimonialModel } from "../models/ContentRecord.js";
-import { createSectionItem, setSectionItemVisibility } from "./store.js";
 import { cleanText, makeRecordId, normalizeSectionPayload } from "./validators.js";
 
 const HAS_LETTER_RE = /[A-Za-z]/;
-const pendingMemoryIds = new Set();
 
 export function validateVisitorTestimonialBody(body) {
   const author = cleanText(body?.author, 120);
@@ -38,13 +36,7 @@ export function validateVisitorTestimonialBody(body) {
 }
 
 export async function submitPendingTestimonial(rawInput) {
-  if (mongoose.connection.readyState !== 1) {
-    const created = await createSectionItem("testimonials", rawInput);
-    const hiddenCopy = await setSectionItemVisibility("testimonials", created.id, true);
-    pendingMemoryIds.add(hiddenCopy.id);
-    return { ...hiddenCopy, submissionStatus: "pending" };
-  }
-
+  requireDb();
   const id = makeRecordId(rawInput.author || "testimonial");
   const payload = normalizeSectionPayload("testimonials", rawInput, id);
   const minDoc = await TestimonialModel.findOne().sort({ sortOrder: 1 }).lean();
@@ -59,14 +51,10 @@ export async function submitPendingTestimonial(rawInput) {
 }
 
 export function annotatePendingTestimonials(items) {
-  if (mongoose.connection.readyState === 1 || !Array.isArray(items)) return items;
-  return items.map((item) =>
-    item.hidden && pendingMemoryIds.has(item.id) ? { ...item, submissionStatus: "pending" } : item,
-  );
+  return items;
 }
 
 export async function clearTestimonialPendingState(id) {
-  pendingMemoryIds.delete(id);
-  if (mongoose.connection.readyState !== 1) return;
+  requireDb();
   await TestimonialModel.updateOne({ id }, { $unset: { submissionStatus: "" } });
 }
