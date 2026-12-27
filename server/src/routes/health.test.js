@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
+import { disconnectMongoForTest, registerMongoTestHooks } from "../test/mongoTestServer.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -14,6 +17,7 @@ async function withServer(run) {
 }
 
 test("GET /api/health returns status ok and disconnected db without Atlas", async () => {
+  await disconnectMongoForTest();
   await withServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/api/health`);
     assert.equal(res.status, 200);

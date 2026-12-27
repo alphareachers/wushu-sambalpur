@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { assertDbOrTest, isDbConnected } from "../config/db.js";
+import { requireDb } from "../config/db.js";
 import { getSessionInactivityMs, isProductionEnv } from "../config/env.js";
 import { ActiveSessionModel } from "../models/ActiveSession.js";
 import { RevokedSessionModel } from "../models/RevokedSession.js";
@@ -11,74 +11,31 @@ export const SESSION_INACTIVITY_MS = 30 * 60 * 1000;
 export { getSessionInactivityMs };
 
 const DB_TOUCH_THROTTLE_MS = 30 * 1000;
-const MAX_REVOKED_MEMORY = 5000;
-const MAX_ACTIVE_MEMORY = 5000;
-const revokedMemorySessions = new Map();
-const activeMemorySessions = new Map();
-
-function assertTokenDbOrTest() {
-  assertDbOrTest();
-}
-
-function pruneRevokedMemory(nowMs = Date.now()) {
-  for (const [sid, expMs] of revokedMemorySessions.entries()) {
-    if (expMs <= nowMs) revokedMemorySessions.delete(sid);
-  }
-  while (revokedMemorySessions.size >= MAX_REVOKED_MEMORY) {
-    const oldest = revokedMemorySessions.keys().next().value;
-    if (oldest === undefined) break;
-    revokedMemorySessions.delete(oldest);
-  }
-}
-
-function pruneActiveMemory(nowMs = Date.now()) {
-  const maxIdle = getSessionInactivityMs();
-  for (const [sid, entry] of activeMemorySessions.entries()) {
-    if (entry.expiresAtMs <= nowMs || nowMs - entry.lastActivityAtMs > maxIdle) {
-      activeMemorySessions.delete(sid);
-    }
-  }
-  while (activeMemorySessions.size >= MAX_ACTIVE_MEMORY) {
-    const oldest = activeMemorySessions.keys().next().value;
-    if (oldest === undefined) break;
-    activeMemorySessions.delete(oldest);
-  }
-}
 
 export async function registerActiveSession(sid, adminId, expSeconds, nowMs = Date.now()) {
-  assertTokenDbOrTest();
+  requireDb();
   if (!sid || typeof sid !== "string") return;
   const expiresAtMs =
     (typeof expSeconds === "number" ? expSeconds : Math.floor(nowMs / 1000) + SESSION_TTL_SECONDS) *
     1000;
   if (expiresAtMs <= nowMs) return;
 
-  pruneActiveMemory(nowMs);
-  activeMemorySessions.set(sid, {
-    adminId: String(adminId || ""),
-    lastActivityAtMs: nowMs,
-    lastDbSyncMs: nowMs,
-    expiresAtMs,
-  });
-
-  if (isDbConnected()) {
-    await ActiveSessionModel.updateOne(
-      { sid },
-      {
-        $set: {
-          sid,
-          adminId: String(adminId || ""),
-          lastActivityAt: new Date(nowMs),
-          expiresAt: new Date(expiresAtMs),
-        },
+  await ActiveSessionModel.updateOne(
+    { sid },
+    {
+      $set: {
+        sid,
+        adminId: String(adminId || ""),
+        lastActivityAt: new Date(nowMs),
+        expiresAt: new Date(expiresAtMs),
       },
-      { upsert: true },
-    );
-  }
+    },
+    { upsert: true },
+  );
 }
 
 export async function validateAndTouchSession(payload, nowMs = Date.now()) {
-  assertTokenDbOrTest();
+  requireDb();
   const sid = payload?.sid;
   const inactivityMs = getSessionInactivityMs();
   if (!sid || typeof sid !== "string") {
@@ -88,21 +45,8 @@ export async function validateAndTouchSession(payload, nowMs = Date.now()) {
     return { ok: true };
   }
 
-  let entry = activeMemorySessions.get(sid);
-  if (!entry && isDbConnected()) {
-    const doc = await ActiveSessionModel.findOne({ sid }).lean();
-    if (doc) {
-      entry = {
-        adminId: String(doc.adminId || payload.sub || ""),
-        lastActivityAtMs: new Date(doc.lastActivityAt).getTime(),
-        lastDbSyncMs: new Date(doc.lastActivityAt).getTime(),
-        expiresAtMs: new Date(doc.expiresAt).getTime(),
-      };
-      activeMemorySessions.set(sid, entry);
-    }
-  }
-
-  if (!entry) {
+  const doc = await ActiveSessionModel.findOne({ sid }).lean();
+  if (!doc) {
     if (nowMs - (payload.iatMs || 0) > inactivityMs) {
       await revokeSessionId(sid, payload.exp);
       return { ok: false, reason: "idle_timeout" };
@@ -111,64 +55,41 @@ export async function validateAndTouchSession(payload, nowMs = Date.now()) {
     return { ok: true };
   }
 
-  if (nowMs - entry.lastActivityAtMs > inactivityMs) {
-    activeMemorySessions.delete(sid);
+  const lastActivityAtMs = new Date(doc.lastActivityAt).getTime();
+  if (nowMs - lastActivityAtMs > inactivityMs) {
     await revokeSessionId(sid, payload.exp);
-    if (isDbConnected()) {
-      await ActiveSessionModel.deleteOne({ sid });
-    }
+    await ActiveSessionModel.deleteOne({ sid });
     return { ok: false, reason: "idle_timeout" };
   }
 
-  entry.lastActivityAtMs = nowMs;
-  if (isDbConnected() && nowMs - (entry.lastDbSyncMs || 0) >= DB_TOUCH_THROTTLE_MS) {
-    entry.lastDbSyncMs = nowMs;
+  if (nowMs - lastActivityAtMs >= DB_TOUCH_THROTTLE_MS) {
     await ActiveSessionModel.updateOne({ sid }, { $set: { lastActivityAt: new Date(nowMs) } });
   }
   return { ok: true };
 }
 
 export async function revokeSessionId(sid, expSeconds) {
-  assertTokenDbOrTest();
+  requireDb();
   if (!sid || typeof sid !== "string") return;
-  activeMemorySessions.delete(sid);
   const expMs =
     (typeof expSeconds === "number"
       ? expSeconds
       : Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS) * 1000;
   if (expMs <= Date.now()) return;
 
-  pruneRevokedMemory();
-  revokedMemorySessions.set(sid, expMs);
-
-  if (isDbConnected()) {
-    await ActiveSessionModel.deleteOne({ sid });
-    await RevokedSessionModel.updateOne(
-      { sid },
-      { $set: { sid, expiresAt: new Date(expMs) } },
-      { upsert: true },
-    );
-  }
+  await ActiveSessionModel.deleteOne({ sid });
+  await RevokedSessionModel.updateOne(
+    { sid },
+    { $set: { sid, expiresAt: new Date(expMs) } },
+    { upsert: true },
+  );
 }
 
 export async function isSessionRevoked(sid) {
-  assertTokenDbOrTest();
+  requireDb();
   if (!sid || typeof sid !== "string") return false;
-  const memExp = revokedMemorySessions.get(sid);
-  if (memExp !== undefined) {
-    if (memExp > Date.now()) return true;
-    revokedMemorySessions.delete(sid);
-  }
-  if (isDbConnected()) {
-    const found = await RevokedSessionModel.exists({ sid, expiresAt: { $gt: new Date() } });
-    return Boolean(found);
-  }
-  return false;
-}
-
-export function clearRevokedSessionsForTests() {
-  revokedMemorySessions.clear();
-  activeMemorySessions.clear();
+  const found = await RevokedSessionModel.exists({ sid, expiresAt: { $gt: new Date() } });
+  return Boolean(found);
 }
 
 function sign(payloadB64, secret) {

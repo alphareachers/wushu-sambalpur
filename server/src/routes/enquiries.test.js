@@ -2,13 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import {
-  createAdminAccount,
-  createRoleRecord,
-  resetRbacMemoryForTests,
-} from "../auth/rbacStore.js";
+import { createAdminAccount, createRoleRecord } from "../auth/rbacStore.js";
 import { clearEnquiryRateLimitForTests } from "./enquiries.js";
-import { resetEnquiriesForTests } from "../content/enquiryStore.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -37,8 +35,6 @@ function withEnv(overrides, fn) {
 }
 
 test("POST /api/enquiries delivers alerts only to admins with enquiries.manage and not IT Super Admin", async () => {
-  resetRbacMemoryForTests();
-  resetEnquiriesForTests();
   clearEnquiryRateLimitForTests();
 
   const sentEmails = [];

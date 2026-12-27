@@ -2,14 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import {
-  createAdminAccount,
-  createRoleRecord,
-  resetRbacMemoryForTests,
-} from "../auth/rbacStore.js";
+import { createAdminAccount, createRoleRecord } from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
-import { resetMemoryStoreForTests } from "../content/store.js";
+import { disconnectMongoForTest, registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -38,7 +36,6 @@ function withEnv(overrides, fn) {
 }
 
 test("admin content API supports create, edit, hide/show, and delete synced with public endpoint", async () => {
-  resetMemoryStoreForTests();
   clearAuthRateLimitForTests();
   const samplePass = "WushuTestPass#2026";
   await withEnv(
@@ -128,8 +125,6 @@ test("admin content API supports create, edit, hide/show, and delete synced with
 });
 
 test("admin content API enforces permission keys, dedicated section views, and rejects unsafe URLs or cycles", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
   const secret = "test-content-secret-key";
   await withEnv(
     {
@@ -329,6 +324,7 @@ test("admin content API enforces permission keys, dedicated section views, and r
 });
 
 test("store.js throws 503 when MongoDB is disconnected outside NODE_ENV=test", async () => {
+  await disconnectMongoForTest();
   const { listPublicSection, createSectionItem } = await import("../content/store.js");
   await withEnv({ NODE_ENV: "production" }, async () => {
     await assert.rejects(

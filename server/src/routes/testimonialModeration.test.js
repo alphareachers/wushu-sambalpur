@@ -2,15 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import {
-  createAdminAccount,
-  createRoleRecord,
-  resetRbacMemoryForTests,
-} from "../auth/rbacStore.js";
+import { createAdminAccount, createRoleRecord } from "../auth/rbacStore.js";
 import { createSessionToken, formatSessionCookie } from "../auth/tokens.js";
-import { resetMemoryStoreForTests } from "../content/store.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
 import { clearTestimonialRateLimitForTests } from "./content.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -39,8 +37,6 @@ function withEnv(overrides, fn) {
 }
 
 test("visitor testimonials enter a pending queue and admins cannot create or edit testimonial copy", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
   clearAuthRateLimitForTests();
   clearTestimonialRateLimitForTests();
 

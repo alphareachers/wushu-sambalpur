@@ -7,6 +7,9 @@ import {
   registerActiveSession,
   validateAndTouchSession,
 } from "../auth/tokens.js";
+import { disconnectMongoForTest, registerMongoTestHooks } from "../test/mongoTestServer.js";
+
+registerMongoTestHooks();
 
 function withEnv(overrides, fn) {
   const previous = {};
@@ -24,6 +27,7 @@ function withEnv(overrides, fn) {
 }
 
 test("rbacStore, tokens, and auditLogger fail with 503 when MongoDB is disconnected outside NODE_ENV=test", async () => {
+  await disconnectMongoForTest();
   await withEnv({ NODE_ENV: "production" }, async () => {
     await assert.rejects(
       () => listAdmins(),

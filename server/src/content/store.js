@@ -1,13 +1,11 @@
 import mongoose from "mongoose";
+import { isDbConnected, requireDb } from "../config/db.js";
 import { getSectionModel } from "../models/ContentRecord.js";
 import { assertNoMemberCycle } from "./storeMemberGuard.js";
 import {
-  assertMemoryFallbackAllowed,
   ensureSeeded,
   extractCleanItem,
   getDocObjectId,
-  getMemorySection,
-  isDbConnected,
   migrateLegacyContentCollections,
   resetSeedMigrationState,
 } from "./storeMigration.js";
@@ -41,7 +39,7 @@ export function invalidateSectionCache(section) {
   publicSectionCache.clear();
 }
 
-export function resetMemoryStoreForTests() {
+export function resetStoreCacheForTests() {
   resetSeedMigrationState();
   publicSectionCache.clear();
 }
@@ -50,12 +48,7 @@ export { migrateLegacyContentCollections };
 
 export async function listPublicSection(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    return getMemorySection(section)
-      .filter((entry) => !entry.hidden)
-      .map((entry) => extractClean(entry, false));
-  }
+  requireDb();
   const cached = publicSectionCache.get(section);
   if (cached && cached.expiresAt > Date.now()) {
     const items = structuredClone(cached.items);
@@ -84,19 +77,10 @@ export async function warmPublicContentCache() {
 }
 
 export async function getSectionCounts() {
+  requireDb();
   const sections = Object.keys(SECTION_PERMISSIONS);
   const counts = {};
   for (const s of sections) counts[s] = { total: 0, published: 0, hidden: 0 };
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    for (const s of sections) {
-      const list = getMemorySection(s);
-      const hidden = list.filter((e) => e.hidden).length;
-      counts[s] = { total: list.length, published: list.length - hidden, hidden };
-    }
-    return counts;
-  }
 
   await Promise.all(
     sections.map(async (s) => {
@@ -114,10 +98,7 @@ export async function getSectionCounts() {
 
 export async function listAdminSection(section) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    return getMemorySection(section).map((entry) => extractClean(entry, true));
-  }
+  requireDb();
   await ensureSeeded(section);
   const Model = getSectionModel(section);
   const docs = await Model.find({}).sort({ sortOrder: 1, createdAt: 1 }).lean();
@@ -126,28 +107,12 @@ export async function listAdminSection(section) {
 
 export async function createSectionItem(section, rawInput, options = {}) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
+  requireDb();
   const baseLabel = rawInput?.title || rawInput?.question || rawInput?.author || section;
   const id = makeRecordId(baseLabel);
   const payload = normalizeSectionPayload(section, rawInput, id);
   const initialHidden = Boolean(options.initialHidden);
   const isDraft = Boolean(options.isDraft);
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    const list = getMemorySection(section);
-    if (section === "members") {
-      assertNoMemberCycle(list, id, payload.reportsTo);
-    }
-    const minSort = list.reduce((min, e) => Math.min(min, e.sortOrder ?? 0), 0);
-    const entry = {
-      ...structuredClone(payload),
-      hidden: initialHidden,
-      ...(isDraft ? { isDraft: true } : {}),
-      sortOrder: minSort - 1,
-    };
-    list.unshift(entry);
-    return extractClean(entry, true);
-  }
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);
@@ -180,27 +145,9 @@ function applyPreservedNoticeDisplay(payload, existing, section, preserveNoticeD
 
 export async function updateSectionItem(section, id, rawInput, options = {}) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
+  requireDb();
   const basePayload = normalizeSectionPayload(section, rawInput, id);
   const preserveNotice = Boolean(options.preserveNoticeDisplay);
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.id === id);
-    if (idx === -1) return undefined;
-    const prev = list[idx];
-    const payload = applyPreservedNoticeDisplay(basePayload, prev, section, preserveNotice);
-    if (section === "members") {
-      assertNoMemberCycle(list, prev.id, payload.reportsTo);
-    }
-    list[idx] = {
-      ...structuredClone(payload),
-      hidden: Boolean(prev.hidden),
-      ...(prev.isDraft ? { isDraft: true } : {}),
-      sortOrder: prev.sortOrder,
-    };
-    return extractClean(list[idx], true);
-  }
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);
@@ -230,20 +177,8 @@ export async function updateSectionItem(section, id, rawInput, options = {}) {
 
 export async function setSectionItemNoticeDisplay(section, id, rawMode) {
   if (section !== "news" && section !== "events") return null;
+  requireDb();
   const noticeDisplay = normalizeNoticeDisplay(rawMode);
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.id === id);
-    if (idx === -1) return undefined;
-    if (noticeDisplay === "auto") {
-      Reflect.deleteProperty(list[idx], "noticeDisplay");
-    } else {
-      list[idx].noticeDisplay = noticeDisplay;
-    }
-    return extractClean(list[idx], true);
-  }
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);
@@ -259,18 +194,7 @@ export async function setSectionItemNoticeDisplay(section, id, rawMode) {
 
 export async function setSectionItemVisibility(section, id, hidden) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.id === id);
-    if (idx === -1) return undefined;
-    list[idx].hidden = Boolean(hidden);
-    if (!hidden) {
-      Reflect.deleteProperty(list[idx], "isDraft");
-    }
-    return extractClean(list[idx], true);
-  }
+  requireDb();
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);
@@ -287,15 +211,7 @@ export async function setSectionItemVisibility(section, id, hidden) {
 
 export async function deleteSectionItem(section, id) {
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) return null;
-
-  if (!isDbConnected()) {
-    assertMemoryFallbackAllowed();
-    const list = getMemorySection(section);
-    const idx = list.findIndex((entry) => entry.id === id);
-    if (idx === -1) return false;
-    list.splice(idx, 1);
-    return true;
-  }
+  requireDb();
 
   await ensureSeeded(section);
   const Model = getSectionModel(section);

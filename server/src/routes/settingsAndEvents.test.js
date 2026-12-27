@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import { resetRbacMemoryForTests } from "../auth/rbacStore.js";
-import { resetSiteSettingsMemoryForTests } from "../content/siteSettingsStore.js";
-import { resetMemoryStoreForTests } from "../content/store.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -34,8 +34,6 @@ function withEnv(overrides, fn) {
 }
 
 test("Website settings API validates contact email/phone and serves live contact & ticker settings", async () => {
-  resetSiteSettingsMemoryForTests();
-  resetRbacMemoryForTests();
   clearAuthRateLimitForTests();
   const samplePass = "SettingsCheck#2026";
 
@@ -109,8 +107,6 @@ test("Website settings API validates contact email/phone and serves live contact
 });
 
 test("Event status is computed dynamically from endDate or startDate at read time", async () => {
-  resetMemoryStoreForTests();
-  resetRbacMemoryForTests();
   clearAuthRateLimitForTests();
   const samplePass = "EventsStatus#2026";
 

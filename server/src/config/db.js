@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { isTestEnv } from "./env.js";
 
 function normalizeMongoUri(uri) {
   return uri.replace(/^(mongodb(?:\+srv)?:\/\/[^/]+)\/+/, "$1/");
@@ -10,16 +9,13 @@ export function isDbConnected() {
 }
 
 /**
- * Throws HTTP 503 when MongoDB is disconnected outside of test mode.
+ * Throws HTTP 503 whenever MongoDB is disconnected.
  */
-export function assertDbOrTest() {
-  if (isDbConnected()) return true;
-  if (!isTestEnv()) {
-    const err = new Error("Database is temporarily unavailable. Please try again shortly.");
-    err.status = 503;
-    throw err;
-  }
-  return false;
+export function requireDb() {
+  if (isDbConnected()) return;
+  const err = new Error("Database is temporarily unavailable. Please try again shortly.");
+  err.status = 503;
+  throw err;
 }
 
 export async function connectDB(uri) {

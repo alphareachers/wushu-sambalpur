@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
-import { resetAuditMemoryForTests } from "../auth/auditLogger.js";
 import { setMailerTransportForTests } from "../auth/mailer.js";
 import { hashPassword } from "../auth/passwords.js";
-import { resetRbacMemoryForTests } from "../auth/rbacStore.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -46,8 +47,6 @@ async function loginAs(baseUrl, email, password) {
 }
 
 test("Three-tier hierarchy: District Administrator portal hides IT Super Admin and manages lower association roles", async () => {
-  resetRbacMemoryForTests();
-  resetAuditMemoryForTests();
   clearAuthRateLimitForTests();
 
   const itPass = "PlatformIT#2026";
@@ -97,8 +96,6 @@ test("Three-tier hierarchy: District Administrator portal hides IT Super Admin a
 });
 
 test("canGrant boundaries block privilege escalation, self-role edits, system-role permission edits, and stronger account takeover", async () => {
-  resetRbacMemoryForTests();
-  resetAuditMemoryForTests();
   clearAuthRateLimitForTests();
 
   const itPass = "PlatformIT#2026";

@@ -14,7 +14,6 @@ import {
   verifyAndLoginAdminWithGoogle,
 } from "../auth/rbacStore.js";
 import {
-  clearRevokedSessionsForTests,
   createSessionToken,
   formatSessionCookie,
   getSessionInactivityMs,
@@ -64,7 +63,6 @@ function toClientUser(admin) {
 export function clearAuthRateLimitForTests() {
   void loginLimiter.store.resetAll();
   clearRecoveryRateLimitForTests();
-  clearRevokedSessionsForTests();
 }
 
 const router = Router();

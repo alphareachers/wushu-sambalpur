@@ -9,7 +9,7 @@ import {
   createAdminAccount,
   createRoleRecord,
   ensureBootstrapped,
-  resetRbacMemoryForTests,
+  resetRbacBootstrapForTests,
   verifyAndLoginAdmin,
 } from "../auth/rbacStore.js";
 import {
@@ -30,7 +30,7 @@ import {
   deleteSectionItem,
   invalidateSectionCache,
   listPublicSection,
-  resetMemoryStoreForTests,
+  resetStoreCacheForTests,
   setSectionItemNoticeDisplay,
   setSectionItemVisibility,
 } from "../content/store.js";
@@ -68,8 +68,8 @@ test(
   "Mongoose models, indexes, $unset updates, RBAC, sessions, and enquiries persist against real MongoDB",
   { timeout: 120000 },
   async () => {
-    resetMemoryStoreForTests();
-    resetRbacMemoryForTests();
+    resetStoreCacheForTests();
+    resetRbacBootstrapForTests();
 
     const mongod = await MongoMemoryServer.create({
       binary: { downloadDir: BINARY_CACHE_DIR },

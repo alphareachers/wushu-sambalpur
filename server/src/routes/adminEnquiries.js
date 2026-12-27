@@ -4,7 +4,6 @@ import { requireAuth, requirePermission } from "../auth/permissions.js";
 import {
   deleteEnquiryRecord,
   listEnquiryRecords,
-  resetEnquiriesForTests,
   updateEnquiryRecord,
 } from "../content/enquiryStore.js";
 
@@ -76,5 +75,4 @@ router.delete(
   }),
 );
 
-export { resetEnquiriesForTests };
 export default router;

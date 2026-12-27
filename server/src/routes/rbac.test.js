@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
-import { resetAuditMemoryForTests } from "../auth/auditLogger.js";
 import { setMailerTransportForTests } from "../auth/mailer.js";
 import { hashPassword } from "../auth/passwords.js";
-import { resetRbacMemoryForTests, setPasswordResetToken } from "../auth/rbacStore.js";
+import { setPasswordResetToken } from "../auth/rbacStore.js";
+import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
+
+registerMongoTestHooks();
 
 async function withServer(run) {
   const server = createApp().listen(0, "127.0.0.1");
@@ -46,8 +48,6 @@ async function loginAs(baseUrl, email, password) {
 }
 
 test("Authentication lifecycle: change password invalidates old sessions, forgot/reset/expired/reused links & non-enumerating delivery failures", async () => {
-  resetRbacMemoryForTests();
-  resetAuditMemoryForTests();
   clearAuthRateLimitForTests();
 
   const initialPass = "SuperAdmin#2026";
@@ -217,8 +217,6 @@ test("Authentication lifecycle: change password invalidates old sessions, forgot
 });
 
 test("Password recovery delivers 6-digit OTP via Resend API for any role and enforces brute-force lockout", async () => {
-  resetRbacMemoryForTests();
-  resetAuditMemoryForTests();
   clearAuthRateLimitForTests();
 
   const superPass = "RootWushu#2026";
