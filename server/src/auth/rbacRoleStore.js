@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { requireDb } from "../config/db.js";
 import { AdminModel } from "../models/Admin.js";
 import { PermissionMetaModel } from "../models/PermissionMeta.js";
 import { RoleModel } from "../models/Role.js";
@@ -9,59 +10,29 @@ import {
   SUPER_ADMIN_GUARDED_IDS,
   validatePermissionList,
 } from "./permissionRegistry.js";
-import {
-  ensureBootstrapped,
-  memAdmins,
-  memPermMeta,
-  memRoles,
-  nextMemRoleId,
-  serializeRole,
-  slugifyRoleName,
-  useMongo,
-} from "./rbacState.js";
+import { ensureBootstrapped, serializeRole, slugifyRoleName } from "./rbacState.js";
 
 export async function listRoles({ includeSuperAdmin = true } = {}) {
   await ensureBootstrapped();
-  let result;
-  if (useMongo()) {
-    const [roles, admins] = await Promise.all([
-      RoleModel.find({}).sort({ isSuperAdmin: -1, name: 1 }).lean(),
-      AdminModel.find({}).select("roleId").lean(),
-    ]);
-    const counts = new Map();
-    for (const a of admins) {
-      const k = String(a.roleId);
-      counts.set(k, (counts.get(k) || 0) + 1);
-    }
-    result = roles.map((r) => serializeRole(r, counts.get(String(r._id)) || 0));
-  } else {
-    const counts = new Map();
-    for (const a of memAdmins.values()) {
-      const k = String(a.roleId);
-      counts.set(k, (counts.get(k) || 0) + 1);
-    }
-    result = [...memRoles.values()]
-      .toSorted(
-        (a, b) => Number(b.isSuperAdmin) - Number(a.isSuperAdmin) || a.name.localeCompare(b.name),
-      )
-      .map((r) => serializeRole(r, counts.get(r.id) || 0));
+  const [roles, admins] = await Promise.all([
+    RoleModel.find({}).sort({ isSuperAdmin: -1, name: 1 }).lean(),
+    AdminModel.find({}).select("roleId").lean(),
+  ]);
+  const counts = new Map();
+  for (const a of admins) {
+    const k = String(a.roleId);
+    counts.set(k, (counts.get(k) || 0) + 1);
   }
+  const result = roles.map((r) => serializeRole(r, counts.get(String(r._id)) || 0));
   return includeSuperAdmin ? result : result.filter((r) => !r.isSuperAdmin);
 }
 
 export async function getRoleById(id) {
   await ensureBootstrapped();
-  if (!id) return null;
-  if (useMongo()) {
-    if (!mongoose.isValidObjectId(id)) return null;
-    const role = await RoleModel.findById(id).lean();
-    if (!role) return null;
-    const count = await AdminModel.countDocuments({ roleId: role._id });
-    return serializeRole(role, count);
-  }
-  const role = memRoles.get(String(id));
+  if (!id || !mongoose.isValidObjectId(id)) return null;
+  const role = await RoleModel.findById(id).lean();
   if (!role) return null;
-  const count = [...memAdmins.values()].filter((a) => String(a.roleId) === role.id).length;
+  const count = await AdminModel.countDocuments({ roleId: role._id });
   return serializeRole(role, count);
 }
 
@@ -78,42 +49,17 @@ export async function createRoleRecord({ name, description = "", permissions = [
   const permCheck = validatePermissionList(permissions);
   if (!permCheck.ok) return { ok: false, status: 400, error: permCheck.error };
 
-  if (useMongo()) {
-    const dup = await RoleModel.findOne({ $or: [{ slug }, { name: trimmedName }] }).lean();
-    if (dup) return { ok: false, status: 409, error: "A role with that name already exists." };
-    const created = await RoleModel.create({
-      name: trimmedName,
-      slug,
-      description: String(description || "").trim(),
-      permissions: permCheck.permissions,
-      isSystemRole: false,
-      isSuperAdmin: false,
-    });
-    return { ok: true, role: serializeRole(created, 0) };
-  }
-
-  if (
-    [...memRoles.values()].some(
-      (r) => r.slug === slug || r.name.toLowerCase() === trimmedName.toLowerCase(),
-    )
-  ) {
-    return { ok: false, status: 409, error: "A role with that name already exists." };
-  }
-  const id = nextMemRoleId();
-  const now = new Date();
-  const doc = {
-    id,
+  const dup = await RoleModel.findOne({ $or: [{ slug }, { name: trimmedName }] }).lean();
+  if (dup) return { ok: false, status: 409, error: "A role with that name already exists." };
+  const created = await RoleModel.create({
     name: trimmedName,
     slug,
     description: String(description || "").trim(),
     permissions: permCheck.permissions,
     isSystemRole: false,
     isSuperAdmin: false,
-    createdAt: now,
-    updatedAt: now,
-  };
-  memRoles.set(id, doc);
-  return { ok: true, role: serializeRole(doc, 0) };
+  });
+  return { ok: true, role: serializeRole(created, 0) };
 }
 
 export async function updateRoleRecord(roleId, { name, description, permissions }) {
@@ -148,37 +94,19 @@ export async function updateRoleRecord(roleId, { name, description, permissions 
     return { ok: false, status: 403, error: "System role names cannot be altered." };
   }
 
-  if (useMongo()) {
-    const dup = await RoleModel.findOne({
-      _id: { $ne: existing.id },
-      $or: [{ slug: nextSlug }, { name: nextName }],
-    }).lean();
-    if (dup)
-      return { ok: false, status: 409, error: "Another role with that name already exists." };
-    const updated = await RoleModel.findByIdAndUpdate(
-      existing.id,
-      { name: nextName, slug: nextSlug, description: nextDesc, permissions: nextPermissions },
-      { returnDocument: "after" },
-    ).lean();
-    return { ok: true, role: serializeRole(updated, existing.assignedCount), previous: existing };
-  }
-
-  if (
-    [...memRoles.values()].some(
-      (r) =>
-        r.id !== existing.id &&
-        (r.slug === nextSlug || r.name.toLowerCase() === nextName.toLowerCase()),
-    )
-  ) {
+  const dup = await RoleModel.findOne({
+    _id: { $ne: existing.id },
+    $or: [{ slug: nextSlug }, { name: nextName }],
+  }).lean();
+  if (dup) {
     return { ok: false, status: 409, error: "Another role with that name already exists." };
   }
-  const doc = memRoles.get(existing.id);
-  doc.name = nextName;
-  doc.slug = nextSlug;
-  doc.description = nextDesc;
-  doc.permissions = nextPermissions;
-  doc.updatedAt = new Date();
-  return { ok: true, role: serializeRole(doc, existing.assignedCount), previous: existing };
+  const updated = await RoleModel.findByIdAndUpdate(
+    existing.id,
+    { name: nextName, slug: nextSlug, description: nextDesc, permissions: nextPermissions },
+    { returnDocument: "after" },
+  ).lean();
+  return { ok: true, role: serializeRole(updated, existing.assignedCount), previous: existing };
 }
 
 export async function deleteRoleRecord(roleId) {
@@ -196,24 +124,15 @@ export async function deleteRoleRecord(roleId) {
         "Cannot delete a role that is still assigned to active or pending admins. Reassign those admins first.",
     };
   }
-  if (useMongo()) {
-    await RoleModel.findByIdAndDelete(existing.id);
-    return { ok: true, deleted: existing };
-  }
-  memRoles.delete(existing.id);
+  await RoleModel.findByIdAndDelete(existing.id);
   return { ok: true, deleted: existing };
 }
 
 export async function listPermissionsWithRoles({ includeSuperAdmin = true } = {}) {
+  requireDb();
   const roles = await listRoles({ includeSuperAdmin });
-  const overrideMap = new Map();
-
-  if (useMongo()) {
-    const metas = await PermissionMetaModel.find({}).lean();
-    for (const m of metas) overrideMap.set(m.key, m);
-  } else {
-    for (const [k, v] of memPermMeta.entries()) overrideMap.set(k, v);
-  }
+  const metas = await PermissionMetaModel.find({}).lean();
+  const overrideMap = new Map(metas.map((m) => [m.key, m]));
 
   const baseList = includeSuperAdmin
     ? PERMISSION_REGISTRY
@@ -237,29 +156,27 @@ export async function listPermissionsWithRoles({ includeSuperAdmin = true } = {}
 }
 
 export async function updatePermissionMetadata(key, { name, description }) {
+  requireDb();
   const base = PERMISSION_MAP.get(key);
-  if (!base)
+  if (!base) {
     return { ok: false, status: 404, error: "Permission identifier not found in registry." };
+  }
   const nextName = typeof name === "string" && name.trim() ? name.trim().slice(0, 100) : base.name;
   const nextDesc =
     typeof description === "string" ? description.trim().slice(0, 300) : base.description;
 
-  if (useMongo()) {
-    const doc = await PermissionMetaModel.findOneAndUpdate(
-      { key },
-      {
-        key,
-        name: nextName,
-        description: nextDesc,
-        category: base.category,
-        isProtected: base.isProtected,
-      },
-      { returnDocument: "after", upsert: true },
-    ).lean();
-    return { ok: true, permission: { ...base, name: doc.name, description: doc.description } };
-  }
-  memPermMeta.set(key, { key, name: nextName, description: nextDesc });
-  return { ok: true, permission: { ...base, name: nextName, description: nextDesc } };
+  const doc = await PermissionMetaModel.findOneAndUpdate(
+    { key },
+    {
+      key,
+      name: nextName,
+      description: nextDesc,
+      category: base.category,
+      isProtected: base.isProtected,
+    },
+    { returnDocument: "after", upsert: true },
+  ).lean();
+  return { ok: true, permission: { ...base, name: doc.name, description: doc.description } };
 }
 
 export async function setRolesForPermission(

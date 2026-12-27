@@ -1,7 +1,7 @@
 export {
   ensureBootstrapped,
   mergeSystemRolePermissions,
-  resetRbacMemoryForTests,
+  resetRbacBootstrapForTests,
   slugifyRoleName,
 } from "./rbacState.js";
 export {

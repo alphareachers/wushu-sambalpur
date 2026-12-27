@@ -1,29 +1,12 @@
-import { assertDbOrTest } from "../config/db.js";
+import { requireDb } from "../config/db.js";
 import { getSeedAdminEnv, isTestEnv } from "../config/env.js";
 import { AdminModel } from "../models/Admin.js";
 import { SeedMetaModel } from "../models/ContentRecord.js";
 import { RoleModel } from "../models/Role.js";
 import { ALL_PERMISSION_IDS, PERMISSION_MAP } from "./permissionRegistry.js";
 
-export const memRoles = new Map();
-export const memAdmins = new Map();
-export const memPermMeta = new Map();
-let memRoleSeq = 1;
-let memAdminSeq = 1;
 let mongoBootstrapped = false;
 let mongoBootstrapPromise = null;
-
-export function nextMemRoleId() {
-  return `role-${memRoleSeq++}`;
-}
-
-export function nextMemAdminId() {
-  return `admin-${memAdminSeq++}`;
-}
-
-export function useMongo() {
-  return assertDbOrTest();
-}
 
 export function slugifyRoleName(name) {
   return String(name || "")
@@ -136,30 +119,6 @@ async function seedEnvAdminOnce(metaKey, { email, hash, name, roleId }) {
   );
 }
 
-function ensureMemRole(now, { name, slug, description, permissions, isSuperAdmin }) {
-  let role = [...memRoles.values()].find((r) => r.slug === slug);
-  if (!role) {
-    const id = nextMemRoleId();
-    role = {
-      id,
-      name,
-      slug,
-      description,
-      permissions: [...permissions],
-      isSystemRole: true,
-      isSuperAdmin,
-      createdAt: now,
-      updatedAt: now,
-    };
-    memRoles.set(id, role);
-  } else {
-    role.permissions = [...permissions];
-    role.isSystemRole = true;
-    role.isSuperAdmin = isSuperAdmin;
-  }
-  return role;
-}
-
 function shouldSeedAdminAsDistrictAdmin(superEmail, envEmail, adminRole) {
   if (adminRole === "district_admin") return true;
   if (adminRole === "super_admin") return false;
@@ -167,39 +126,10 @@ function shouldSeedAdminAsDistrictAdmin(superEmail, envEmail, adminRole) {
   return !isTestEnv();
 }
 
-function seedMemEnvAdmin(now, { email, hash, name, roleId }) {
-  if (!email || !hash) return;
-  const existing = [...memAdmins.values()].find((a) => a.email === email);
-  if (!existing) {
-    const id = nextMemAdminId();
-    memAdmins.set(id, {
-      id,
-      name,
-      email,
-      passwordHash: hash,
-      roleId,
-      isActive: true,
-      status: "active",
-      tokenVersion: 0,
-      passwordChangedAt: null,
-      resetPasswordTokenHash: null,
-      resetPasswordExpires: null,
-      inviteTokenHash: null,
-      inviteTokenExpires: null,
-      lastLoginAt: null,
-      isEnvSeeded: true,
-      passwordChangedViaApi: false,
-      createdAt: now,
-      updatedAt: now,
-    });
-  } else if (existing.isEnvSeeded && !existing.passwordChangedViaApi) {
-    existing.passwordHash = hash;
-    existing.name = name;
-    existing.roleId = roleId;
-  }
-}
-
 export async function ensureBootstrapped() {
+  requireDb();
+  if (mongoBootstrapped) return null;
+
   const {
     adminRole,
     superAdminEmail: superEmail,
@@ -227,61 +157,35 @@ export async function ensureBootstrapped() {
     isSuperAdmin: false,
   };
 
-  if (useMongo()) {
-    if (mongoBootstrapped) return null;
-    if (!mongoBootstrapPromise) {
-      mongoBootstrapPromise = (async () => {
-        const superRole = await ensureMongoRole(superSpec);
-        const districtRole = await ensureMongoRole(districtSpec);
+  if (!mongoBootstrapPromise) {
+    mongoBootstrapPromise = (async () => {
+      const superRole = await ensureMongoRole(superSpec);
+      const districtRole = await ensureMongoRole(districtSpec);
 
-        await seedEnvAdminOnce("auth:env_super_admin", {
-          email: superEmail,
-          hash: superHash,
-          name: superName,
-          roleId: superRole._id,
-        });
-
-        await seedEnvAdminOnce("auth:env_district_admin", {
-          email: envEmail,
-          hash: envHash,
-          name: envName,
-          roleId: assignToDistrictRole ? districtRole._id : superRole._id,
-        });
-
-        mongoBootstrapped = true;
-        return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
-      })().finally(() => {
-        mongoBootstrapPromise = null;
+      await seedEnvAdminOnce("auth:env_super_admin", {
+        email: superEmail,
+        hash: superHash,
+        name: superName,
+        roleId: superRole._id,
       });
-    }
-    return mongoBootstrapPromise;
+
+      await seedEnvAdminOnce("auth:env_district_admin", {
+        email: envEmail,
+        hash: envHash,
+        name: envName,
+        roleId: assignToDistrictRole ? districtRole._id : superRole._id,
+      });
+
+      mongoBootstrapped = true;
+      return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
+    })().finally(() => {
+      mongoBootstrapPromise = null;
+    });
   }
-
-  const now = new Date();
-  const superRole = ensureMemRole(now, superSpec);
-  const districtRole = ensureMemRole(now, districtSpec);
-
-  seedMemEnvAdmin(now, {
-    email: superEmail,
-    hash: superHash,
-    name: superName,
-    roleId: superRole.id,
-  });
-  seedMemEnvAdmin(now, {
-    email: envEmail,
-    hash: envHash,
-    name: envName,
-    roleId: assignToDistrictRole ? districtRole.id : superRole.id,
-  });
-  return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
+  return mongoBootstrapPromise;
 }
 
-export function resetRbacMemoryForTests() {
-  memRoles.clear();
-  memAdmins.clear();
-  memPermMeta.clear();
-  memRoleSeq = 1;
-  memAdminSeq = 1;
+export function resetRbacBootstrapForTests() {
   mongoBootstrapped = false;
   mongoBootstrapPromise = null;
 }
