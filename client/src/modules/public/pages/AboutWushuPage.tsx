@@ -41,9 +41,9 @@ export function AboutWushuPage() {
         </ScenicBand>
 
         <section className="wrap">
-          <div className="center-heading">
+          <div className="center-heading chronicle-heading">
             <p className="section-label">{pageCopy.origins.eyebrow}</p>
-            <h2>{pageCopy.origins.title}</h2>
+            <h2 className="section-subhead">{pageCopy.origins.title}</h2>
             <p>{pageCopy.origins.subtitle}</p>
           </div>
           <WushuChronicle items={origins} />
