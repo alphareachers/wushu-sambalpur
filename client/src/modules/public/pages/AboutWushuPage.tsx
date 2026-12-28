@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { getSiteImages } from "../../../services/mediaService";
 import { getAboutPageContent, getWushuContent } from "../../../services/siteContentService";
 import { ActionLink } from "../../../shared/components/ui/ActionLink";
@@ -6,6 +7,10 @@ import { ScenicBand } from "../../../shared/components/ui/ScenicBand";
 import { SectionBackdrop } from "../../../shared/components/ui/SectionBackdrop";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { WushuChronicle } from "../components/wushu/WushuChronicle";
+import {
+  WushuDetailDrawer,
+  type WushuDrawerSelection,
+} from "../components/wushu/WushuDetailDrawer";
 
 export function AboutWushuPage() {
   const { data, loading, error, retry } = useAsyncData(async () => {
@@ -16,6 +21,7 @@ export function AboutWushuPage() {
     ]);
     return { wushuContent, pageCopy: pageContent.wushu, siteImages };
   });
+  const [drawerSelection, setDrawerSelection] = useState<WushuDrawerSelection | null>(null);
 
   if (loading || error || !data) {
     return <AsyncStatus loading={loading} error={error} onRetry={retry} />;
@@ -46,7 +52,12 @@ export function AboutWushuPage() {
             <h2 className="section-subhead">{pageCopy.origins.title}</h2>
             <p>{pageCopy.origins.subtitle}</p>
           </div>
-          <WushuChronicle items={origins} />
+          <WushuChronicle
+            items={origins}
+            onSelectChapter={(index) =>
+              setDrawerSelection({ kind: "origin", items: origins, index })
+            }
+          />
         </section>
       </div>
 
@@ -59,8 +70,16 @@ export function AboutWushuPage() {
             <p>{pageCopy.disciplines.subtitle}</p>
           </div>
           <div className="type-grid">
-            {disciplines.map((disc) => (
-              <article className="type-card" key={disc.id}>
+            {disciplines.map((disc, index) => (
+              <button
+                type="button"
+                className="type-card type-card-btn"
+                key={disc.id}
+                aria-label={`Read details about ${disc.title}`}
+                onClick={() =>
+                  setDrawerSelection({ kind: "discipline", items: disciplines, index })
+                }
+              >
                 <div className="type-image">
                   <img
                     className="type-image-img"
@@ -75,8 +94,9 @@ export function AboutWushuPage() {
                   <p className="type-tag">{disc.tag}</p>
                   <h3>{disc.title}</h3>
                   <p>{disc.body}</p>
+                  <span className="wushu-read-cue">Explore discipline →</span>
                 </div>
-              </article>
+              </button>
             ))}
           </div>
         </div>
@@ -107,6 +127,14 @@ export function AboutWushuPage() {
           </div>
         </div>
       </section>
+
+      <WushuDetailDrawer
+        selection={drawerSelection}
+        onClose={() => setDrawerSelection(null)}
+        onNavigate={(nextIndex) =>
+          setDrawerSelection((prev) => (prev ? { ...prev, index: nextIndex } : null))
+        }
+      />
     </div>
   );
 }

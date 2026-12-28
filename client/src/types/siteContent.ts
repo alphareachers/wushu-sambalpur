@@ -71,6 +71,11 @@ export type AboutContentData = {
   faqs: Faq[];
 };
 
+export type WushuDetailFact = {
+  label: string;
+  value: string;
+};
+
 export type WushuOriginItem = {
   id: string;
   era: string;
@@ -80,6 +85,9 @@ export type WushuOriginItem = {
   title: string;
   milestoneNote: string;
   body: string;
+  extendedDescription: string;
+  highlights: string[];
+  facts: WushuDetailFact[];
 };
 
 export type WushuDisciplineItem = {
@@ -89,6 +97,9 @@ export type WushuDisciplineItem = {
   tag: string;
   image: Media;
   body: string;
+  extendedDescription: string;
+  highlights: string[];
+  facts: WushuDetailFact[];
 };
 
 export type WushuIndiaOdishaItem = {
