@@ -3,9 +3,10 @@ import type { WushuOriginItem } from "../../../../types";
 
 type Props = {
   items: WushuOriginItem[];
+  onSelectChapter?: (index: number) => void;
 };
 
-export function WushuChronicle({ items }: Props) {
+export function WushuChronicle({ items, onSelectChapter }: Props) {
   const [activeId, setActiveId] = useState(items[0]?.id ?? "");
 
   function selectEra(id: string) {
@@ -61,18 +62,26 @@ export function WushuChronicle({ items }: Props) {
               </div>
 
               <div className="chronicle-wing chronicle-body-wrap">
-                <article className="glass-card chronicle-card">
+                <button
+                  type="button"
+                  className="glass-card chronicle-card chronicle-card-btn"
+                  onClick={() => {
+                    setActiveId(item.id);
+                    onSelectChapter?.(idx);
+                  }}
+                >
                   <div className="chronicle-card-head">
                     <span className="chronicle-chapter">{item.chapterLabel}</span>
                     <span className="chronicle-inline-year">{item.era}</span>
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.body}</p>
+                  <span className="wushu-read-cue">Read chapter details →</span>
                   <div className="chronicle-card-foot">
                     <span>{item.location}</span>
                     <strong>{item.milestoneNote}</strong>
                   </div>
-                </article>
+                </button>
               </div>
             </li>
           );

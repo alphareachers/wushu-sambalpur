@@ -80,4 +80,17 @@ describe("domain content integrity", () => {
       expect(parseIsoDate(album.date), `invalid gallery ISO date: ${album.id}`).not.toBeNull();
     }
   });
+
+  it("includes extended editorial descriptions, highlights, and facts for every Wushu chapter and discipline", () => {
+    for (const origin of wushuOriginTimeline) {
+      expect(origin.extendedDescription.length).toBeGreaterThan(40);
+      expect(origin.highlights.length).toBeGreaterThan(1);
+      expect(origin.facts.length).toBeGreaterThan(1);
+    }
+    for (const disc of wushuDisciplines) {
+      expect(disc.extendedDescription.length).toBeGreaterThan(40);
+      expect(disc.highlights.length).toBeGreaterThan(1);
+      expect(disc.facts.length).toBeGreaterThan(1);
+    }
+  });
 });

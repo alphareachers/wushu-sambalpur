@@ -1,16 +1,16 @@
 /* About Wushu — Dual-Wing Interactive Heritage Chronicle */
 .wushu-chronicle {
   display: grid;
-  gap: 28px;
+  gap: 20px;
 }
 
 .chronicle-ribbon {
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 10px;
-  padding: 12px;
-  border-radius: 16px;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
   border: 1px solid var(--glass-border);
   background: var(--glass-bg);
   box-shadow: var(--glass-shadow);
@@ -22,8 +22,8 @@
   display: grid;
   justify-items: start;
   gap: 2px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   text-align: left;
@@ -42,14 +42,14 @@
 }
 
 .chronicle-step-num {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.12em;
   color: var(--glass-sub-accent);
 }
 
 .chronicle-step strong {
-  font: 800 17px/1.1 var(--font-subhead);
+  font: 800 14.5px/1.15 var(--font-subhead);
   letter-spacing: 0.01em;
 }
 
@@ -82,9 +82,9 @@
   position: relative;
   list-style: none;
   margin: 0;
-  padding: 8px 0;
+  padding: 4px 0;
   display: grid;
-  gap: 30px;
+  gap: 20px;
 }
 
 .chronicle-spine::before {
@@ -169,13 +169,13 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 11px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   transform: rotate(45deg);
   background: var(--marker-bg);
   border: 2px solid var(--connector-dot);
-  box-shadow: 0 0 0 5px var(--marker-halo);
+  box-shadow: 0 0 0 4px var(--marker-halo);
   color: var(--glass-ink);
   transition:
     transform 0.25s ease,
@@ -187,7 +187,7 @@
 .chronicle-diamond span {
   display: block;
   transform: rotate(-45deg);
-  font: 800 14px/1 var(--font-display);
+  font: 800 12.5px/1 var(--font-display);
 }
 
 .chronicle-row.is-active .chronicle-diamond,
@@ -219,7 +219,7 @@
 }
 
 .chronicle-year-display {
-  font: 800 clamp(32px, 3.4vw, 46px) / 1 var(--font-display);
+  font: 800 clamp(20px, 2vw, 26px) / 1.1 var(--font-display);
   letter-spacing: 0.01em;
   color: var(--glass-accent);
   transition: color 0.22s ease;
@@ -254,7 +254,7 @@
 }
 
 .chronicle-card {
-  padding: 20px 22px;
+  padding: 16px 18px;
   border-top: 3px solid var(--glass-accent);
 }
 
@@ -288,12 +288,13 @@
 }
 
 .chronicle-card h3 {
-  font-size: clamp(17px, 1.4vw, 19.5px);
-  margin: 2px 0 8px;
+  font-size: clamp(16px, 1.3vw, 18px);
+  margin: 2px 0 6px;
 }
 
 .chronicle-card p {
-  line-height: 1.58;
+  font-size: 14px;
+  line-height: 1.52;
 }
 
 .chronicle-card-foot {

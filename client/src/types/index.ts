@@ -69,6 +69,7 @@ export type {
   VisionMissionBlock,
   VisionMissionValue,
   WushuContentData,
+  WushuDetailFact,
   WushuDisciplineItem,
   WushuIndiaOdishaItem,
   WushuOriginItem,
