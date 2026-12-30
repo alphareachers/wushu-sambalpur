@@ -11,16 +11,16 @@ import {
   listPermissionsWithRoles,
   setRolesForPermission,
   updatePermissionMetadata,
-} from "../auth/rbacStore.js";
+} from "../services/rbac/rbacStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.get(
   "/",
   requireAuth,
   requirePermission("permissions.view"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const includeSuper = Boolean(req.user.isSuperAdmin);
     const items = await listPermissionsWithRoles({ includeSuperAdmin: includeSuper });
     const visibleCategories = includeSuper
@@ -35,7 +35,7 @@ router.patch(
   requireAuth,
   requireSuperAdmin,
   requirePermission("permissions.edit_meta"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const result = await updatePermissionMetadata(req.params.key, {
       name: req.body?.name,
       description: req.body?.description,
@@ -62,7 +62,7 @@ router.put(
   requireAuth,
   requirePermission("permissions.assign"),
   requirePermission("permissions.remove"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (SUPER_ADMIN_GUARDED_IDS.has(req.params.key) && !req.user.isSuperAdmin) {
       res.status(403).json({
         error: "Only Platform Admin can assign or remove protected system permissions.",

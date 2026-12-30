@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { SECTION_SCHEMA_MAP } from "../schemas/index.js";
 
 export const SECTION_COLLECTION_CONFIG = {
   news: { modelName: "News", collectionName: "news" },
@@ -11,34 +12,30 @@ export const SECTION_COLLECTION_CONFIG = {
   faqs: { modelName: "Faq", collectionName: "faqs" },
 };
 
-function createSectionSchema() {
-  const schema = new mongoose.Schema(
-    {
-      id: { type: String, required: true, trim: true },
-      hidden: { type: Boolean, default: false, index: true },
-      sortOrder: { type: Number, default: 0 },
-    },
-    { timestamps: true, strict: false },
-  );
+function getOrCreateSectionModel(sectionKey, modelName, collectionName) {
+  if (mongoose.models[modelName]) return mongoose.models[modelName];
+  const schema = SECTION_SCHEMA_MAP[sectionKey].mongooseSchema;
   schema.index({ id: 1 }, { unique: true });
   schema.index({ hidden: 1, sortOrder: 1 });
-  return schema;
+  return mongoose.model(modelName, schema, collectionName);
 }
 
-function getOrCreateSectionModel(modelName, collectionName) {
-  return (
-    mongoose.models[modelName] || mongoose.model(modelName, createSectionSchema(), collectionName)
-  );
-}
-
-export const NewsModel = getOrCreateSectionModel("News", "news");
-export const EventModel = getOrCreateSectionModel("Event", "events");
-export const GalleryModel = getOrCreateSectionModel("GalleryItem", "gallery");
-export const DojoModel = getOrCreateSectionModel("Dojo", "dojos");
-export const MemberModel = getOrCreateSectionModel("Member", "members");
-export const RecognitionModel = getOrCreateSectionModel("Recognition", "recognitions");
-export const TestimonialModel = getOrCreateSectionModel("Testimonial", "testimonials");
-export const FaqModel = getOrCreateSectionModel("Faq", "faqs");
+export const NewsModel = getOrCreateSectionModel("news", "News", "news");
+export const EventModel = getOrCreateSectionModel("events", "Event", "events");
+export const GalleryModel = getOrCreateSectionModel("gallery", "GalleryItem", "gallery");
+export const DojoModel = getOrCreateSectionModel("dojos", "Dojo", "dojos");
+export const MemberModel = getOrCreateSectionModel("members", "Member", "members");
+export const RecognitionModel = getOrCreateSectionModel(
+  "recognitions",
+  "Recognition",
+  "recognitions",
+);
+export const TestimonialModel = getOrCreateSectionModel(
+  "testimonials",
+  "Testimonial",
+  "testimonials",
+);
+export const FaqModel = getOrCreateSectionModel("faqs", "Faq", "faqs");
 
 export const SECTION_MODELS = {
   news: NewsModel,
@@ -60,7 +57,7 @@ const seedMetaSchema = new mongoose.Schema(
     section: { type: String, required: true, unique: true },
     seededAt: { type: Date, default: Date.now },
   },
-  { timestamps: false },
+  { timestamps: false, strict: true },
 );
 
 export const SeedMetaModel = mongoose.models.SeedMeta || mongoose.model("SeedMeta", seedMetaSchema);

@@ -90,8 +90,7 @@
   margin: 0;
 }
 
-.section-sub,
-.muted {
+.admin-portal-frame .section-sub {
   font-family: var(--font-desc);
   font-weight: 600;
   color: var(--glass-muted);
@@ -317,8 +316,8 @@
   color: #e66b78;
 }
 
-.tag-chip,
-.pill-badge {
+.rbac-tag-chip,
+.rbac-pill-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 9px;
@@ -370,7 +369,7 @@
   font-weight: 700;
 }
 
-.form-actions {
+.rbac-form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -384,6 +383,6 @@
 
   .rbac-sidebar {
     position: static;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    grid-template-columns: 1fr;
   }
 }

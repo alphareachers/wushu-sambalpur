@@ -52,11 +52,20 @@
   margin-bottom: 16px;
 }
 
-.item-modal-image {
+.item-modal-image,
+.item-modal-video {
   width: 100%;
   aspect-ratio: 16 / 9;
+  display: block;
+}
+
+.item-modal-image {
   object-fit: cover;
   object-position: center 24%;
+}
+
+.item-modal-video {
+  background: #000;
 }
 
 .item-modal-body h3 {

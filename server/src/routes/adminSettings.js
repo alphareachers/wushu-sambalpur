@@ -6,15 +6,15 @@ import {
   getSiteSettingsRecord,
   updateSiteSettingsRecord,
 } from "../content/siteSettingsStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.get(
   "/",
   requireAuth,
   requirePermission("settings.view"),
-  wrap(async (_req, res) => {
+  asyncHandler(async (_req, res) => {
     const settings = await getSiteSettingsRecord();
     res.json({ settings });
   }),
@@ -24,7 +24,7 @@ router.put(
   "/",
   requireAuth,
   requirePermission("settings.edit"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const saved = await updateSiteSettingsRecord(req.body ?? {});
 
     await recordAuditEvent({

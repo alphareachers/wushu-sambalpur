@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getSiteContact } from "../../../services/siteContentService";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { notify } from "../../notifications/notify";
 import { AsyncStatus } from "../ui/AsyncStatus";
 import { Icon } from "../ui/Icon";
 
@@ -49,7 +50,10 @@ export function ContactDetails({ full = false }: { full?: boolean }) {
             type="button"
             key={platform}
             aria-label={`${platform} account information`}
-            onClick={() => setSocial(platform)}
+            onClick={() => {
+              setSocial(platform);
+              notify.info(`A verified ${platform} link hasn’t been provided for this prototype.`);
+            }}
           >
             <Icon kind={platform.toLowerCase()} />
           </button>

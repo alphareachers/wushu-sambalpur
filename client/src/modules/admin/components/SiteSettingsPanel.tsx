@@ -4,6 +4,7 @@ import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { SPONSOR_PAGE_KEYS, sponsorPageOptions } from "../../../shared/constants/navigation";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { notify } from "../../../shared/notifications/notify";
 import type { AuthUser, WebsiteSettingsData } from "../../../types";
 import { AdminNoticeControls } from "./AdminNoticeControls";
 
@@ -51,9 +52,13 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
     try {
       const saved = await updateSiteSettings(settings);
       setDraft(saved);
-      setNotice("District website settings updated successfully.");
+      const msg = "District website settings updated successfully.";
+      setNotice(msg);
+      notify.success(msg);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to save website settings.");
+      const msg = err instanceof Error ? err.message : "Failed to save website settings.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setSaving(false);
     }
@@ -197,7 +202,7 @@ export default function SiteSettingsPanel({ user }: SiteSettingsPanelProps) {
         </div>
 
         {canEdit && (
-          <div className="form-actions">
+          <div className="rbac-form-actions">
             <button type="submit" className="btn primary" disabled={saving}>
               {saving ? "Saving…" : "Save Website Settings"}
             </button>

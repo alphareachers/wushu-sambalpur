@@ -1,4 +1,5 @@
-import { achievementHighlight, achievementTierData, sparring, taolu } from "../data";
+import { achievementHighlightTemplate, tierDefinitions } from "../data/achievementConfig";
+import { sparring, taolu } from "../data/media";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type {
   AchievementHighlight,
@@ -52,7 +53,7 @@ export async function getAchievementById(id?: string): Promise<AchievementItem |
 export async function getAchievementTiers(): Promise<AchievementTierSummary[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
   const winners = await getMedalWinners();
-  return achievementTierData.map((tierDef) => {
+  return tierDefinitions.map((tierDef) => {
     const tierWinners = winners.filter((w) => w.tier === tierDef.tier);
     return {
       ...tierDef,
@@ -76,9 +77,9 @@ export async function getAchievementHighlight(): Promise<AchievementHighlight> {
     .join(" & ");
 
   return {
-    ...achievementHighlight,
+    ...achievementHighlightTemplate,
     medalSummary: `${winners.length} Official Podium Finishes`,
     subSummary: `${gold} Gold · ${silver} Silver · ${bronze} Bronze Across ${activeTierNames || "All"} Mats`,
-    image: resolveMedia(achievementHighlight.image),
+    image: resolveMedia(achievementHighlightTemplate.image),
   };
 }

@@ -6,15 +6,15 @@ import {
   listEnquiryRecords,
   updateEnquiryRecord,
 } from "../content/enquiryStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.get(
   "/",
   requireAuth,
   requirePermission("enquiries.view"),
-  wrap(async (_req, res) => {
+  asyncHandler(async (_req, res) => {
     const items = await listEnquiryRecords();
     res.json({ items });
   }),
@@ -24,7 +24,7 @@ router.patch(
   "/:id",
   requireAuth,
   requirePermission("enquiries.manage"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const status = typeof req.body?.status === "string" ? req.body.status : "";
     if (!["new", "in_review", "resolved"].includes(status)) {
       res.status(400).json({ error: "Invalid enquiry status." });
@@ -56,7 +56,7 @@ router.delete(
   "/:id",
   requireAuth,
   requirePermission("enquiries.delete"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const deleted = await deleteEnquiryRecord(req.params.id);
     if (!deleted) {
       res.status(404).json({ error: "Enquiry not found." });

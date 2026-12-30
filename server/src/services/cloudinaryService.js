@@ -1,5 +1,7 @@
+// @ts-check
 import crypto from "node:crypto";
 import { getCloudinaryEnv } from "../config/env.js";
+import logger from "../utils/logger.js";
 
 const ALLOWED_SECTIONS = new Set(["news", "events", "gallery", "dojos", "members"]);
 const ALLOWED_RESOURCE_TYPES = new Set(["image", "video"]);
@@ -19,6 +21,9 @@ export function isCloudinaryConfigured() {
   return Boolean(cloudName && apiKey && apiSecret);
 }
 
+/**
+ * @param {{ resourceType?: string; fileSize?: number | string | null; fileName?: string }} [params]
+ */
 export function validateUploadMetadata({ resourceType = "image", fileSize, fileName } = {}) {
   const normalizedType = String(resourceType).trim().toLowerCase();
   if (!ALLOWED_RESOURCE_TYPES.has(normalizedType)) {
@@ -69,9 +74,10 @@ export function buildSignedUploadPayload({ section = "gallery", resourceType = "
 
   const { cloudName, apiKey, apiSecret, folderPrefix } = getCloudinaryConfig();
   if (!cloudName || !apiKey || !apiSecret) {
-    console.warn(
+    logger.warn(
       "Cloudinary media upload requested while CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, or CLOUDINARY_API_SECRET is missing.",
     );
+    /** @type {Error & { status?: number }} */
     const err = new Error("Media upload service is not configured yet.");
     err.status = 503;
     throw err;

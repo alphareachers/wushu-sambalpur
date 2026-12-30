@@ -38,6 +38,7 @@ export function RecordFields({
     <dl className="field-grid">
       {fieldsFor(group).map(([label, key]) => {
         const raw = readField(item, key);
+        const mediaList = readField(item, "media");
         const registration = item && "registration" in item ? item.registration : false;
         const endDate = item && "endDate" in item ? item.endDate : undefined;
         const value =
@@ -49,11 +50,13 @@ export function RecordFields({
                 ? formatDate(raw)
                 : key === "eventId" && typeof raw === "string"
                   ? allEvents.find((event) => event.id === raw)?.title
-                  : key === "media" && Array.isArray(raw)
-                    ? String(raw.filter((media) => media.kind === "photo").length)
-                    : typeof raw === "string"
-                      ? raw
-                      : undefined;
+                  : key === "media" && Array.isArray(mediaList)
+                    ? String(mediaList.filter((asset) => asset.kind === "photo").length)
+                    : key === "videos" && Array.isArray(mediaList)
+                      ? String(mediaList.filter((asset) => asset.kind === "video").length)
+                      : typeof raw === "string"
+                        ? raw
+                        : undefined;
         return (
           <div key={label}>
             <dt>{label}</dt>

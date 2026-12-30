@@ -1,4 +1,5 @@
 import { getImageUrl } from "../../../services/mediaService";
+import { notify } from "../../../shared/notifications/notify";
 import { isSafeUrl } from "../../../shared/utils/security";
 import type { AdminSectionKey } from "../../../types";
 import { CloudinaryUploadField } from "./CloudinaryUploadField";
@@ -8,37 +9,49 @@ type ImagePreset = { readonly label: string; readonly value: string };
 type AdminImageFieldProps = {
   inputId: string;
   section: AdminSectionKey;
+  resourceType?: "image" | "video";
   label: string;
   value: string;
   altFallback: string;
+  placeholder?: string;
   imagePresets: readonly ImagePreset[];
   disabled?: boolean;
   onChange: (next: string) => void;
+  onSuggestThumbnail?: (posterUrl: string) => void;
 };
 
 export function AdminImageField({
   inputId,
   section,
+  resourceType = "image",
   label,
   value,
   altFallback,
+  placeholder,
   imagePresets,
   disabled = false,
   onChange,
+  onSuggestThumbnail,
 }: AdminImageFieldProps) {
+  const isVideo = resourceType === "video";
   const trimmed = value.trim();
   const previewUrl = getImageUrl(value);
-  const showPresets = section !== "members";
+  const showPresets = !isVideo && section !== "members";
 
   return (
     <div className="admin-image-picker">
       <label htmlFor={inputId}>{label}</label>
       <CloudinaryUploadField
         section={section}
-        resourceType="image"
+        resourceType={resourceType}
         disabled={disabled}
         onUploaded={(assets) => {
-          if (assets[0]?.url) onChange(assets[0].url);
+          const uploaded = assets[0];
+          if (!uploaded?.url) return;
+          onChange(uploaded.url);
+          if (isVideo && uploaded.posterUrl) {
+            onSuggestThumbnail?.(uploaded.posterUrl);
+          }
         }}
       />
       {showPresets && (
@@ -63,26 +76,44 @@ export function AdminImageField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={
-          section === "members"
-            ? "https://res.cloudinary.com/... (upload photo above)"
-            : "https://res.cloudinary.com/... or sections/arena.webp"
+          placeholder ||
+          (isVideo
+            ? "https://res.cloudinary.com/.../video/upload/..."
+            : section === "members"
+              ? "https://res.cloudinary.com/... (upload photo above)"
+              : "https://res.cloudinary.com/... or sections/arena.webp")
         }
       />
       {trimmed && isSafeUrl(previewUrl) && (
         <div className="auth-session-actions">
-          <img
-            className="cloudinary-preview-thumb"
-            src={previewUrl}
-            alt={altFallback || label}
-            loading="lazy"
-          />
+          {isVideo ? (
+            <video
+              className="cloudinary-video-preview"
+              controls
+              preload="metadata"
+              src={previewUrl}
+              aria-label={altFallback || label}
+            >
+              <track default kind="captions" srcLang="en" label="English" />
+            </video>
+          ) : (
+            <img
+              className="cloudinary-preview-thumb"
+              src={previewUrl}
+              alt={altFallback || label}
+              loading="lazy"
+            />
+          )}
           <button
             type="button"
             className="btn outline"
             disabled={disabled}
-            onClick={() => onChange("")}
+            onClick={() => {
+              onChange("");
+              notify.info(isVideo ? "Video removed from record." : "Photo removed from record.");
+            }}
           >
-            Remove Photo
+            {isVideo ? "Remove Video" : "Remove Photo"}
           </button>
         </div>
       )}

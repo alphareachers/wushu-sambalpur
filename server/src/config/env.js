@@ -1,3 +1,4 @@
+// @ts-check
 const DEFAULT_PORT = 4000;
 const DEFAULT_CLIENT_URL = "http://localhost:5174";
 const DEFAULT_RESEND_FROM = "Sambalpur Wushu <onboarding@resend.dev>";

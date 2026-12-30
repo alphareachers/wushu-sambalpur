@@ -1,5 +1,6 @@
 import { env } from "../config/env";
-import { pageBanners, siteImages } from "../data";
+import { siteImages } from "../data/media";
+import { pageBanners } from "../data/pageBanners";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type { Media, PageMediaItem, SiteImagesMap } from "../types";
 
@@ -24,11 +25,12 @@ export function resolveMedia<T extends Media>(media: T): T {
 }
 
 export function resolveRecordMedia<
-  T extends { image?: Media; media?: Array<Media & { id?: string }> },
+  T extends { image?: Media; video?: Media; media?: Array<Media & { id?: string }> },
 >(record: T): T {
   return {
     ...record,
     ...(record.image ? { image: resolveMedia(record.image) } : {}),
+    ...(record.video ? { video: resolveMedia(record.video) } : {}),
     ...(record.media ? { media: record.media.map(resolveMedia) } : {}),
   };
 }

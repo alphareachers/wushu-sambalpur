@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { getImageUrl } from "../../../services/mediaService";
 import type { UploadedCloudinaryAsset } from "../../../services/cloudinaryService";
+import { notify } from "../../../shared/notifications/notify";
 import { isSafeUrl } from "../../../shared/utils/security";
 import type { AdminSectionKey, GalleryMediaItem } from "../../../types";
 import { CloudinaryUploadField } from "./CloudinaryUploadField";
@@ -9,21 +10,27 @@ interface GalleryMediaFieldProps {
   section: AdminSectionKey;
   label: string;
   placeholder?: string;
-  albumType: "photos" | "videos";
   albumTitle: string;
   items: GalleryMediaItem[];
+  canUploadPhotos?: boolean;
+  canUploadVideos?: boolean;
   saving: boolean;
   onChange: (nextItems: GalleryMediaItem[]) => void;
   onSuggestThumbnail?: (thumbUrl: string) => void;
+}
+
+function isVideoAssetUrl(url: string): boolean {
+  return url.includes("/video/upload/") || /\.(mp4|webm|mov)(?:$|\?)/i.test(url);
 }
 
 export function GalleryMediaField({
   section,
   label,
   placeholder,
-  albumType,
   albumTitle,
   items,
+  canUploadPhotos = true,
+  canUploadVideos = true,
   saving,
   onChange,
   onSuggestThumbnail,
@@ -31,19 +38,19 @@ export function GalleryMediaField({
   const manualInputId = useId();
   const [draftUrl, setDraftUrl] = useState("");
   const [draftError, setDraftError] = useState("");
-  const isVideo = albumType === "videos";
 
   function handleUploaded(assets: UploadedCloudinaryAsset[]) {
     const next = assets.map((asset, index) => ({
       id: `cloud-${Date.now().toString(36)}-${items.length + index + 1}`,
       src: asset.url,
       alt: albumTitle || asset.name,
-      kind: isVideo ? ("video" as const) : ("photo" as const),
+      kind: asset.resourceType === "video" ? ("video" as const) : ("photo" as const),
     }));
     onChange([...items, ...next]);
 
     if (onSuggestThumbnail) {
-      const firstThumb = isVideo ? assets[0]?.posterUrl : assets[0]?.url;
+      const firstThumb =
+        assets[0]?.resourceType === "video" ? assets[0]?.posterUrl : assets[0]?.url;
       if (firstThumb) onSuggestThumbnail(firstThumb);
     }
   }
@@ -52,37 +59,57 @@ export function GalleryMediaField({
     const trimmed = draftUrl.trim();
     if (!trimmed) return;
     if (!isSafeUrl(trimmed) && !/^[a-z0-9/_-]+\.[a-z0-9]+$/i.test(trimmed)) {
-      setDraftError("Enter a valid https/http URL or local asset path.");
+      const msg = "Enter a valid https/http URL or local asset path.";
+      setDraftError(msg);
+      notify.warning(msg);
       return;
     }
     setDraftError("");
+    const kind = isVideoAssetUrl(trimmed) ? "video" : "photo";
     onChange([
       ...items,
       {
         id: `manual-${Date.now().toString(36)}-${items.length + 1}`,
         src: trimmed,
         alt: albumTitle || label,
-        kind: isVideo ? "video" : "photo",
+        kind,
       },
     ]);
     setDraftUrl("");
+    notify.success(`Added ${kind === "video" ? "video" : "photo"} link to album.`);
   }
 
   function handleRemove(index: number) {
+    const target = items[index];
     onChange(items.filter((_, idx) => idx !== index));
+    notify.info(
+      target?.kind === "video" ? "Video removed from album." : "Photo removed from album.",
+    );
   }
 
   return (
     <div className="admin-image-picker">
       <label htmlFor={manualInputId}>{label}</label>
 
-      <CloudinaryUploadField
-        section={section}
-        resourceType={isVideo ? "video" : "image"}
-        multiple
-        disabled={saving}
-        onUploaded={handleUploaded}
-      />
+      {canUploadPhotos && (
+        <CloudinaryUploadField
+          section={section}
+          resourceType="image"
+          multiple
+          disabled={saving}
+          onUploaded={handleUploaded}
+        />
+      )}
+
+      {canUploadVideos && (
+        <CloudinaryUploadField
+          section={section}
+          resourceType="video"
+          multiple
+          disabled={saving}
+          onUploaded={handleUploaded}
+        />
+      )}
 
       <div className="cloudinary-manual-row">
         <input

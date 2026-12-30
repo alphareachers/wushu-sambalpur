@@ -1,15 +1,15 @@
 import mongoose from "mongoose";
-import { requireDb } from "../config/db.js";
-import { AdminModel } from "../models/Admin.js";
-import { PermissionMetaModel } from "../models/PermissionMeta.js";
-import { RoleModel } from "../models/Role.js";
+import { requireDb } from "../../config/db.js";
+import { AdminModel } from "../../models/Admin.js";
+import { PermissionMetaModel } from "../../models/PermissionMeta.js";
+import { RoleModel } from "../../models/Role.js";
 import {
   ALL_PERMISSION_IDS,
   PERMISSION_MAP,
   PERMISSION_REGISTRY,
   SUPER_ADMIN_GUARDED_IDS,
   validatePermissionList,
-} from "./permissionRegistry.js";
+} from "../../auth/permissionRegistry.js";
 import { ensureBootstrapped, serializeRole, slugifyRoleName } from "./rbacState.js";
 
 export async function listRoles({ includeSuperAdmin = true } = {}) {

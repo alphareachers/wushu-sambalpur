@@ -7,6 +7,7 @@ import {
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { notify } from "../../../shared/notifications/notify";
 import { selectNoticeEvents, selectNoticeNews, getNoticeMode } from "../../../shared/utils/notices";
 import type { AuthUser, EventItem, NewsItem, NoticeDisplayMode } from "../../../types";
 
@@ -82,10 +83,13 @@ export function AdminNoticeControls({ user }: { user: AuthUser }) {
     setBusyId(null);
     if (!res.ok) {
       setFeedback(res.message);
+      notify.error(res.message);
       return;
     }
     setData((prev) => (prev ? { ...prev, [section]: replaceById(prev[section], res.item) } : prev));
-    setFeedback(`Updated notice display for "${String(item.title || item.id)}".`);
+    const msg = `Updated notice display for "${String(item.title || item.id)}".`;
+    setFeedback(msg);
+    notify.success(msg);
   }
 
   return (

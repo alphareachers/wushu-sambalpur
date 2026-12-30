@@ -39,7 +39,7 @@ export function RoleCardGrid({
                 <h4>{role.name}</h4>
                 <p className="section-sub">{role.description || "Custom association role."}</p>
               </div>
-              <span className={`tag-chip${role.isSystemRole ? " rbac-system-chip" : ""}`}>
+              <span className={`rbac-tag-chip${role.isSystemRole ? " rbac-system-chip" : ""}`}>
                 {role.isSuperAdmin ? "IT Platform" : role.isSystemRole ? "System" : "Custom"}
               </span>
             </div>
@@ -69,12 +69,12 @@ export function RoleCardGrid({
 
             <div className="admin-permissions-pills">
               {groups.slice(0, 5).map((grp) => (
-                <span key={grp.key} className="tag-chip">
+                <span key={grp.key} className="rbac-tag-chip">
                   {grp.label} ({grp.items.length})
                 </span>
               ))}
               {groups.length > 5 && (
-                <span className="tag-chip">+{groups.length - 5} more modules</span>
+                <span className="rbac-tag-chip">+{groups.length - 5} more modules</span>
               )}
             </div>
 

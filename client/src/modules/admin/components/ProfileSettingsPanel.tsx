@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { changePassword } from "../../../services/authService";
+import { notify } from "../../../shared/notifications/notify";
 import { formatDate } from "../../../shared/utils/dates";
 import { groupPermissionsByModule } from "../../../shared/utils/permissionGroups";
 import type { AuthUser } from "../../../types";
@@ -34,7 +35,9 @@ export default function ProfileSettingsPanel({
     setSuccess(null);
 
     if (newPassword !== confirmPassword) {
-      setError("New password and confirmation do not match.");
+      const msg = "New password and confirmation do not match.";
+      setError(msg);
+      notify.error(msg);
       return;
     }
 
@@ -44,6 +47,7 @@ export default function ProfileSettingsPanel({
 
     if (!result.ok) {
       setError(result.message);
+      notify.error(result.message);
       return;
     }
 
@@ -51,6 +55,7 @@ export default function ProfileSettingsPanel({
     setNewPassword("");
     setConfirmPassword("");
     setSuccess(result.message);
+    notify.success(result.message || "Password changed successfully.");
 
     if (result.requiresRelogin && onRequireRelogin) {
       onRequireRelogin();
@@ -71,7 +76,7 @@ export default function ProfileSettingsPanel({
                 <h3>My Profile</h3>
                 <p className="section-sub">Account details and assigned role.</p>
               </div>
-              <span className="pill-badge">{user.roleName || "Administrator"}</span>
+              <span className="rbac-pill-badge">{user.roleName || "Administrator"}</span>
             </div>
 
             <dl className="rbac-profile-list">
@@ -175,7 +180,7 @@ export default function ProfileSettingsPanel({
             )}
             {success && <output className="rbac-success-msg">{success}</output>}
 
-            <div className="form-actions">
+            <div className="rbac-form-actions">
               <button type="submit" className="btn primary" disabled={saving}>
                 {saving
                   ? "Updating…"
@@ -216,7 +221,7 @@ export default function ProfileSettingsPanel({
                 </div>
                 <div className="admin-permissions-pills">
                   {group.items.map((item) => (
-                    <span key={item.id} className="tag-chip" title={item.id}>
+                    <span key={item.id} className="rbac-tag-chip" title={item.id}>
                       {showTechnicalIds ? item.id : item.actionLabel}
                     </span>
                   ))}

@@ -172,7 +172,7 @@ export default function AdminUserFormCard(props: AdminUserFormCardProps) {
         </p>
       )}
 
-      <div className="form-actions">
+      <div className="rbac-form-actions">
         <button type="submit" className="btn primary" disabled={saving}>
           {saving
             ? "Saving…"

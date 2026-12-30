@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { sessionSettings } from "../config/siteSettings";
 import {
   forgotPassword,
@@ -7,9 +7,12 @@ import {
   loginWithGoogle,
   loginWithPassword,
 } from "../services/authService";
-import { hasPermission } from "../shared/permissions/permissions";
+import { getRegisteredPermissions, hasPermission } from "../shared/permissions/permissions";
 
 describe("auth service and admin permissions", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   it("loads unified sign-in UI content without hardcoded role portals", async () => {
     const content = await getAuthContent();
     expect(content.loginPage.portalHeading).toBeTruthy();
@@ -36,7 +39,58 @@ describe("auth service and admin permissions", () => {
     expect(badGoogle.ok).toBe(false);
   });
 
-  it("checks admin workspace modules strictly via permissions", async () => {
+  it("checks admin workspace modules strictly via permissions hydrated from /api/admin/meta", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          sections: [
+            {
+              key: "news",
+              label: "News",
+              singularLabel: "News Dispatch",
+              description: "News dispatches",
+              visitorTarget: "news",
+              viewPermission: "news.view",
+              createPermission: "news.create",
+              editPermission: "news.edit",
+              hidePermission: "news.unpublish",
+              deletePermission: "news.delete",
+              fields: [],
+            },
+            {
+              key: "gallery",
+              label: "Gallery",
+              singularLabel: "Gallery Album",
+              description: "Gallery albums",
+              visitorTarget: "gallery",
+              viewPermission: "gallery.view",
+              createPermission: "gallery.upload_images",
+              editPermission: "gallery.edit",
+              hidePermission: "gallery.edit",
+              deletePermission: "gallery.delete",
+              fields: [],
+            },
+          ],
+          fieldLimits: { news: { title: { type: "text", required: true, maxLength: 180 } } },
+          permissions: ["gallery.view", "gallery.upload_images", "news.view"],
+          imagePresets: [{ label: "Arena", value: "sections/arena.webp" }],
+          validation: {
+            activityTypes: ["Camps"],
+            dojoLocalities: ["Hans Nagar"],
+            medalValues: ["Gold"],
+            medalTiers: ["State"],
+            noticeDisplayModes: ["auto"],
+            uploads: {
+              image: { maxBytes: 15728640, allowedFormats: ["jpg"] },
+              video: { maxBytes: 104857600, allowedFormats: ["mp4"] },
+            },
+          },
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
     const [content, config] = await Promise.all([getAuthContent(), getAdminSectionConfig()]);
     const limitedSubject = { permissions: ["gallery.view", "gallery.upload_images"] as const };
 
@@ -49,6 +103,7 @@ describe("auth service and admin permissions", () => {
       hasPermission(limitedSubject, s.viewPermission),
     );
     expect(permittedSchemas.map((s) => s.key)).toEqual(["gallery"]);
+    expect(getRegisteredPermissions()).toContain("gallery.upload_images");
     expect(sessionSettings.inactivityTimeoutMs).toBe(30 * 60 * 1000);
   });
 });

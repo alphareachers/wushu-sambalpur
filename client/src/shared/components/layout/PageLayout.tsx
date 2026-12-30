@@ -7,9 +7,11 @@ import { pageTitles, siteName } from "../../constants/navigation";
 import type { ContentArea } from "../../../types";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useScrollReveal } from "../../hooks/useScrollReveal";
+import { notify } from "../../notifications/notify";
 import { pageKeyFromPathname } from "../../utils/routing";
 import { AsyncStatus } from "../ui/AsyncStatus";
 import { ErrorBoundary } from "../ui/ErrorBoundary";
+import { NotificationViewport } from "../ui/NotificationViewport";
 import { SectionBackdrop } from "../ui/SectionBackdrop";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -115,13 +117,16 @@ export function PageLayout() {
     try {
       if (navigator.share) {
         await navigator.share({ title: document.title, url: location.href });
+        notify.success("Page shared successfully.");
         return;
       }
       await navigator.clipboard.writeText(location.href);
       setShareStatus("Page link copied.");
+      notify.success("Page link copied to clipboard.");
     } catch (e) {
       if (!(e instanceof Error && e.name === "AbortError")) {
         setShareStatus(`Share this link: ${location.href}`);
+        notify.info(`Share this link: ${location.href}`);
       }
     }
   }
@@ -227,6 +232,7 @@ export function PageLayout() {
       </main>
 
       {!isAdminWorkspace && <SiteFooter />}
+      <NotificationViewport />
     </div>
   );
 }

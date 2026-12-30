@@ -11,7 +11,7 @@ import {
   ensureBootstrapped,
   resetRbacBootstrapForTests,
   verifyAndLoginAdmin,
-} from "../auth/rbacStore.js";
+} from "../services/rbac/rbacStore.js";
 import {
   isSessionRevoked,
   registerActiveSession,

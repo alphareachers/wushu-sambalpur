@@ -15,6 +15,7 @@ import {
   useAsyncData,
 } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { notify } from "../../../shared/notifications/notify";
 import { formatDate } from "../../../shared/utils/dates";
 import type { AdminAccount, AuthUser } from "../../../types";
 import AdminUserFormCard from "./AdminUserFormCard";
@@ -100,7 +101,9 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     try {
       if (formMode === "create") {
         if (setupMode === "direct" && password !== confirmPassword) {
-          setActionError("Password and confirmation do not match.");
+          const msg = "Password and confirmation do not match.";
+          setActionError(msg);
+          notify.error(msg);
           return;
         }
         const res = await createAdminUser({
@@ -111,7 +114,9 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
           ...(setupMode === "direct" ? { password, confirmPassword } : {}),
         });
         setData((prev) => (prev ? { ...prev, admins: prependItem(prev.admins, res.item) } : prev));
-        setNotice(res.message);
+        const msg = res.message || `User "${fullName.trim()}" created successfully.`;
+        setNotice(msg);
+        notify.success(msg);
       } else if (formMode === "edit" && editing) {
         const updated = await updateAdminUser(editing.id, {
           name: fullName.trim(),
@@ -120,12 +125,16 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
           isActive: canDeactivate ? isActive : undefined,
         });
         setData((prev) => (prev ? { ...prev, admins: replaceById(prev.admins, updated) } : prev));
-        setNotice(`Updated administrator account for ${email.trim()}.`);
+        const msg = `User account for ${email.trim()} updated successfully.`;
+        setNotice(msg);
+        notify.success(msg);
       }
       setFormMode("closed");
       await onRbacChanged();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to save admin account.");
+      const msg = err instanceof Error ? err.message : "Failed to save admin account.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setSaving(false);
     }
@@ -137,10 +146,14 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     try {
       const updated = await updateAdminUser(target.id, { isActive: !target.isActive });
       setData((prev) => (prev ? { ...prev, admins: replaceById(prev.admins, updated) } : prev));
-      setNotice(`${target.email} has been ${target.isActive ? "deactivated" : "activated"}.`);
+      const msg = `${target.email} has been ${target.isActive ? "deactivated" : "activated"}.`;
+      setNotice(msg);
+      notify.success(msg);
       await onRbacChanged();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to change status.");
+      const msg = err instanceof Error ? err.message : "Failed to change status.";
+      setActionError(msg);
+      notify.error(msg);
     }
   }
 
@@ -149,9 +162,13 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     setNotice(null);
     try {
       const res = await resendAdminInvite(target.id);
-      setNotice(res.message);
+      const msg = res.message || `Invitation resent to ${target.email}.`;
+      setNotice(msg);
+      notify.success(msg);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to resend invitation.");
+      const msg = err instanceof Error ? err.message : "Failed to resend invitation.";
+      setActionError(msg);
+      notify.error(msg);
     }
   }
 
@@ -164,10 +181,14 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
     try {
       await deleteAdminUser(target.id);
       setData((prev) => (prev ? { ...prev, admins: removeById(prev.admins, target.id) } : prev));
-      setNotice(`Deleted administrator account "${target.email}".`);
+      const msg = `Deleted administrator account "${target.email}".`;
+      setNotice(msg);
+      notify.success(msg);
       await onRbacChanged();
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to delete admin.");
+      const msg = err instanceof Error ? err.message : "Failed to delete admin.";
+      setActionError(msg);
+      notify.error(msg);
     }
   }
 
@@ -285,7 +306,7 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
                   </td>
                   <td>{item.roleName}</td>
                   <td>
-                    <span className={`tag-chip status-${item.status}`}>
+                    <span className={`rbac-tag-chip status-${item.status}`}>
                       {item.status === "pending_invite"
                         ? "Pending Invite"
                         : item.isActive

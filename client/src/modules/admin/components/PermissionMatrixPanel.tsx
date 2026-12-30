@@ -8,6 +8,7 @@ import {
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { notify } from "../../../shared/notifications/notify";
 import type { AuthUser, RbacRole, RegistryPermission } from "../../../types";
 
 export interface PermissionMatrixPanelProps {
@@ -111,13 +112,15 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
             }
           : prev,
       );
-      setNotice(`Updated role assignments for "${assignTarget.id}".`);
+      const msg = `Permissions saved for "${assignTarget.id}".`;
+      setNotice(msg);
+      notify.success(msg);
       setAssignTarget(null);
       await onRbacChanged();
     } catch (err) {
-      setActionError(
-        err instanceof Error ? err.message : "Failed to update permission assignments.",
-      );
+      const msg = err instanceof Error ? err.message : "Failed to update permission assignments.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setSaving(false);
     }
@@ -136,10 +139,14 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
       setData((prev) =>
         prev ? { ...prev, permissions: replaceById(prev.permissions, updated) } : prev,
       );
-      setNotice(`Updated label and description for "${metaTarget.id}".`);
+      const msg = `Permission "${metaTarget.id}" updated successfully.`;
+      setNotice(msg);
+      notify.success(msg);
       setMetaTarget(null);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to save permission metadata.");
+      const msg = err instanceof Error ? err.message : "Failed to save permission metadata.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setSaving(false);
     }
@@ -159,7 +166,7 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
           <h3>Permission Management</h3>
           <p className="section-sub">Manage module access across roles.</p>
         </div>
-        <span className="tag-chip">{data.permissions.length} Registered Permissions</span>
+        <span className="rbac-tag-chip">{data.permissions.length} Registered Permissions</span>
       </div>
 
       {actionError && (
@@ -209,7 +216,7 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
                 );
               })}
           </div>
-          <div className="form-actions">
+          <div className="rbac-form-actions">
             <button type="submit" className="btn primary" disabled={saving}>
               {saving ? "Saving…" : "Save Role Assignments"}
             </button>
@@ -251,7 +258,7 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
               />
             </div>
           </div>
-          <div className="form-actions">
+          <div className="rbac-form-actions">
             <button type="submit" className="btn primary" disabled={saving}>
               {saving ? "Saving…" : "Update Description"}
             </button>
@@ -307,7 +314,7 @@ export default function PermissionMatrixPanel({ user, onRbacChanged }: Permissio
                   <div>{perm.roleCount} role(s)</div>
                   <div className="admin-permissions-pills">
                     {perm.roles.map((r) => (
-                      <span key={r.id} className="tag-chip">
+                      <span key={r.id} className="rbac-tag-chip">
                         {r.name}
                       </span>
                     ))}

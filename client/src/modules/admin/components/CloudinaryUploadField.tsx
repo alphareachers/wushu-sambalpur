@@ -1,9 +1,11 @@
 import { useId, useState, type ChangeEvent } from "react";
 import {
   uploadMediaToCloudinary,
+  validateCloudinaryFile,
   type CloudinaryResourceType,
   type UploadedCloudinaryAsset,
 } from "../../../services/cloudinaryService";
+import { notify } from "../../../shared/notifications/notify";
 import type { AdminSectionKey } from "../../../types";
 
 interface CloudinaryUploadFieldProps {
@@ -46,34 +48,73 @@ export function CloudinaryUploadField({
     event.target.value = "";
     if (files.length === 0) return;
 
+    for (const file of files) {
+      const fileError = validateCloudinaryFile(file, resourceType);
+      if (fileError) {
+        setError(fileError);
+        setStatusLabel("");
+        notify.error(fileError);
+        return;
+      }
+    }
+
     setUploading(true);
     setError("");
     setProgress(0);
 
+    const toastId = notify.loading(
+      `Uploading ${files.length === 1 ? files[0].name : `${files.length} files`}…`,
+      { progress: 0 },
+    );
     const uploaded: UploadedCloudinaryAsset[] = [];
     try {
       for (let i = 0; i < files.length; i += 1) {
         const file = files[i];
-        setStatusLabel(`Uploading ${file.name} (${i + 1}/${files.length})…`);
+        const stepLabel = `Uploading ${file.name} (${i + 1}/${files.length})…`;
+        setStatusLabel(stepLabel);
         const asset = await uploadMediaToCloudinary(file, {
           section,
           resourceType,
-          onProgress: (pct) => setProgress(pct),
+          onProgress: (pct) => {
+            setProgress(pct);
+            notify.update(toastId, {
+              message: `${stepLabel} ${pct}%`,
+              loading: true,
+              progress: pct,
+            });
+          },
         });
         uploaded.push(asset);
       }
       if (uploaded.length > 0) {
         onUploaded(uploaded);
-        setStatusLabel(
-          `Uploaded ${uploaded.length} ${uploaded.length === 1 ? "file" : "files"} to Cloudinary.`,
-        );
+        const doneMsg =
+          uploaded.length === 1
+            ? resourceType === "video"
+              ? "Video uploaded successfully."
+              : "Image uploaded successfully."
+            : `Uploaded ${uploaded.length} ${resourceType === "video" ? "videos" : "images"} successfully.`;
+        setStatusLabel(doneMsg);
+        notify.update(toastId, {
+          type: "success",
+          message: doneMsg,
+          loading: false,
+          progress: undefined,
+        });
       }
     } catch (err) {
       if (uploaded.length > 0) {
         onUploaded(uploaded);
       }
-      setError(err instanceof Error ? err.message : "Upload failed.");
+      const msg = err instanceof Error ? err.message : "Upload failed.";
+      setError(msg);
       setStatusLabel("");
+      notify.update(toastId, {
+        type: "error",
+        message: msg,
+        loading: false,
+        progress: undefined,
+      });
     } finally {
       setUploading(false);
     }

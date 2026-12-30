@@ -18,7 +18,7 @@ export function DefaultCards({
   return (
     <>
       <div
-        className={`listing-grid ${list ? "list-mode" : ""}`}
+        className={`listing-grid ${list ? "is-list-mode" : ""}`}
         data-count={gridCount(items.length)}
       >
         {items.map((item) => {

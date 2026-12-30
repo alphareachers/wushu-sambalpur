@@ -10,7 +10,10 @@ export function EventCards({ items, list = false }: { items: EventItem[]; list?:
 
   return (
     <>
-      <div className={`event-grid ${list ? "list-mode" : ""}`} data-count={gridCount(items.length)}>
+      <div
+        className={`event-grid ${list ? "is-list-mode" : ""}`}
+        data-count={gridCount(items.length)}
+      >
         {items.map((item) => (
           <article className="event-card" key={item.id}>
             {item.image && (
@@ -35,6 +38,7 @@ export function EventCards({ items, list = false }: { items: EventItem[]; list?:
                         : "Upcoming"}
                   </span>
                 )}
+                {item.video?.src && <span className="status-pill">Video</span>}
               </div>
               <h3 className="one-line">{item.title}</h3>
               {item.venue && <p className="record-venue one-line">{item.venue}</p>}

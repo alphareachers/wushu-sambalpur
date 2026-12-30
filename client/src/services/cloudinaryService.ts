@@ -1,6 +1,6 @@
-import { env } from "../config/env";
 import { isSafeUrl } from "../shared/utils/security";
 import type { AdminSectionKey } from "../types";
+import { apiRequest } from "./apiClient";
 
 export type CloudinaryResourceType = "image" | "video";
 
@@ -70,25 +70,21 @@ export async function requestCloudinarySignature(
   resourceType: CloudinaryResourceType,
   meta?: { fileSize?: number; fileName?: string },
 ): Promise<CloudinarySignPayload> {
-  const response = await fetch(`${env.apiBaseUrl}/admin/media/sign`, {
+  const res = await apiRequest<Partial<CloudinarySignPayload>>("/admin/media/sign", {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Requested-With": "fetch",
-    },
-    body: JSON.stringify({
+    body: {
       section,
       resourceType,
       ...(meta?.fileSize !== undefined ? { fileSize: meta.fileSize } : {}),
       ...(meta?.fileName ? { fileName: meta.fileName } : {}),
-    }),
+    },
   });
-  const body = (await response.json().catch(() => ({}))) as Partial<CloudinarySignPayload> & {
-    error?: string;
-  };
-  if (!response.ok || !body.uploadUrl || !body.signature || !body.apiKey) {
-    throw new Error(body.error || "Unable to authorize Cloudinary upload.");
+  if (!res.ok) {
+    throw new Error(res.error || "Unable to authorize Cloudinary upload.");
+  }
+  const body = res.data;
+  if (!body.uploadUrl || !body.signature || !body.apiKey) {
+    throw new Error("Unable to authorize Cloudinary upload.");
   }
   return body as CloudinarySignPayload;
 }

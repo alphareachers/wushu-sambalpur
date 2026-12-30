@@ -9,41 +9,21 @@ import {
   updateAdminRecord,
   type AdminRecordEnvelope,
 } from "../../../services/adminContentService";
-import { getImageUrl } from "../../../services/mediaService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
-import { Icon } from "../../../shared/components/ui/Icon";
 import {
   prependItem,
   removeById,
   replaceById,
   useAsyncData,
 } from "../../../shared/hooks/useAsyncData";
-import { hasPermission } from "../../../shared/permissions/permissions";
-import { getNoticeMode } from "../../../shared/utils/notices";
+import { notify } from "../../../shared/notifications/notify";
 import { matchesSearchQuery, routePath } from "../../../shared/utils/routing";
-import { isSafeUrl } from "../../../shared/utils/security";
 import type { AdminSectionSchema, AuthUser, NoticeDisplayMode } from "../../../types";
-import { NoticeModeSelect } from "./AdminNoticeControls";
 import { AdminRecordForm } from "./AdminRecordForm";
+import { AdminRecordRow } from "./AdminRecordRow";
+import { recordHeading, recordMeta, resolveSectionPermissions } from "./adminSectionHelpers";
 
 type ImagePreset = { readonly label: string; readonly value: string };
-
-function recordHeading(item: AdminRecordEnvelope): string {
-  return String(item.title || item.question || item.author || item.quote || item.id);
-}
-
-function recordMeta(item: AdminRecordEnvelope): string {
-  const parts = [
-    item.role,
-    item.category,
-    item.locality,
-    item.designation,
-    item.date || item.startDate,
-    item.type,
-    item.tag,
-  ].filter((v): v is string => typeof v === "string" && v.length > 0);
-  return parts.join(" · ");
-}
 
 export function AdminSectionManager({
   user,
@@ -83,23 +63,18 @@ export function AdminSectionManager({
     );
   }
 
-  const canCreate =
-    schema.allowCreate !== false &&
-    (hasPermission(user, schema.createPermission) ||
-      (schema.key === "gallery" && hasPermission(user, "gallery.upload_videos")));
-  const canEdit = schema.allowEdit !== false && hasPermission(user, schema.editPermission);
-  const canHide = hasPermission(user, schema.hidePermission);
-  const publishPermission =
-    schema.key === "news"
-      ? "news.publish"
-      : schema.key === "events"
-        ? "events.publish"
-        : schema.hidePermission;
-  const canPublish = hasPermission(user, publishPermission);
-  const canDelete = hasPermission(user, schema.deletePermission);
-  const isNoticeSection = schema.key === "news" || schema.key === "events";
-  const isTestimonials = schema.key === "testimonials";
-  const canManageNotices = isNoticeSection && hasPermission(user, "notices.manage");
+  const {
+    canCreate,
+    canEdit,
+    canHide,
+    canPublish,
+    canDelete,
+    canUploadGalleryPhotos,
+    canUploadGalleryVideos,
+    isNoticeSection,
+    isTestimonials,
+    canManageNotices,
+  } = resolveSectionPermissions(user, schema);
 
   const filtered = data.items.filter((item) =>
     matchesSearchQuery(search, [
@@ -121,6 +96,7 @@ export function AdminSectionManager({
         : await createAdminRecord(schema.key, payload);
       if (!result.ok) {
         setActionError(result.message);
+        notify.error(result.message);
         return;
       }
       setData((prev) => {
@@ -133,14 +109,18 @@ export function AdminSectionManager({
         };
       });
       setEditing(undefined);
-      setStatusMessage(
-        targetId
-          ? `Updated "${recordHeading(result.item)}" in database.`
-          : result.message ||
-              (result.savedAsDraft
-                ? "Saved as draft. Someone with Publish rights must show it."
-                : `Added "${recordHeading(result.item)}" to database.`),
-      );
+      const msg = targetId
+        ? `Updated "${recordHeading(result.item)}" in ${schema.label}.`
+        : result.message ||
+          (result.savedAsDraft
+            ? "Saved as draft. Someone with Publish rights must show it."
+            : `Added "${recordHeading(result.item)}" to ${schema.label}.`);
+      setStatusMessage(msg);
+      if (result.savedAsDraft) {
+        notify.info(msg);
+      } else {
+        notify.success(msg);
+      }
     } finally {
       setSaving(false);
     }
@@ -153,6 +133,7 @@ export function AdminSectionManager({
       const result = await setAdminRecordVisibility(schema.key, item.id, !item.hidden);
       if (!result.ok) {
         setStatusMessage(result.message);
+        notify.error(result.message);
         return;
       }
       setData((prev) =>
@@ -166,6 +147,7 @@ export function AdminSectionManager({
           ? `Hidden "${recordHeading(item)}" from visitor site.`
           : `Published "${recordHeading(item)}" back to visitor site.`;
       setStatusMessage(label);
+      notify.success(label);
     } finally {
       setBusyId(null);
     }
@@ -178,10 +160,13 @@ export function AdminSectionManager({
       setConfirmDeleteId(null);
       if (!result.ok) {
         setStatusMessage(result.message);
+        notify.error(result.message);
         return;
       }
       setData((prev) => (prev?.ok ? { ...prev, items: removeById(prev.items, item.id) } : prev));
-      setStatusMessage(`Deleted "${recordHeading(item)}" permanently.`);
+      const msg = `Deleted "${recordHeading(item)}" permanently.`;
+      setStatusMessage(msg);
+      notify.success(msg);
     } finally {
       setBusyId(null);
     }
@@ -195,6 +180,7 @@ export function AdminSectionManager({
       const result = await setAdminRecordNoticeDisplay(schema.key, item.id, mode);
       if (!result.ok) {
         setStatusMessage(result.message);
+        notify.error(result.message);
         return;
       }
       setData((prev) =>
@@ -206,7 +192,9 @@ export function AdminSectionManager({
           : mode === "hide"
             ? "hidden from Notices"
             : "set to Auto (Top 3)";
-      setStatusMessage(`"${recordHeading(item)}" ${label}.`);
+      const msg = `"${recordHeading(item)}" ${label}.`;
+      setStatusMessage(msg);
+      notify.success(msg);
     } finally {
       setBusyId(null);
     }
@@ -254,126 +242,31 @@ export function AdminSectionManager({
       {statusMessage && <output className="block form-feedback">{statusMessage}</output>}
 
       <div className="admin-record-list">
-        {filtered.map((item) => {
-          const meta = recordMeta(item);
-          const isConfirming = confirmDeleteId === item.id;
-          const isRowBusy = busyId === item.id;
-          const isDraftItem = Boolean(item.isDraft) || (isNoticeSection && Boolean(item.hidden));
-          const visibilityLabel = isDraftItem ? "Draft" : item.hidden ? "Hidden" : "Live";
-          const canToggleVisibility = item.hidden ? canPublish : canHide;
-          const rawImage = item.image as { src?: string; alt?: string } | undefined;
-          const photoUrl = rawImage?.src ? getImageUrl(rawImage.src) : "";
-          const showMemberThumb = schema.key === "members";
-          const hasMemberPhoto = Boolean(showMemberThumb && photoUrl && isSafeUrl(photoUrl));
-          return (
-            <article
-              key={item.id}
-              className={`admin-record-row${item.hidden ? " is-hidden-record" : ""}`}
-            >
-              {showMemberThumb && (
-                <div className="member-avatar admin-member-avatar" aria-hidden="true">
-                  {hasMemberPhoto ? (
-                    <img src={photoUrl} alt={rawImage?.alt || recordHeading(item)} loading="lazy" />
-                  ) : (
-                    <Icon kind="person" />
-                  )}
-                </div>
-              )}
-              <div className="admin-record-info">
-                <div className="admin-record-title-line">
-                  <strong>{recordHeading(item)}</strong>
-                  <span className={`portal-badge${item.hidden ? "" : " is-active-status"}`}>
-                    {isTestimonials && item.hidden && item.submissionStatus === "pending"
-                      ? "Pending Approval"
-                      : visibilityLabel}
-                  </span>
-                  {isNoticeSection && item.noticeDisplay === "show" && (
-                    <span className="portal-badge is-active-status">Notice: Pinned</span>
-                  )}
-                  {isNoticeSection && item.noticeDisplay === "hide" && (
-                    <span className="portal-badge">Notice: Hidden</span>
-                  )}
-                </div>
-                {meta && <p className="admin-record-meta">{meta}</p>}
-                {isTestimonials && typeof item.quote === "string" && item.quote && (
-                  <p className="admin-record-meta">“{item.quote}”</p>
-                )}
-              </div>
-
-              <div className="admin-record-actions">
-                {canManageNotices && (
-                  <NoticeModeSelect
-                    value={getNoticeMode({
-                      noticeDisplay: item.noticeDisplay as NoticeDisplayMode | undefined,
-                    })}
-                    disabled={isRowBusy}
-                    ariaLabel={`Notice visibility for ${recordHeading(item)}`}
-                    onChange={(next) => void handleNoticeChange(item, next)}
-                  />
-                )}
-                {canEdit && (
-                  <button
-                    type="button"
-                    className="btn outline"
-                    disabled={isRowBusy}
-                    onClick={() => {
-                      setActionError("");
-                      setEditing(item);
-                    }}
-                  >
-                    Edit
-                  </button>
-                )}
-                {canToggleVisibility && (
-                  <button
-                    type="button"
-                    className="btn outline"
-                    disabled={isRowBusy}
-                    onClick={() => handleToggleVisibility(item)}
-                  >
-                    {item.hidden
-                      ? isNoticeSection
-                        ? "Publish"
-                        : isTestimonials
-                          ? "Approve & Publish"
-                          : "Show"
-                      : "Hide"}
-                  </button>
-                )}
-                {canDelete &&
-                  (isConfirming ? (
-                    <>
-                      <button
-                        type="button"
-                        className="btn primary"
-                        disabled={isRowBusy}
-                        onClick={() => handleDelete(item)}
-                      >
-                        Confirm Delete
-                      </button>
-                      <button
-                        type="button"
-                        className="btn outline"
-                        disabled={isRowBusy}
-                        onClick={() => setConfirmDeleteId(null)}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn outline"
-                      disabled={isRowBusy}
-                      onClick={() => setConfirmDeleteId(item.id)}
-                    >
-                      Delete
-                    </button>
-                  ))}
-              </div>
-            </article>
-          );
-        })}
+        {filtered.map((item) => (
+          <AdminRecordRow
+            key={item.id}
+            item={item}
+            sectionKey={schema.key}
+            isNoticeSection={isNoticeSection}
+            isTestimonials={isTestimonials}
+            canManageNotices={canManageNotices}
+            canEdit={canEdit}
+            canHide={canHide}
+            canPublish={canPublish}
+            canDelete={canDelete}
+            isRowBusy={busyId === item.id}
+            isConfirming={confirmDeleteId === item.id}
+            onNoticeChange={(next) => void handleNoticeChange(item, next)}
+            onEdit={() => {
+              setActionError("");
+              setEditing(item);
+            }}
+            onToggleVisibility={() => void handleToggleVisibility(item)}
+            onRequestDelete={() => setConfirmDeleteId(item.id)}
+            onConfirmDelete={() => void handleDelete(item)}
+            onCancelDelete={() => setConfirmDeleteId(null)}
+          />
+        ))}
       </div>
 
       {editing !== undefined && (
@@ -383,6 +276,8 @@ export function AdminSectionManager({
           existingRecords={data.items}
           imagePresets={imagePresets}
           canManageNotices={canManageNotices}
+          canUploadGalleryPhotos={canUploadGalleryPhotos}
+          canUploadGalleryVideos={canUploadGalleryVideos}
           saving={saving}
           error={actionError}
           onCancel={() => setEditing(undefined)}

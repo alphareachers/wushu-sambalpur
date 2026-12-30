@@ -11,8 +11,12 @@
     "format": "oxfmt src",
     "format:check": "oxfmt --check src",
     "check:size": "node scripts/check-file-size.mjs",
+    "typecheck": "tsc --noEmit",
     "test": "node scripts/run-tests.mjs",
-    "ci": "npm run lint && npm run format:check && npm run check:size && npm test"
+    "ci": "npm run lint && npm run format:check && npm run check:size && npm run typecheck && npm test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "keywords": [],
   "author": "",
@@ -26,12 +30,16 @@
     "google-auth-library": "^11.4.1",
     "helmet": "^9.0.0",
     "mongoose": "^9.13.4",
-    "nodemailer": "^10.6.7"
+    "nodemailer": "^10.6.7",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.1.14",
     "oxfmt": "^0.76.0",
-    "oxlint": "^1.97.0"
+    "oxlint": "^1.97.0",
+    "typescript": "^7.1.2"
   }
 }

@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
-import { requireDb } from "../config/db.js";
-import { AdminModel } from "../models/Admin.js";
-import { RoleModel } from "../models/Role.js";
-import { hashOpaqueToken, hashRecoveryCode, verifyPassword } from "./passwords.js";
+import { requireDb } from "../../config/db.js";
+import { AdminModel } from "../../models/Admin.js";
+import { RoleModel } from "../../models/Role.js";
+import { hashOpaqueToken, hashRecoveryCode, verifyPassword } from "../../auth/passwords.js";
 import { ensureBootstrapped, resolveAdminPayload } from "./rbacState.js";
 
 function clearRecoveryState(admin) {

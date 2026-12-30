@@ -6,6 +6,7 @@ import { getEnquiryTopics } from "../../../../services/siteContentService";
 import { PrivacyTermsModal } from "../../../../shared/components/modals/PrivacyTermsModal";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
+import { notify } from "../../../../shared/notifications/notify";
 import {
   sanitizeIndianPhoneDigits,
   validateEnquiryFields,
@@ -67,16 +68,23 @@ export function EnquiryForm() {
     });
     setSubmitting(true);
     try {
+      const hasClientErrors = Object.keys(fieldErrors).length > 0;
       const result = await submitEnquiry(payload);
 
       if (!result.ok) {
         setError(result.message);
         setSubmitted("");
+        if (hasClientErrors) {
+          notify.warning(result.message);
+        } else {
+          notify.error(result.message);
+        }
         return;
       }
 
       setError("");
       setSubmitted(result.message);
+      notify.success(result.message || "Contact enquiry submitted successfully.");
       setSenderName("");
       setEmail("");
       setPhoneDigits("");

@@ -1,15 +1,16 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { listAuditLogs } from "../auth/auditLogger.js";
-import { isCloudinaryConfigured } from "../auth/cloudinary.js";
-import { isMailerConfigured } from "../auth/mailer.js";
+import { isCloudinaryConfigured } from "../services/cloudinaryService.js";
+import { isMailerConfigured } from "../emails/mailer.js";
 import { denyIfMustChangePassword, hasPermission, requireAuth } from "../auth/permissions.js";
-import { listAdmins, listRoles } from "../auth/rbacStore.js";
+import { listAdmins, listRoles } from "../services/rbac/rbacStore.js";
 import { getEnquiryStats } from "../content/enquiryStore.js";
 import { getSectionCounts, listPublicSection } from "../content/store.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import { buildAdminMetadataPayload } from "../schemas/index.js";
 
 const router = Router();
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const DAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function filterAuditForUser(auditItems, allAdmins, allRoles, includeSuper) {
@@ -70,7 +71,7 @@ function summarizeMedals(newsItems) {
 router.get(
   "/overview",
   requireAuth,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (denyIfMustChangePassword(req, res, "dashboard.overview")) return;
     const canViewDashboard =
       hasPermission(req.user, "dashboard.view") || hasPermission(req.user, "audit.view");
@@ -118,6 +119,15 @@ router.get(
       activityTrend: showAudit ? buildActivityTrend(filteredAudit, 7) : [],
       recentActivity: filteredAudit.slice(0, 6),
     });
+  }),
+);
+
+router.get(
+  "/meta",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    if (denyIfMustChangePassword(req, res, "admin.meta")) return;
+    res.json(buildAdminMetadataPayload());
   }),
 );
 

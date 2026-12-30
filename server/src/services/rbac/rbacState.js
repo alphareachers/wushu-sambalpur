@@ -1,9 +1,9 @@
-import { requireDb } from "../config/db.js";
-import { getSeedAdminEnv, isTestEnv } from "../config/env.js";
-import { AdminModel } from "../models/Admin.js";
-import { SeedMetaModel } from "../models/ContentRecord.js";
-import { RoleModel } from "../models/Role.js";
-import { ALL_PERMISSION_IDS, PERMISSION_MAP } from "./permissionRegistry.js";
+import { requireDb } from "../../config/db.js";
+import { getSeedAdminEnv, isTestEnv } from "../../config/env.js";
+import { AdminModel } from "../../models/Admin.js";
+import { SeedMetaModel } from "../../models/ContentRecord.js";
+import { RoleModel } from "../../models/Role.js";
+import { ALL_PERMISSION_IDS, PERMISSION_MAP } from "../../auth/permissionRegistry.js";
 
 let mongoBootstrapped = false;
 let mongoBootstrapPromise = null;

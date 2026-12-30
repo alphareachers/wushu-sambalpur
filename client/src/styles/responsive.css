@@ -293,7 +293,7 @@
   .story-grid {
     margin-block: 0;
   }
-  .list-mode .event-card {
+  .event-grid.is-list-mode .event-card {
     grid-template-columns: 1fr;
   }
   .footer-grid {
