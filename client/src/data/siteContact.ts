@@ -5,7 +5,7 @@ export const siteContact: SiteContactData = {
   brandName: "SAMBALPUR WUSHU",
   brandSubtitle: "DISTRICT ASSOCIATION",
   brandLogoAlt: "Sambalpur Wushu District Association crest",
-  shortAddress: "Near Kacheri Road, Sambalpur – 768001, Odisha",
+  shortAddress: "Near Kacheri Road, Sambalpur – 768001, Odisha (Sample Office Address)",
   fullAddressPrefix: "Sambalpur Wushu District Association, ",
   fullAddressSuffix: ", India",
   email: "sambalpurwushu@gmail.com",

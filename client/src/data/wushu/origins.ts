@@ -99,7 +99,7 @@ export const wushuOriginTimeline: WushuOriginItem[] = [
     milestoneNote: "WAO & District Squads",
     body: "Following the Wushu Association of Odisha's formation in 1992, structured Sub-Junior, Junior, and Senior pathways expanded into western Odisha, bringing Sambalpur athletes to state and national podiums.",
     extendedDescription:
-      "With the Wushu Association of Odisha (WAO) taking shape in 1992, district associations across Odisha established grassroot training halls, school demonstrations, and annual district selection trials. In Sambalpur, dedicated coaches, municipal sports complexes, and affiliated dojos prepare boys and girls from age 8 upward for state championships, national camps, and referee licensing.",
+      "With the Wushu Association of Odisha (WAO) taking shape in 1992, district associations across Odisha established grassroot training halls, school demonstrations, and annual district selection trials. In Sambalpur, dedicated coaches, municipal sports complexes, and affiliated dojos prepare boys and girls from age 6 upward for state championships, national camps, and referee licensing.",
     highlights: [
       "District trials across Burla, Dhanupali, Hirakud, and Sambalpur feed directly into WAO State squads.",
       "Training covers Sub-Junior foundation stances, modern Taolu weapons, and full-contact Sanda mats.",

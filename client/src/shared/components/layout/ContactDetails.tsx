@@ -26,7 +26,8 @@ export function ContactDetails({ full = false }: { full?: boolean }) {
         <div>
           <dt>Email</dt>
           <dd>
-            <a href={`mailto:${contact.email}`}>{contact.email}</a>
+            <a href={`mailto:${contact.email}`}>{contact.email}</a>{" "}
+            <span className="muted">(Sample Contact Email)</span>
           </dd>
         </div>
         <div>

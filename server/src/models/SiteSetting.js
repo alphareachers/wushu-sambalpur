@@ -16,7 +16,7 @@ const siteSettingSchema = new mongoose.Schema(
     },
     officeAddress: {
       type: String,
-      default: "District Wushu Training Hall, Sambalpur, Odisha",
+      default: "District Wushu Training Hall, Kacheri Road, Sambalpur, Odisha (Sample)",
       trim: true,
       maxlength: 240,
     },

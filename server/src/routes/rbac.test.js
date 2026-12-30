@@ -3,7 +3,7 @@ import test from "node:test";
 import { createApp } from "../app.js";
 import { setMailerTransportForTests } from "../emails/mailer.js";
 import { hashPassword } from "../auth/passwords.js";
-import { setPasswordResetToken } from "../services/rbac/rbacStore.js";
+import { consumePasswordResetCode, setPasswordResetToken } from "../services/rbac/rbacStore.js";
 import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 import { clearAuthRateLimitForTests } from "./auth.js";
 
@@ -337,6 +337,34 @@ test("Password recovery delivers 6-digit OTP via Resend API for any role and enf
           assert.equal(loginAfterReset.res.status, 200);
           assert.equal(loginAfterReset.user.mustChangePassword, false);
           assert.ok(loginAfterReset.user.permissions.includes("news.edit"));
+
+          // Concurrent wrong OTP guesses cannot race past the 5-attempt limit
+          const thirdForgot = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "editor@sambalpurwushu.org" }),
+          });
+          assert.equal(thirdForgot.status, 200);
+          const raceCode = resendRequests[2].body.text.match(/recovery code is:\s*(\d{6})/i)[1];
+          const badGuess = raceCode === "333333" ? "444444" : "333333";
+
+          const parallelWrongTries = await Promise.all(
+            Array.from({ length: 8 }, () =>
+              consumePasswordResetCode(
+                "editor@sambalpurwushu.org",
+                badGuess,
+                hashPassword("ConcurrentHack#2026"),
+              ),
+            ),
+          );
+          assert.ok(parallelWrongTries.every((entry) => entry.ok === false));
+
+          const afterRaceValid = await consumePasswordResetCode(
+            "editor@sambalpurwushu.org",
+            raceCode,
+            hashPassword("AfterRaceValid#2026"),
+          );
+          assert.equal(afterRaceValid.ok, false);
         });
       } finally {
         globalThis.fetch = originalFetch;

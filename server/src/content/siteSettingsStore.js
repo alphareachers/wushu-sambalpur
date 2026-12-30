@@ -29,7 +29,7 @@ export const DEFAULT_SITE_SETTINGS = {
   sponsorPages: ["home"],
   contactPhone: "+91 00000 00000",
   contactEmail: "sambalpurwushu@gmail.com",
-  officeAddress: "District Wushu Training Hall, Sambalpur, Odisha",
+  officeAddress: "District Wushu Training Hall, Kacheri Road, Sambalpur, Odisha (Sample)",
 };
 
 let publicSettingsCache = null;

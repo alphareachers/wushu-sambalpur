@@ -18,9 +18,7 @@ export function isBundledFallbackAllowed(): boolean {
   return Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test";
 }
 
-async function resolveFallbackItems<T>(
-  loadFallback?: () => Promise<readonly T[]>,
-): Promise<T[]> {
+async function resolveFallbackItems<T>(loadFallback?: () => Promise<readonly T[]>): Promise<T[]> {
   if (!loadFallback) return [];
   return [...(await loadFallback())];
 }
