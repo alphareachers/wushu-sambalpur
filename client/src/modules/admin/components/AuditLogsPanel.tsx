@@ -84,7 +84,7 @@ export default function AuditLogsPanel() {
                     <code>{entry.action}</code>
                   </td>
                   <td>
-                    <span className="tag-chip">{entry.targetType}</span>{" "}
+                    <span className="rbac-tag-chip">{entry.targetType}</span>{" "}
                     <span>{entry.targetLabel || entry.targetId}</span>
                   </td>
                   <td>

@@ -3,7 +3,7 @@ import { getEvents } from "../../../../services/eventsService";
 import { getGalleryAlbums } from "../../../../services/galleryService";
 import { getNews } from "../../../../services/newsService";
 import { AsyncStatus } from "../../../../shared/components/ui/AsyncStatus";
-import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
+import { MediaImage, MediaVideo, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { RecordFields } from "../../../../shared/components/ui/RecordFields";
 import { useAsyncData } from "../../../../shared/hooks/useAsyncData";
 import { gridCount, routePath } from "../../../../shared/utils/routing";
@@ -57,6 +57,7 @@ export function DetailView({
   const subEvents = item && "subEvents" in item ? item.subEvents : undefined;
   const albumMedia = item && "media" in item ? item.media : undefined;
   const mediaType = item && "type" in item ? item.type : undefined;
+  const itemVideo = item && "video" in item ? item.video : undefined;
 
   const event = eventId ? eventsList.find((record) => record.id === eventId) : undefined;
   const album = albumId ? galleryList.find((record) => record.id === albumId) : undefined;
@@ -133,6 +134,12 @@ export function DetailView({
       )}
       {group === "gallery" && (
         <AlbumMedia media={albumMedia ?? []} video={video || mediaType === "videos"} />
+      )}
+      {group !== "gallery" && itemVideo && isSafeUrl(itemVideo.src) && (
+        <div className="album-media-wrap">
+          <h2>Highlight video</h2>
+          <MediaVideo media={itemVideo} poster={item?.image?.src} className="video-layout" />
+        </div>
       )}
       {(group === "news" || group === "gallery") &&
         (() => {

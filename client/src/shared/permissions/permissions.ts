@@ -1,62 +1,4 @@
-export type Permission =
-  | "public.view"
-  | "enquiry.submit"
-  | "dashboard.view"
-  | "dashboard.analytics"
-  | "audit.view"
-  | "news.view"
-  | "news.create"
-  | "news.edit"
-  | "news.publish"
-  | "news.unpublish"
-  | "news.delete"
-  | "events.view"
-  | "events.create"
-  | "events.edit"
-  | "events.publish"
-  | "events.unpublish"
-  | "events.delete"
-  | "gallery.view"
-  | "gallery.upload_images"
-  | "gallery.upload_videos"
-  | "gallery.edit"
-  | "gallery.delete"
-  | "members.view"
-  | "members.create"
-  | "members.edit"
-  | "members.delete"
-  | "dojos.view"
-  | "dojos.create"
-  | "dojos.edit"
-  | "dojos.delete"
-  | "recognitions.view"
-  | "recognitions.create"
-  | "recognitions.edit"
-  | "recognitions.delete"
-  | "testimonials.view"
-  | "testimonials.manage"
-  | "faqs.view"
-  | "faqs.manage"
-  | "enquiries.view"
-  | "enquiries.manage"
-  | "enquiries.delete"
-  | "admins.view"
-  | "admins.create"
-  | "admins.edit"
-  | "admins.deactivate"
-  | "admins.delete"
-  | "admins.assign_role"
-  | "roles.view"
-  | "roles.create"
-  | "roles.edit"
-  | "roles.delete"
-  | "permissions.view"
-  | "permissions.assign"
-  | "permissions.remove"
-  | "permissions.edit_meta"
-  | "settings.view"
-  | "settings.edit"
-  | "notices.manage";
+export type Permission = `${string}.${string}`;
 
 export type PermissionSubject = {
   permissions: readonly Permission[];
@@ -66,6 +8,23 @@ export type PermissionSubject = {
 export const visitorSubject: PermissionSubject = {
   permissions: ["public.view", "enquiry.submit"],
 };
+
+let registeredPermissions: readonly Permission[] = [];
+
+/** Stores the authoritative permission identifiers received from `GET /api/admin/meta`. */
+export function syncPermissionRegistry(permissions: readonly Permission[]): void {
+  registeredPermissions = [...new Set(permissions)];
+}
+
+/** Returns the permission identifiers synchronized from the backend registry. */
+export function getRegisteredPermissions(): readonly Permission[] {
+  return registeredPermissions;
+}
+
+/** Clears cached backend permission metadata (used in tests and on sign-out). */
+export function resetPermissionRegistryForTests(): void {
+  registeredPermissions = [];
+}
 
 /** Permission check guard (SOP 5c) used for conditional UI and action gating. */
 export function hasPermission(

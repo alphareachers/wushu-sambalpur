@@ -14,9 +14,9 @@ import {
   clearTestimonialPendingState,
 } from "../content/testimonialStore.js";
 import { NOTICE_DISPLAY_MODES, SECTION_PERMISSIONS } from "../content/validators.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = Router();
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function hasGalleryVideoPayload(body) {
   if (!body || typeof body !== "object") return false;
@@ -82,7 +82,7 @@ router.use(requireAuth);
 router.get(
   "/:section",
   checkSectionAction("view"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const items = await listAdminSection(req.params.section);
     res.json({
       items: req.params.section === "testimonials" ? annotatePendingTestimonials(items) : items,
@@ -134,7 +134,7 @@ function blockAdminTestimonialMutation(req, res, action) {
 router.post(
   "/:section",
   checkSectionAction("create"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (blockAdminTestimonialMutation(req, res, "create")) return;
     const isNoticeSection = req.params.section === "news" || req.params.section === "events";
     if (
@@ -182,7 +182,7 @@ router.post(
 router.put(
   "/:section/:id",
   checkSectionAction("edit"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (blockAdminTestimonialMutation(req, res, "edit")) return;
     const isNoticeSection = req.params.section === "news" || req.params.section === "events";
     const hasNoticeField = Boolean(req.body && Object.hasOwn(req.body, "noticeDisplay"));
@@ -225,7 +225,7 @@ router.put(
 router.patch(
   "/:section/:id/visibility",
   checkSectionAction("hide"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const hidden = Boolean(req.body?.hidden);
     const updated = await setSectionItemVisibility(req.params.section, req.params.id, hidden);
     if (updated === undefined) {
@@ -249,7 +249,7 @@ router.patch(
 
 router.patch(
   "/:section/:id/notice",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (denyIfMustChangePassword(req, res, `${req.params.section}:notice`)) return;
     if (req.params.section !== "news" && req.params.section !== "events") {
       res
@@ -283,7 +283,7 @@ router.patch(
 router.delete(
   "/:section/:id",
   checkSectionAction("delete"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const deleted = await deleteSectionItem(req.params.section, req.params.id);
     if (!deleted) {
       res.status(404).json({ error: "Record not found." });

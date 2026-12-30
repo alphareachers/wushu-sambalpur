@@ -12,7 +12,7 @@ import {
   verifyAdminCurrentPassword,
   verifyAndLoginAdmin,
   verifyAndLoginAdminWithGoogle,
-} from "../auth/rbacStore.js";
+} from "../services/rbac/rbacStore.js";
 import {
   createSessionToken,
   formatSessionCookie,
@@ -24,12 +24,12 @@ import {
   SESSION_TTL_SECONDS,
   verifySessionToken,
 } from "../auth/tokens.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import logger from "../utils/logger.js";
 import authRecoveryRouter, { clearRecoveryRateLimitForTests } from "./authRecovery.js";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_FAILED_ATTEMPTS = 5;
-
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 const loginLimiter = createBoundedLimiter({
   windowMs: LOGIN_WINDOW_MS,
@@ -70,7 +70,7 @@ const router = Router();
 router.post(
   "/login",
   loginLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const body = req.body ?? {};
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
@@ -89,7 +89,7 @@ router.post(
       Boolean(secret) && (Boolean(configuredEmail && configuredHash) || existingAdmins.length > 0);
 
     if (!hasConfiguredAuth) {
-      console.error("Server auth login blocked: auth configuration is incomplete.");
+      logger.error("Server auth login blocked: auth configuration is incomplete.");
       res.status(503).json({
         error: "Server admin authentication is not configured yet.",
       });
@@ -144,7 +144,7 @@ router.get("/google/config", (_req, res) => {
 router.post(
   "/google",
   loginLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const credential = typeof req.body?.credential === "string" ? req.body.credential.trim() : "";
     const secret = getAuthSecret();
 
@@ -203,7 +203,7 @@ router.post(
 
 router.get(
   "/me",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const auth = await authenticateRequest(req);
     if (!auth.ok) {
       if (auth.reason === "idle_timeout") {
@@ -226,7 +226,7 @@ router.get(
 
 router.post(
   "/logout",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const auth = await authenticateRequest(req).catch(() => ({ ok: false }));
     const secret = getAuthSecret();
     const token = parseCookieHeader(req.headers.cookie)[SESSION_COOKIE_NAME];
@@ -251,7 +251,7 @@ router.post(
 router.post(
   "/change-password",
   requireAuth,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const body = req.body ?? {};
     const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
     const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";

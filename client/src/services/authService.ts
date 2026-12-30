@@ -1,7 +1,25 @@
 import { env } from "../config/env";
-import { adminImagePresets, adminSectionSchemas, authContent } from "../data";
+import {
+  applyAdminMetadata,
+  getAdminImagePresets,
+  getAdminSectionSchemas,
+  resetAdminMetadataForTests,
+} from "../data/adminSchemas";
+import { authContent } from "../data/authContent";
+import {
+  resetPermissionRegistryForTests,
+  syncPermissionRegistry,
+} from "../shared/permissions/permissions";
 import { isValidEmail } from "../shared/utils/security";
-import type { AdminOverviewData, AdminSectionSchema, AuthContentData, AuthUser } from "../types";
+import type {
+  AdminImagePreset,
+  AdminMetaPayload,
+  AdminOverviewData,
+  AdminSectionSchema,
+  AuthContentData,
+  AuthUser,
+} from "../types";
+import { apiRequest } from "./apiClient";
 
 export type LoginResult = { ok: true; user: AuthUser } | { ok: false; message: string };
 export type ActionResult = {
@@ -11,7 +29,8 @@ export type ActionResult = {
   requiresRelogin?: boolean;
 };
 
-const CSRF_HEADER = { "X-Requested-With": "fetch" } as const;
+const SERVER_UNREACHABLE_LOGIN =
+  "Unable to reach the authentication server. Start the backend server on port 4000 and try again.";
 
 export async function getAuthContent(): Promise<AuthContentData> {
   return authContent;
@@ -19,9 +38,20 @@ export async function getAuthContent(): Promise<AuthContentData> {
 
 export async function getAdminSectionConfig(): Promise<{
   schemas: readonly AdminSectionSchema[];
-  imagePresets: typeof adminImagePresets;
+  imagePresets: readonly AdminImagePreset[];
+  meta: AdminMetaPayload | null;
 }> {
-  return { schemas: adminSectionSchemas, imagePresets: adminImagePresets };
+  const res = await apiRequest<AdminMetaPayload>("/admin/meta");
+  if (!res.ok) {
+    throw new Error("Unable to load admin configuration metadata from server.");
+  }
+  applyAdminMetadata(res.data);
+  syncPermissionRegistry(res.data.permissions);
+  return {
+    schemas: getAdminSectionSchemas(),
+    imagePresets: getAdminImagePresets(),
+    meta: res.data,
+  };
 }
 
 export async function loginWithPassword(input: {
@@ -36,125 +66,69 @@ export async function loginWithPassword(input: {
     return { ok: false, message: "Please enter your password." };
   }
 
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      credentials: "include",
-      body: JSON.stringify({
-        email,
-        password: input.password,
-      }),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      user?: AuthUser;
-      error?: string;
-    };
-
-    if (!response.ok || !body.user) {
-      return {
-        ok: false,
-        message: body.error || "Sign-in failed. Please verify your credentials.",
-      };
-    }
-
-    return { ok: true, user: body.user };
-  } catch {
+  const res = await apiRequest<{ user?: AuthUser }>("/auth/login", {
+    method: "POST",
+    body: { email, password: input.password },
+  });
+  if (!res.ok) {
     return {
       ok: false,
-      message:
-        "Unable to reach the authentication server. Start the backend server on port 4000 and try again.",
+      message: res.networkError
+        ? SERVER_UNREACHABLE_LOGIN
+        : res.error || "Sign-in failed. Please verify your credentials.",
     };
   }
+  if (!res.data.user) {
+    return { ok: false, message: "Sign-in failed. Please verify your credentials." };
+  }
+  return { ok: true, user: res.data.user };
 }
 
 export async function getGoogleAuthConfig(): Promise<{ enabled: boolean; clientId: string }> {
   if (env.googleClientId) {
     return { enabled: true, clientId: env.googleClientId };
   }
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/google/config`, {
-      headers: CSRF_HEADER,
-      credentials: "include",
-    });
-    if (!response.ok) return { enabled: false, clientId: "" };
-    const body = (await response.json().catch(() => ({}))) as {
-      enabled?: boolean;
-      clientId?: string;
-    };
-    const clientId = typeof body.clientId === "string" ? body.clientId.trim() : "";
-    return { enabled: Boolean(body.enabled && clientId), clientId };
-  } catch {
-    return { enabled: false, clientId: "" };
-  }
+  const res = await apiRequest<{ enabled?: boolean; clientId?: string }>("/auth/google/config");
+  if (!res.ok) return { enabled: false, clientId: "" };
+  const clientId = typeof res.data.clientId === "string" ? res.data.clientId.trim() : "";
+  return { enabled: Boolean(res.data.enabled && clientId), clientId };
 }
 
 export async function loginWithGoogle(input: { credential: string }): Promise<LoginResult> {
   if (!input.credential) {
     return { ok: false, message: "Missing Google sign-in token." };
   }
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/google`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      credentials: "include",
-      body: JSON.stringify({
-        credential: input.credential,
-      }),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      user?: AuthUser;
-      error?: string;
-    };
-    if (!response.ok || !body.user) {
-      return {
-        ok: false,
-        message: body.error || "Google sign-in failed. Please verify your registered account.",
-      };
-    }
-    return { ok: true, user: body.user };
-  } catch {
+  const res = await apiRequest<{ user?: AuthUser }>("/auth/google", {
+    method: "POST",
+    body: { credential: input.credential },
+  });
+  if (!res.ok) {
     return {
       ok: false,
-      message:
-        "Unable to reach the authentication server. Start the backend server on port 4000 and try again.",
+      message: res.networkError
+        ? SERVER_UNREACHABLE_LOGIN
+        : res.error || "Google sign-in failed. Please verify your registered account.",
     };
   }
+  if (!res.data.user) {
+    return { ok: false, message: "Google sign-in failed. Please verify your registered account." };
+  }
+  return { ok: true, user: res.data.user };
 }
 
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  try {
-    const signal =
-      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-        ? AbortSignal.timeout(5000)
-        : undefined;
-    const response = await fetch(`${env.apiBaseUrl}/auth/me`, {
-      headers: CSRF_HEADER,
-      credentials: "include",
-      signal,
-    });
-    if (!response.ok) return null;
-    const body = (await response.json().catch(() => ({}))) as {
-      authenticated?: boolean;
-      user?: AuthUser;
-    };
-    return body.authenticated && body.user ? body.user : null;
-  } catch {
-    return null;
-  }
+  const res = await apiRequest<{ authenticated?: boolean; user?: AuthUser }>("/auth/me", {
+    timeoutMs: 5000,
+  });
+  if (!res.ok) return null;
+  return res.data.authenticated && res.data.user ? res.data.user : null;
 }
 
 export async function logoutUser(): Promise<boolean> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/logout`, {
-      method: "POST",
-      headers: CSRF_HEADER,
-      credentials: "include",
-    });
-    return response.ok;
-  } catch {
-    return false;
-  }
+  resetAdminMetadataForTests();
+  resetPermissionRegistryForTests();
+  const res = await apiRequest<unknown>("/auth/logout", { method: "POST" });
+  return res.ok;
 }
 
 export async function changePassword(input: {
@@ -162,121 +136,87 @@ export async function changePassword(input: {
   newPassword: string;
   confirmPassword: string;
 }): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/change-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      credentials: "include",
-      body: JSON.stringify(input),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      ok?: boolean;
-      user?: AuthUser;
-      requiresRelogin?: boolean;
-      message?: string;
-      error?: string;
-    };
-    if (!response.ok) {
-      return { ok: false, message: body.error || "Failed to update password." };
-    }
+  const res = await apiRequest<{
+    user?: AuthUser;
+    requiresRelogin?: boolean;
+    message?: string;
+  }>("/auth/change-password", { method: "POST", body: input });
+
+  if (!res.ok) {
     return {
-      ok: true,
-      user: body.user,
-      requiresRelogin: Boolean(body.requiresRelogin),
-      message: body.message || "Password updated successfully.",
+      ok: false,
+      message: res.networkError
+        ? "Unable to connect to authentication server."
+        : res.error || "Failed to update password.",
     };
-  } catch {
-    return { ok: false, message: "Unable to connect to authentication server." };
   }
+  return {
+    ok: true,
+    user: res.data.user,
+    requiresRelogin: Boolean(res.data.requiresRelogin),
+    message: res.data.message || "Password updated successfully.",
+  };
+}
+
+async function postAuthAction(
+  path: string,
+  body: unknown,
+  fallbackError: string,
+  defaultSuccess: string,
+): Promise<ActionResult> {
+  const res = await apiRequest<{ message?: string }>(path, { method: "POST", body });
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: res.networkError
+        ? "Unable to connect to authentication server."
+        : res.error || fallbackError,
+    };
+  }
+  return { ok: true, message: res.data.message || defaultSuccess };
 }
 
 export async function forgotPassword(email: string): Promise<ActionResult> {
   if (!isValidEmail(email)) {
     return { ok: false, message: "Please enter a valid registered email address." };
   }
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/forgot-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      body: JSON.stringify({ email: email.trim() }),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      message?: string;
-      error?: string;
-    };
-    if (!response.ok) {
-      return { ok: false, message: body.error || "Password recovery request failed." };
-    }
-    return { ok: true, message: body.message || "Recovery instructions processed." };
-  } catch {
-    return { ok: false, message: "Unable to connect to authentication server." };
-  }
+  return postAuthAction(
+    "/auth/forgot-password",
+    { email: email.trim() },
+    "Password recovery request failed.",
+    "Recovery instructions processed.",
+  );
 }
 
-export async function resetPasswordWithToken(input: {
+export function resetPasswordWithToken(input: {
   token?: string;
   email?: string;
   code?: string;
   newPassword: string;
   confirmPassword: string;
 }): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/reset-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      body: JSON.stringify(input),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      message?: string;
-      error?: string;
-    };
-    if (!response.ok) {
-      return { ok: false, message: body.error || "Failed to reset password." };
-    }
-    return { ok: true, message: body.message || "Password reset complete." };
-  } catch {
-    return { ok: false, message: "Unable to connect to authentication server." };
-  }
+  return postAuthAction(
+    "/auth/reset-password",
+    input,
+    "Failed to reset password.",
+    "Password reset complete.",
+  );
 }
 
-export async function acceptAdminInvite(input: {
+export function acceptAdminInvite(input: {
   token: string;
   newPassword: string;
   confirmPassword: string;
 }): Promise<ActionResult> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/auth/accept-invite`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADER },
-      body: JSON.stringify(input),
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      message?: string;
-      error?: string;
-    };
-    if (!response.ok) {
-      return { ok: false, message: body.error || "Failed to activate admin account." };
-    }
-    return { ok: true, message: body.message || "Admin account activated." };
-  } catch {
-    return { ok: false, message: "Unable to connect to authentication server." };
-  }
+  return postAuthAction(
+    "/auth/accept-invite",
+    input,
+    "Failed to activate admin account.",
+    "Admin account activated.",
+  );
 }
 
 export async function getAdminOverview(): Promise<AdminOverviewData | null> {
-  try {
-    const signal =
-      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-        ? AbortSignal.timeout(6000)
-        : undefined;
-    const response = await fetch(`${env.apiBaseUrl}/admin/overview`, {
-      headers: CSRF_HEADER,
-      credentials: "include",
-      signal,
-    });
-    if (!response.ok) return null;
-    return (await response.json()) as AdminOverviewData;
-  } catch {
-    return null;
-  }
+  const res = await apiRequest<AdminOverviewData>("/admin/overview", { timeoutMs: 6000 });
+  return res.ok ? res.data : null;
 }

@@ -37,7 +37,7 @@ export function MedalWinners({
         )}
       </div>
 
-      <section className="glass-panel table-shell" aria-label="Medal winners list">
+      <section className="glass-panel medal-table-shell" aria-label="Medal winners list">
         {rows.length ? (
           <table className="medal-table" aria-labelledby="medal-winners">
             <thead>

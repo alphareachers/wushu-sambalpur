@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { getEnquiryNotifyEmails, getSeedAdminEnv } from "../config/env.js";
 import { recordAuditEvent } from "../auth/auditLogger.js";
-import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
+import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../emails/mailer.js";
 import { hasPermission } from "../auth/permissions.js";
 import { createBoundedLimiter } from "../auth/rateLimitStore.js";
-import { ensureBootstrapped, listAdmins } from "../auth/rbacStore.js";
+import { ensureBootstrapped, listAdmins } from "../services/rbac/rbacStore.js";
 import { createEnquiryRecord, validateEnquiryBody } from "../content/enquiryStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import logger from "../utils/logger.js";
 
 const enquiryLimiter = createBoundedLimiter({
   windowMs: 15 * 60 * 1000,
@@ -85,13 +87,12 @@ function buildEnquiryEmail(created) {
   };
 }
 
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.post(
   "/",
   enquiryLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const validated = validateEnquiryBody(req.body ?? {});
     if (!validated.ok) {
       res.status(400).json({ error: validated.error });
@@ -115,9 +116,9 @@ router.post(
           });
           emailNotified = true;
         } catch (err) {
-          console.warn(
-            "Enquiry admin email notification failed:",
-            err instanceof Error ? err.message : "unknown",
+          logger.warn(
+            { reason: err instanceof Error ? err.message : "unknown" },
+            "Enquiry admin email notification failed",
           );
         }
       }

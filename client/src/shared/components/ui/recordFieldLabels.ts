@@ -18,6 +18,7 @@ export const fields: Record<ContentArea, [string, string][]> = {
     ["Related camp / event", "eventId"],
     ["Date", "date"],
     ["Photographs", "media"],
+    ["Videos", "videos"],
   ],
   dojos: [
     ["Instructor", "instructor"],

@@ -95,7 +95,7 @@ export default function PermissionPickerGrid({
           placeholder="Search permissions (e.g. news, events, media, dojos)…"
           aria-label="Search permissions"
         />
-        <span className="tag-chip perm-count-chip">
+        <span className="rbac-tag-chip perm-count-chip">
           {visibleSelectedCount} / {permissions.length} selected
         </span>
         {!disabled && (

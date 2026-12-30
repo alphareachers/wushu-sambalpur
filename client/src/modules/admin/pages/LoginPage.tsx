@@ -1,18 +1,18 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
-  forgotPassword,
   getAuthContent,
   getCurrentUser,
   getGoogleAuthConfig,
   loginWithPassword,
   logoutUser,
-  resetPasswordWithToken,
 } from "../../../services/authService";
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
+import { notify } from "../../../shared/notifications/notify";
 import { routePath } from "../../../shared/utils/routing";
+import { ForgotPasswordPanel } from "../components/ForgotPasswordPanel";
 import { GoogleSignInButton } from "../components/GoogleSignInButton";
 
 export function LoginPage() {
@@ -26,6 +26,20 @@ export function LoginPage() {
     searchParams.get("expired") === "1"
       ? "Your session signed out automatically after 30 minutes of inactivity. Please sign in again."
       : "";
+  const isPasswordUpdated = searchParams.get("passwordUpdated") === "1";
+  const isSessionExpired = searchParams.get("expired") === "1";
+
+  useEffect(() => {
+    if (isSessionExpired) {
+      notify.warning("Your session has expired. Please log in again.", {
+        id: "session-expired",
+      });
+    } else if (isPasswordUpdated) {
+      notify.success("Password updated. Please sign in with your new password.", {
+        id: "password-updated",
+      });
+    }
+  }, [isPasswordUpdated, isSessionExpired]);
   const { data, loading, error, retry } = useAsyncData(async () => {
     const [content, currentUser, googleConfig] = await Promise.all([
       getAuthContent(),
@@ -38,19 +52,8 @@ export function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-
   const [showForgotForm, setShowForgotForm] = useState(false);
-  const [forgotStep, setForgotStep] = useState<"request" | "verify">("request");
-  const [forgotEmail, setForgotEmail] = useState("");
-  const [recoveryCode, setRecoveryCode] = useState("");
-  const [resetNewPass, setResetNewPass] = useState("");
-  const [resetConfirmPass, setResetConfirmPass] = useState("");
-  const [showResetPass, setShowResetPass] = useState(false);
-  const [forgotMessage, setForgotMessage] = useState("");
-  const [forgotError, setForgotError] = useState("");
-  const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [resetDoneNotice, setResetDoneNotice] = useState("");
-
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
@@ -61,85 +64,27 @@ export function LoginPage() {
   const { content, currentUser, googleConfig } = data;
   const activeNotice = resetDoneNotice || passwordUpdatedNotice || idleExpiredNotice;
 
-  function closeForgotFlow() {
-    setShowForgotForm(false);
-    setForgotStep("request");
-    setForgotError("");
-    setForgotMessage("");
-    setRecoveryCode("");
-    setResetNewPass("");
-    setResetConfirmPass("");
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitting(true);
     setFormError("");
     try {
-      const result = await loginWithPassword({
-        email,
-        password,
-      });
+      const result = await loginWithPassword({ email, password });
       if (!result.ok) {
         setFormError(result.message);
+        notify.error(result.message);
         return;
       }
+      notify.success("Login successful! Welcome back.");
       navigate(routePath("admin"));
     } finally {
       setSubmitting(false);
     }
   }
 
-  async function handleForgotSubmit(e: FormEvent) {
-    e.preventDefault();
-    const targetEmail = (forgotEmail || email).trim();
-    setForgotSubmitting(true);
-    setForgotError("");
-    setForgotMessage("");
-    try {
-      const res = await forgotPassword(targetEmail);
-      if (!res.ok) {
-        setForgotError(res.message);
-        return;
-      }
-      setForgotEmail(targetEmail);
-      setForgotMessage(res.message);
-      setForgotStep("verify");
-    } finally {
-      setForgotSubmitting(false);
-    }
-  }
-
-  async function handleVerifyCodeSubmit(e: FormEvent) {
-    e.preventDefault();
-    setForgotError("");
-    if (resetNewPass !== resetConfirmPass) {
-      setForgotError("New password and confirmation do not match.");
-      return;
-    }
-    setForgotSubmitting(true);
-    try {
-      const res = await resetPasswordWithToken({
-        email: forgotEmail.trim(),
-        code: recoveryCode.trim(),
-        newPassword: resetNewPass,
-        confirmPassword: resetConfirmPass,
-      });
-      if (!res.ok) {
-        setForgotError(res.message);
-        return;
-      }
-      setEmail(forgotEmail.trim());
-      setPassword("");
-      setResetDoneNotice(res.message);
-      closeForgotFlow();
-    } finally {
-      setForgotSubmitting(false);
-    }
-  }
-
   async function handleSignOut() {
     await logoutUser();
+    notify.success("You have been logged out successfully.");
     retry();
   }
 
@@ -172,139 +117,20 @@ export function LoginPage() {
           <output className="rbac-success-msg">{activeNotice}</output>
         )}
 
-        {showForgotForm && forgotStep === "request" ? (
-          <form className="contact-form login-form" onSubmit={handleForgotSubmit} noValidate>
-            <p className="login-forgot-note">{content.loginPage.forgotPasswordHelp}</p>
-            <div>
-              <label htmlFor="forgot-admin-email">{content.loginPage.emailLabel}</label>
-              <input
-                id="forgot-admin-email"
-                type="email"
-                autoComplete="email"
-                value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder={content.loginPage.emailPlaceholder}
-                required
-              />
-            </div>
-            {forgotError && (
-              <p role="alert" className="form-error">
-                {forgotError}
-              </p>
-            )}
-            <button
-              className="btn primary login-submit-btn"
-              type="submit"
-              disabled={forgotSubmitting}
-            >
-              {forgotSubmitting ? "Sending Recovery Code…" : "Send Recovery Code →"}
-            </button>
-            <div className="login-utility-row">
-              <button
-                type="button"
-                className="forgot-link-btn"
-                onClick={() => {
-                  setForgotStep("verify");
-                  setForgotError("");
-                }}
-              >
-                Already have a code?
-              </button>
-              <button type="button" className="forgot-link-btn" onClick={closeForgotFlow}>
-                ← Back to Sign In
-              </button>
-            </div>
-          </form>
-        ) : showForgotForm && forgotStep === "verify" ? (
-          <form className="contact-form login-form" onSubmit={handleVerifyCodeSubmit} noValidate>
-            {forgotMessage && <output className="rbac-success-msg">{forgotMessage}</output>}
-            <div>
-              <label htmlFor="forgot-verify-email">Registered Email</label>
-              <input
-                id="forgot-verify-email"
-                type="email"
-                autoComplete="email"
-                value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="forgot-recovery-code">6-Digit Recovery Code</label>
-              <input
-                id="forgot-recovery-code"
-                type="text"
-                inputMode="numeric"
-                maxLength={6}
-                autoComplete="one-time-code"
-                value={recoveryCode}
-                onChange={(e) => setRecoveryCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                placeholder="Enter 6-digit code from email"
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="forgot-new-password">New Password</label>
-              <div className="password-field-wrap">
-                <input
-                  id="forgot-new-password"
-                  type={showResetPass ? "text" : "password"}
-                  autoComplete="new-password"
-                  value={resetNewPass}
-                  onChange={(e) => setResetNewPass(e.target.value)}
-                  placeholder="Min 8 chars (A-Z, a-z, 0-9, symbol)"
-                  required
-                />
-                <button
-                  type="button"
-                  className="password-eye-btn"
-                  aria-label={showResetPass ? "Hide password" : "Show password"}
-                  aria-pressed={showResetPass}
-                  onClick={() => setShowResetPass((v) => !v)}
-                >
-                  <Icon kind={showResetPass ? "eyeOff" : "eye"} />
-                </button>
-              </div>
-            </div>
-            <div>
-              <label htmlFor="forgot-confirm-password">Confirm New Password</label>
-              <input
-                id="forgot-confirm-password"
-                type={showResetPass ? "text" : "password"}
-                autoComplete="new-password"
-                value={resetConfirmPass}
-                onChange={(e) => setResetConfirmPass(e.target.value)}
-                required
-              />
-            </div>
-            {forgotError && (
-              <p role="alert" className="form-error">
-                {forgotError}
-              </p>
-            )}
-            <button
-              className="btn primary login-submit-btn"
-              type="submit"
-              disabled={forgotSubmitting}
-            >
-              {forgotSubmitting ? "Resetting Password…" : "Reset Password →"}
-            </button>
-            <div className="login-utility-row">
-              <button
-                type="button"
-                className="forgot-link-btn"
-                onClick={() => {
-                  setForgotStep("request");
-                  setForgotError("");
-                }}
-              >
-                Resend Recovery Code
-              </button>
-              <button type="button" className="forgot-link-btn" onClick={closeForgotFlow}>
-                ← Back to Sign In
-              </button>
-            </div>
-          </form>
+        {showForgotForm ? (
+          <ForgotPasswordPanel
+            initialEmail={email}
+            emailLabel={content.loginPage.emailLabel}
+            emailPlaceholder={content.loginPage.emailPlaceholder}
+            forgotPasswordHelp={content.loginPage.forgotPasswordHelp}
+            onCancel={() => setShowForgotForm(false)}
+            onPasswordResetDone={(nextEmail, message) => {
+              setEmail(nextEmail);
+              setPassword("");
+              setResetDoneNotice(message);
+              setShowForgotForm(false);
+            }}
+          />
         ) : (
           <form className="contact-form login-form" onSubmit={handleSubmit} noValidate>
             <div>
@@ -349,10 +175,8 @@ export function LoginPage() {
                 type="button"
                 className="forgot-link-btn"
                 onClick={() => {
-                  setForgotEmail(email);
                   setResetDoneNotice("");
                   setShowForgotForm(true);
-                  setForgotStep("request");
                 }}
               >
                 {content.loginPage.forgotPasswordLabel}
@@ -374,8 +198,14 @@ export function LoginPage() {
               <GoogleSignInButton
                 clientId={googleConfig.clientId}
                 disabled={submitting}
-                onSuccess={() => navigate(routePath("admin"))}
-                onError={(msg) => setFormError(msg)}
+                onSuccess={() => {
+                  notify.success("Login successful! Welcome back.");
+                  navigate(routePath("admin"));
+                }}
+                onError={(msg) => {
+                  setFormError(msg);
+                  if (msg) notify.error(msg);
+                }}
               />
             )}
           </form>

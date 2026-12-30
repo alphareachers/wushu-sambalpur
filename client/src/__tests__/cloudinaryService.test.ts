@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  applyAdminMetadata,
+  getAdminFieldLimits,
+  getAdminSectionSchemas,
+  resetAdminMetadataForTests,
+} from "../data/adminSchemas";
+import { fieldsFor } from "../shared/components/ui/recordFieldLabels";
+import {
   deriveVideoPosterUrl,
   MAX_IMAGE_UPLOAD_BYTES,
   MAX_VIDEO_UPLOAD_BYTES,
@@ -9,6 +16,7 @@ import {
 
 describe("cloudinary upload helpers", () => {
   afterEach(() => {
+    resetAdminMetadataForTests();
     vi.restoreAllMocks();
   });
 
@@ -75,5 +83,49 @@ describe("cloudinary upload helpers", () => {
     const [, requestInit] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(requestInit.credentials).toBe("include");
     expect((requestInit.headers as Record<string, string>)["X-Requested-With"]).toBe("fetch");
+  });
+
+  it("hydrates section schemas and field limits from backend metadata without duplicating copies", () => {
+    expect(getAdminSectionSchemas()).toEqual([]);
+    applyAdminMetadata({
+      sections: [
+        {
+          key: "news",
+          label: "News",
+          singularLabel: "News Dispatch",
+          description: "News",
+          visitorTarget: "news",
+          viewPermission: "news.view",
+          createPermission: "news.create",
+          editPermission: "news.edit",
+          hidePermission: "news.unpublish",
+          deletePermission: "news.delete",
+          fields: [
+            { key: "title", label: "Headline", type: "text", required: true, maxLength: 180 },
+            { key: "video", label: "Video Clip (Optional)", type: "video" },
+          ],
+        },
+      ],
+      fieldLimits: { news: { title: { type: "text", required: true, maxLength: 180 } } },
+      permissions: ["news.view"],
+      imagePresets: [],
+      validation: {
+        activityTypes: ["Camps"],
+        dojoLocalities: ["Hans Nagar"],
+        medalValues: ["Gold"],
+        medalTiers: ["State"],
+        noticeDisplayModes: ["auto"],
+        uploads: {
+          image: { maxBytes: 15728640, allowedFormats: ["jpg"] },
+          video: { maxBytes: 104857600, allowedFormats: ["mp4"] },
+        },
+      },
+    });
+    const newsSchema = getAdminSectionSchemas().find((s) => s.key === "news");
+    expect(newsSchema?.fields.some((f) => f.key === "video" && f.type === "video")).toBe(true);
+    expect(getAdminFieldLimits("news")?.title?.maxLength).toBe(180);
+    const galleryOverviewLabels = fieldsFor("gallery").map(([label]) => label);
+    expect(galleryOverviewLabels).toContain("Photographs");
+    expect(galleryOverviewLabels).toContain("Videos");
   });
 });

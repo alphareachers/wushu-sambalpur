@@ -26,6 +26,7 @@ export function NewsCards({ items }: { items: NewsItem[] }) {
             <div className="news-row-main">
               <div className="news-row-top">
                 {item.date && <span className="record-date">{formatDate(item.date)}</span>}
+                {item.video?.src && <span className="status-pill">Video</span>}
               </div>
               <h3>{item.title}</h3>
               {item.summary && <p className="one-line">{item.summary}</p>}

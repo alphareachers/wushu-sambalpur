@@ -1,4 +1,4 @@
-import { env } from "../config/env";
+import { apiJson } from "./apiClient";
 import { invalidatePublicSiteSettingsCache } from "./siteContentService";
 import type {
   AdminAccount,
@@ -9,23 +9,6 @@ import type {
   RegistryPermission,
   WebsiteSettingsData,
 } from "../types";
-
-async function apiJson<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${env.apiBaseUrl}${path}`, {
-    credentials: "include",
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Requested-With": "fetch",
-      ...(options.headers ?? {}),
-    },
-  });
-  const body = (await response.json().catch(() => ({}))) as T & { error?: string };
-  if (!response.ok) {
-    throw new Error(body.error || `Request failed (${response.status})`);
-  }
-  return body;
-}
 
 export async function listAdminUsers(filters?: {
   search?: string;

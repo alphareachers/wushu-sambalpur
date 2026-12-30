@@ -40,6 +40,7 @@ export type NewsItem = {
   body: string;
   noticeDisplay?: NoticeDisplayMode;
   image?: Media;
+  video?: Media;
   eventId?: string;
   albumId?: string;
   medals?: MedalRecord[];
@@ -70,6 +71,7 @@ export type EventItem = {
   body: string;
   noticeDisplay?: NoticeDisplayMode;
   image?: Media;
+  video?: Media;
   subEvents?: SubEventItem[];
 };
 

@@ -189,7 +189,7 @@
   flex: 0 1 min(340px, calc((100% - var(--grid-gap)) / 2));
 }
 
-.listing-grid.list-mode {
+.listing-grid.is-list-mode {
   display: grid;
   grid-template-columns: 1fr;
 }

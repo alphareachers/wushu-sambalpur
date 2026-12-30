@@ -145,7 +145,7 @@
   line-height: 1.5;
 }
 
-.status-pill {
+.admin-portal-frame .status-pill {
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
@@ -322,44 +322,53 @@ button.rbac-kpi-card:hover {
   .admin-portal-frame .rbac-sidebar,
   .admin-sidebar-rail {
     position: static;
+    grid-template-columns: 1fr;
     justify-items: stretch;
+    gap: 12px;
     padding: 14px 16px;
   }
 
+  .admin-portal-frame .rbac-sidebar-head {
+    width: 100%;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--glass-border);
+  }
+
   .admin-sidebar-rail .rbac-sidebar-head {
-    justify-content: flex-start;
+    justify-content: space-between;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .admin-portal-frame .rbac-nav-group {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .admin-portal-frame .rbac-nav-group + .rbac-nav-group {
+    padding-top: 12px;
+    border-top: 1px solid var(--glass-border);
+  }
+
+  .admin-portal-frame .rbac-nav-group .rbac-nav-heading {
+    grid-column: 1 / -1;
+    margin: 0 0 2px;
+  }
+
+  .admin-portal-frame .rbac-nav-btn {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+
+  .admin-portal-frame .rbac-nav-btn:not(.is-active) {
+    border-color: var(--glass-border);
+    background: var(--glass-card-bg);
   }
 
   .admin-rail-label {
     display: block;
     margin: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .rbac-overview-kpis,
-  .admin-portal-frame .rbac-profile-list {
-    grid-template-columns: 1fr;
-  }
-  .admin-portal-frame .wrap {
-    width: calc(100% - 20px);
-  }
-  .admin-portal-frame .admin-header-card,
-  .admin-portal-frame .rbac-panel {
-    padding: 14px;
-  }
-  .admin-record-row {
-    padding: 12px;
-  }
-  .admin-modal {
-    padding: 16px;
-    max-height: calc(100dvh - 20px);
-  }
-  .admin-notice-row {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .admin-notice-select {
-    width: 100%;
   }
 }

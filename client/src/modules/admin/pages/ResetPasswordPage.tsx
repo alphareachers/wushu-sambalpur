@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { acceptAdminInvite, resetPasswordWithToken } from "../../../services/authService";
 import { Icon } from "../../../shared/components/ui/Icon";
+import { notify } from "../../../shared/notifications/notify";
 import { routePath } from "../../../shared/utils/routing";
 
 export interface ResetPasswordPageProps {
@@ -34,15 +35,21 @@ export function ResetPasswordPage({ mode }: ResetPasswordPageProps) {
     event.preventDefault();
     setError("");
     if (isActivate && !token) {
-      setError("Invalid or missing activation token in the link.");
+      const msg = "Invalid or missing activation token in the link.";
+      setError(msg);
+      notify.error(msg);
       return;
     }
     if (useCodeMode && (!email.trim() || !/^\d{6}$/.test(code.trim()))) {
-      setError("Please enter your registered email and 6-digit recovery code.");
+      const msg = "Please enter your registered email and 6-digit recovery code.";
+      setError(msg);
+      notify.error(msg);
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError("Password and confirmation do not match.");
+      const msg = "Password and confirmation do not match.";
+      setError(msg);
+      notify.error(msg);
       return;
     }
     setSubmitting(true);
@@ -59,9 +66,11 @@ export function ResetPasswordPage({ mode }: ResetPasswordPageProps) {
             });
       if (!result.ok) {
         setError(result.message);
+        notify.error(result.message);
         return;
       }
       setSuccess(result.message);
+      notify.success(result.message || "Password reset completed successfully.");
     } finally {
       setSubmitting(false);
     }

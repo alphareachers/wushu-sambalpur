@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { getClientUrl } from "../config/env.js";
 import { recordAuditEvent } from "../auth/auditLogger.js";
-import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../auth/mailer.js";
+import { escapeHtml, isMailerConfigured, sendAuthEmail } from "../emails/mailer.js";
 import {
   generateRecoveryCode,
   generateSecureToken,
@@ -15,16 +15,16 @@ import {
   consumePasswordResetToken,
   getResolvedAdminByEmail,
   setPasswordResetToken,
-} from "../auth/rbacStore.js";
+} from "../services/rbac/rbacStore.js";
 import { formatSessionCookie } from "../auth/tokens.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
+import logger from "../utils/logger.js";
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_RESET_ATTEMPTS = 5;
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
 const GENERIC_RECOVERY_MESSAGE =
   "If an active account exists for that email address, a 6-digit recovery code and reset link have been sent.";
-
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 const forgotPasswordLimiter = createBoundedLimiter({
   windowMs: LOGIN_WINDOW_MS,
@@ -54,11 +54,11 @@ const router = Router();
 router.post(
   "/forgot-password",
   forgotPasswordLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
 
     if (!isMailerConfigured()) {
-      console.warn("Password recovery skipped: email provider is not configured.");
+      logger.warn("Password recovery skipped: email provider is not configured.");
       res.status(503).json({
         error: "Password recovery email service is temporarily unavailable.",
       });
@@ -112,9 +112,9 @@ router.post(
           targetLabel: admin.email,
         });
       } catch (err) {
-        console.error(
-          "Password reset email delivery failed:",
-          err instanceof Error ? err.message : "unknown",
+        logger.error(
+          { reason: err instanceof Error ? err.message : "unknown" },
+          "Password reset email delivery failed",
         );
       }
     }
@@ -126,7 +126,7 @@ router.post(
 router.post(
   "/reset-password",
   resetPasswordLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     const code = typeof req.body?.code === "string" ? req.body.code.trim() : "";
@@ -179,7 +179,7 @@ router.post(
 
 router.post(
   "/accept-invite",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const token = typeof req.body?.token === "string" ? req.body.token.trim() : "";
     const newPassword = typeof req.body?.newPassword === "string" ? req.body.newPassword : "";
     const confirmPassword =

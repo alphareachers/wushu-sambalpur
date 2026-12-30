@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { submitTestimonial } from "../../../../services/testimonialsService";
 import { PrivacyTermsModal } from "../../../../shared/components/modals/PrivacyTermsModal";
+import { notify } from "../../../../shared/notifications/notify";
 import {
   validateTestimonialFields,
   type TestimonialFieldName,
@@ -37,15 +38,24 @@ export function ShareTestimonialForm() {
     });
     setSubmitting(true);
     try {
+      const hasClientErrors = Object.keys(fieldErrors).length > 0;
       const result = await submitTestimonial(payload);
       if (!result.ok) {
         setError(result.message);
         setSubmitted("");
+        if (hasClientErrors) {
+          notify.warning(result.message);
+        } else {
+          notify.error(result.message);
+        }
         return;
       }
 
       setError("");
       setSubmitted(result.message);
+      notify.success(
+        result.message || "Thank you! Your testimonial has been submitted for approval.",
+      );
       setAuthor("");
       setRole("");
       setTag(TESTIMONIAL_CATEGORIES[0]);

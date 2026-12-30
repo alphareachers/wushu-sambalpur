@@ -38,9 +38,16 @@ export function GalleryPage({ view }: { view?: string }) {
     ]),
   ];
 
-  const items = records.filter(
-    (item) =>
-      (!view || (view === "albums" && !!item.eventId) || item.type === view) &&
+  const items = records.filter((item) => {
+    const hasPhoto = item.media?.some((m) => m.kind === "photo") ?? false;
+    const hasVideo = item.media?.some((m) => m.kind === "video") ?? false;
+    const matchesView =
+      !view ||
+      (view === "albums" && Boolean(item.eventId)) ||
+      (view === "photos" && (item.type === "photos" || hasPhoto)) ||
+      (view === "videos" && (item.type === "videos" || hasVideo));
+    return (
+      matchesView &&
       (!category || activityType(item, "gallery", events) === category) &&
       matchesSearchQuery(search, [
         item.title,
@@ -52,8 +59,9 @@ export function GalleryPage({ view }: { view?: string }) {
         activityType(item, "gallery", events),
         linkedEvent(item, events)?.title,
         ...(item.media ?? []).map((asset) => asset.alt),
-      ]),
-  );
+      ])
+    );
+  });
 
   return (
     <>

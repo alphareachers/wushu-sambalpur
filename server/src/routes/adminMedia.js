@@ -5,18 +5,25 @@ import {
   getCloudinaryConfig,
   isCloudinaryConfigured,
   validateUploadMetadata,
-} from "../auth/cloudinary.js";
+} from "../services/cloudinaryService.js";
 import { denyIfMustChangePassword, hasPermission, requireAuth } from "../auth/permissions.js";
 import { SECTION_PERMISSIONS } from "../content/validators.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = Router();
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 function canSignMediaUpload(user, section, resourceType) {
+  const sectionRules = SECTION_PERMISSIONS[section];
   if (resourceType === "video") {
+    if (section === "news" || section === "events") {
+      return (
+        hasPermission(user, "gallery.upload_videos") ||
+        Boolean(sectionRules?.create && hasPermission(user, sectionRules.create)) ||
+        Boolean(sectionRules?.edit && hasPermission(user, sectionRules.edit))
+      );
+    }
     return hasPermission(user, "gallery.upload_videos");
   }
-  const sectionRules = SECTION_PERMISSIONS[section];
   if (sectionRules) {
     if (sectionRules.create && hasPermission(user, sectionRules.create)) return true;
     if (sectionRules.edit && hasPermission(user, sectionRules.edit)) return true;
@@ -28,7 +35,7 @@ router.use(requireAuth);
 
 router.get(
   "/status",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (denyIfMustChangePassword(req, res, "media.status")) return;
     const { folderPrefix } = getCloudinaryConfig();
     res.json({
@@ -40,7 +47,7 @@ router.get(
 
 router.post(
   "/sign",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     if (denyIfMustChangePassword(req, res, "media.sign")) return;
 
     const section = typeof req.body?.section === "string" ? req.body.section.trim() : "gallery";
@@ -53,18 +60,26 @@ router.post(
     }
 
     if (!canSignMediaUpload(req.user, section, resourceType)) {
+      const missingPermission =
+        resourceType === "video"
+          ? section === "news" || section === "events"
+            ? `${section}.edit`
+            : "gallery.upload_videos"
+          : "gallery.upload_images";
       await recordAuditEvent({
         actor: req.user,
         action: "auth.permission_denied",
         targetType: "security",
-        targetId: resourceType === "video" ? "gallery.upload_videos" : "gallery.upload_images",
+        targetId: missingPermission,
         targetLabel: `media:${section}:${resourceType}`,
         metadata: { method: req.method, path: req.originalUrl, roleName: req.user.roleName },
       });
       res.status(403).json({
         error:
           resourceType === "video"
-            ? "Permission 'gallery.upload_videos' is required to upload videos."
+            ? section === "news" || section === "events"
+              ? `You do not have permission to upload videos for ${section}.`
+              : "Permission 'gallery.upload_videos' is required to upload videos."
             : "You do not have permission to upload images for this section.",
       });
       return;

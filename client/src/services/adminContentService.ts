@@ -1,5 +1,5 @@
-import { env } from "../config/env";
 import type { AdminSectionKey, NoticeDisplayMode } from "../types";
+import { apiRequest } from "./apiClient";
 import { invalidatePublicSectionCache } from "./contentApiClient";
 
 export type AdminRecordEnvelope<T = Record<string, unknown>> = T & {
@@ -14,180 +14,123 @@ type ApiItemResult<T> =
 
 type ApiDeleteResult = { ok: true } | { ok: false; message: string };
 
-const CSRF_HEADERS = { "X-Requested-With": "fetch" } as const;
+type MutationResponse = {
+  item: AdminRecordEnvelope;
+  savedAsDraft?: boolean;
+  message?: string;
+};
 
-async function readErrorMessage(response: Response, fallback: string): Promise<string> {
-  const body = (await response.json().catch(() => ({}))) as { error?: string };
-  return body.error || fallback;
+async function mutateAdminRecord(
+  section: AdminSectionKey,
+  path: string,
+  method: "POST" | "PUT" | "PATCH",
+  body: Record<string, unknown>,
+  fallbackError: string,
+  networkError: string,
+): Promise<ApiItemResult<Record<string, unknown>>> {
+  const res = await apiRequest<MutationResponse>(path, { method, body });
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: res.networkError ? networkError : res.error || fallbackError,
+    };
+  }
+  invalidatePublicSectionCache(section);
+  return {
+    ok: true,
+    item: res.data.item,
+    savedAsDraft: Boolean(res.data.savedAsDraft),
+    message: res.data.message,
+  };
 }
 
 export async function listAdminSection(
   section: AdminSectionKey,
 ): Promise<{ ok: true; items: AdminRecordEnvelope[] } | { ok: false; message: string }> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
-      headers: CSRF_HEADERS,
-      credentials: "include",
-    });
-    if (!response.ok) {
-      return { ok: false, message: await readErrorMessage(response, "Unable to load records.") };
-    }
-    const body = (await response.json()) as { items?: AdminRecordEnvelope[] };
-    return { ok: true, items: Array.isArray(body.items) ? body.items : [] };
-  } catch {
-    return { ok: false, message: "Backend server unreachable. Check port 4000 and try again." };
+  const res = await apiRequest<{ items?: AdminRecordEnvelope[] }>(`/admin/content/${section}`);
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: res.networkError
+        ? "Backend server unreachable. Check port 4000 and try again."
+        : res.error || "Unable to load records.",
+    };
   }
+  return { ok: true, items: Array.isArray(res.data.items) ? res.data.items : [] };
 }
 
-export async function createAdminRecord(
+export function createAdminRecord(
   section: AdminSectionKey,
   payload: Record<string, unknown>,
 ): Promise<ApiItemResult<Record<string, unknown>>> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      return { ok: false, message: await readErrorMessage(response, "Unable to save record.") };
-    }
-    const body = (await response.json()) as {
-      item: AdminRecordEnvelope;
-      savedAsDraft?: boolean;
-      message?: string;
-    };
-    invalidatePublicSectionCache(section);
-    return {
-      ok: true,
-      item: body.item,
-      savedAsDraft: Boolean(body.savedAsDraft),
-      message: body.message,
-    };
-  } catch {
-    return { ok: false, message: "Backend server unreachable while saving record." };
-  }
+  return mutateAdminRecord(
+    section,
+    `/admin/content/${section}`,
+    "POST",
+    payload,
+    "Unable to save record.",
+    "Backend server unreachable while saving record.",
+  );
 }
 
-export async function updateAdminRecord(
+export function updateAdminRecord(
   section: AdminSectionKey,
   id: string,
   payload: Record<string, unknown>,
 ): Promise<ApiItemResult<Record<string, unknown>>> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
-    if (!response.ok) {
-      return { ok: false, message: await readErrorMessage(response, "Unable to update record.") };
-    }
-    const body = (await response.json()) as {
-      item: AdminRecordEnvelope;
-      savedAsDraft?: boolean;
-      message?: string;
-    };
-    invalidatePublicSectionCache(section);
-    return {
-      ok: true,
-      item: body.item,
-      savedAsDraft: Boolean(body.savedAsDraft),
-      message: body.message,
-    };
-  } catch {
-    return { ok: false, message: "Backend server unreachable while updating record." };
-  }
+  return mutateAdminRecord(
+    section,
+    `/admin/content/${section}/${id}`,
+    "PUT",
+    payload,
+    "Unable to update record.",
+    "Backend server unreachable while updating record.",
+  );
 }
 
-export async function setAdminRecordVisibility(
+export function setAdminRecordVisibility(
   section: AdminSectionKey,
   id: string,
   hidden: boolean,
 ): Promise<ApiItemResult<Record<string, unknown>>> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}/visibility`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
-      credentials: "include",
-      body: JSON.stringify({ hidden }),
-    });
-    if (!response.ok) {
-      return {
-        ok: false,
-        message: await readErrorMessage(response, "Unable to change record visibility."),
-      };
-    }
-    const body = (await response.json()) as {
-      item: AdminRecordEnvelope;
-      savedAsDraft?: boolean;
-      message?: string;
-    };
-    invalidatePublicSectionCache(section);
-    return {
-      ok: true,
-      item: body.item,
-      savedAsDraft: Boolean(body.savedAsDraft),
-      message: body.message,
-    };
-  } catch {
-    return { ok: false, message: "Backend server unreachable while updating visibility." };
-  }
+  return mutateAdminRecord(
+    section,
+    `/admin/content/${section}/${id}/visibility`,
+    "PATCH",
+    { hidden },
+    "Unable to change record visibility.",
+    "Backend server unreachable while updating visibility.",
+  );
 }
 
-export async function setAdminRecordNoticeDisplay(
+export function setAdminRecordNoticeDisplay(
   section: "news" | "events",
   id: string,
   noticeDisplay: NoticeDisplayMode,
 ): Promise<ApiItemResult<Record<string, unknown>>> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}/notice`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", ...CSRF_HEADERS },
-      credentials: "include",
-      body: JSON.stringify({ noticeDisplay }),
-    });
-    if (!response.ok) {
-      return {
-        ok: false,
-        message: await readErrorMessage(response, "Unable to update notice display."),
-      };
-    }
-    const body = (await response.json()) as {
-      item: AdminRecordEnvelope;
-      savedAsDraft?: boolean;
-      message?: string;
-    };
-    invalidatePublicSectionCache(section);
-    return {
-      ok: true,
-      item: body.item,
-      savedAsDraft: Boolean(body.savedAsDraft),
-      message: body.message,
-    };
-  } catch {
-    return { ok: false, message: "Backend server unreachable while updating notice display." };
-  }
+  return mutateAdminRecord(
+    section,
+    `/admin/content/${section}/${id}/notice`,
+    "PATCH",
+    { noticeDisplay },
+    "Unable to update notice display.",
+    "Backend server unreachable while updating notice display.",
+  );
 }
 
 export async function deleteAdminRecord(
   section: AdminSectionKey,
   id: string,
 ): Promise<ApiDeleteResult> {
-  try {
-    const response = await fetch(`${env.apiBaseUrl}/admin/content/${section}/${id}`, {
-      method: "DELETE",
-      headers: CSRF_HEADERS,
-      credentials: "include",
-    });
-    if (!response.ok) {
-      return { ok: false, message: await readErrorMessage(response, "Unable to delete record.") };
-    }
-    invalidatePublicSectionCache(section);
-    return { ok: true };
-  } catch {
-    return { ok: false, message: "Backend server unreachable while deleting record." };
+  const res = await apiRequest<unknown>(`/admin/content/${section}/${id}`, { method: "DELETE" });
+  if (!res.ok) {
+    return {
+      ok: false,
+      message: res.networkError
+        ? "Backend server unreachable while deleting record."
+        : res.error || "Unable to delete record.",
+    };
   }
+  invalidatePublicSectionCache(section);
+  return { ok: true };
 }

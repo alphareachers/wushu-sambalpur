@@ -7,9 +7,9 @@ import {
   submitPendingTestimonial,
   validateVisitorTestimonialBody,
 } from "../content/testimonialStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const router = Router();
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 const testimonialLimiter = createBoundedLimiter({
   windowMs: 15 * 60 * 1000,
@@ -23,7 +23,7 @@ export function clearTestimonialRateLimitForTests() {
 
 router.get(
   "/settings",
-  wrap(async (_req, res) => {
+  asyncHandler(async (_req, res) => {
     const settings = await getPublicSiteSettings();
     res.json({ settings });
   }),
@@ -32,7 +32,7 @@ router.get(
 router.post(
   "/testimonials",
   testimonialLimiter.middleware,
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const validated = validateVisitorTestimonialBody(req.body ?? {});
     if (!validated.ok) {
       res.status(400).json({ error: validated.error });
@@ -59,7 +59,7 @@ router.post(
 
 router.get(
   "/:section",
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const items = await listPublicSection(req.params.section);
     if (!items) {
       res.status(404).json({ error: "Content section not found." });

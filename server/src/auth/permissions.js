@@ -1,7 +1,7 @@
 import { getAuthSecret } from "../config/env.js";
 import { recordAuditEvent } from "./auditLogger.js";
 import { ALL_PERMISSION_IDS } from "./permissionRegistry.js";
-import { getResolvedAdminById } from "./rbacStore.js";
+import { getResolvedAdminById } from "../services/rbac/rbacStore.js";
 import {
   formatSessionCookie,
   isSessionRevoked,

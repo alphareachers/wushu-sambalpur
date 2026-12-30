@@ -1,8 +1,8 @@
-import { env } from "../config/env";
 import { enquiryLimits } from "../config/siteSettings";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import { validateEnquiryPayload } from "../shared/utils/security";
 import type { EnquiryPayload } from "../shared/utils/security";
+import { apiRequest } from "./apiClient";
 
 export type EnquiryResult = {
   ok: boolean;
@@ -36,41 +36,33 @@ export async function submitEnquiry(
     return { ok: false, message: "Please wait a few seconds before sending another enquiry." };
   }
 
-  try {
-    const signal =
-      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-        ? AbortSignal.timeout(6000)
-        : undefined;
-    const response = await fetch(`${env.apiBaseUrl}/enquiries`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal,
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      ok?: boolean;
-      message?: string;
-      error?: string;
-    };
+  const res = await apiRequest<{ ok?: boolean; message?: string }>("/enquiries", {
+    method: "POST",
+    csrf: false,
+    timeoutMs: 6000,
+    body: payload,
+  });
 
-    if (!response.ok || !body.ok) {
-      return {
-        ok: false,
-        message: body.error || "Unable to send your enquiry right now. Please try again later.",
-      };
-    }
-
-    lastSubmittedAt = now;
-    return {
-      ok: true,
-      message:
-        body.message || "Thank you! Your enquiry has been sent to the district administration.",
-    };
-  } catch {
+  if (!res.ok) {
     return {
       ok: false,
-      message:
-        "Unable to reach the enquiry server right now. Please ensure the backend server is running or contact our office directly.",
+      message: res.networkError
+        ? "Unable to reach the enquiry server right now. Please ensure the backend server is running or contact our office directly."
+        : res.error || "Unable to send your enquiry right now. Please try again later.",
     };
   }
+
+  if (!res.data.ok) {
+    return {
+      ok: false,
+      message: "Unable to send your enquiry right now. Please try again later.",
+    };
+  }
+
+  lastSubmittedAt = now;
+  return {
+    ok: true,
+    message:
+      res.data.message || "Thank you! Your enquiry has been sent to the district administration.",
+  };
 }

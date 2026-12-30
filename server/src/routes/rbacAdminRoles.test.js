@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
-import { setMailerTransportForTests } from "../auth/mailer.js";
+import { setMailerTransportForTests } from "../emails/mailer.js";
 import { hashPassword } from "../auth/passwords.js";
 import { ALL_PERMISSION_IDS } from "../auth/permissionRegistry.js";
 import { registerMongoTestHooks } from "../test/mongoTestServer.js";

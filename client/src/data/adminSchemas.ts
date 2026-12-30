@@ -1,217 +1,42 @@
-import { activityTypes, categories } from "../shared/constants/categories";
-import type { AdminSectionSchema } from "../types";
+import type {
+  AdminFieldLimitSpec,
+  AdminImagePreset,
+  AdminMetaPayload,
+  AdminSectionSchema,
+  AdminValidationMeta,
+} from "../types";
 
-export const adminImagePresets = [
-  { label: "Arena / Championship (arena.webp)", value: "sections/arena.webp" },
-  { label: "Conditioning Camp (camp.webp)", value: "sections/camp.webp" },
-  { label: "Training Dojo (dojo.webp)", value: "sections/dojo.webp" },
-  { label: "Judges Panel (judges.webp)", value: "sections/judges.webp" },
-  { label: "Taolu Aerial Form (taolu.webp)", value: "sections/taolu.webp" },
-  { label: "Traditional Weapon (traditional.webp)", value: "sections/traditional.webp" },
-  { label: "Group Training (training.webp)", value: "sections/training.webp" },
-  { label: "Sanda Sparring (sanda.webp)", value: "hero/sanda.webp" },
-] as const;
+let loadedMetadata: AdminMetaPayload | null = null;
 
-export const adminSectionSchemas: readonly AdminSectionSchema[] = [
-  {
-    key: "news",
-    label: "News",
-    singularLabel: "News Dispatch",
-    description:
-      "Add, edit, hide, or delete news dispatches and optional medal results (automatically updates Achievements).",
-    visitorTarget: "news",
-    viewPermission: "news.view",
-    createPermission: "news.create",
-    editPermission: "news.edit",
-    hidePermission: "news.unpublish",
-    deletePermission: "news.delete",
-    supportsMedals: true,
-    fields: [
-      { key: "title", label: "Headline", type: "text", required: true, maxLength: 180 },
-      { key: "date", label: "Publication Date", type: "date", required: true },
-      { key: "summary", label: "Summary", type: "textarea", required: true, maxLength: 400 },
-      { key: "body", label: "Full Article", type: "textarea", maxLength: 4000 },
-      { key: "image", label: "Cover Image", type: "image" },
-    ],
-  },
-  {
-    key: "events",
-    label: "Camps & Events",
-    singularLabel: "Camp / Event",
-    description: "Manage district conditioning camps, referee workshops, and tournaments.",
-    visitorTarget: "events",
-    viewPermission: "events.view",
-    createPermission: "events.create",
-    editPermission: "events.edit",
-    hidePermission: "events.unpublish",
-    deletePermission: "events.delete",
-    fields: [
-      { key: "title", label: "Title", type: "text", required: true, maxLength: 180 },
-      {
-        key: "category",
-        label: "Category",
-        type: "select",
-        required: true,
-        options: activityTypes,
-      },
-      { key: "startDate", label: "Start Date", type: "date", required: true },
-      { key: "endDate", label: "End Date (optional)", type: "date" },
-      { key: "venue", label: "Venue", type: "text", required: true, maxLength: 180 },
-      { key: "location", label: "City / Area (optional)", type: "text", maxLength: 180 },
-      { key: "registration", label: "Registration Open", type: "checkbox" },
-      { key: "summary", label: "Summary", type: "textarea", required: true, maxLength: 400 },
-      { key: "body", label: "Details", type: "textarea", maxLength: 4000 },
-      { key: "image", label: "Banner Image", type: "image" },
-    ],
-  },
-  {
-    key: "gallery",
-    label: "Gallery",
-    singularLabel: "Gallery Album",
-    description: "Publish photo albums or highlight video clips across Camps, Workshops & Meets.",
-    visitorTarget: "gallery",
-    viewPermission: "gallery.view",
-    createPermission: "gallery.upload_images",
-    editPermission: "gallery.edit",
-    hidePermission: "gallery.edit",
-    deletePermission: "gallery.delete",
-    fields: [
-      { key: "title", label: "Album Title", type: "text", required: true, maxLength: 180 },
-      {
-        key: "category",
-        label: "Category",
-        type: "select",
-        required: true,
-        options: activityTypes,
-      },
-      {
-        key: "type",
-        label: "Media Type",
-        type: "select",
-        required: true,
-        options: ["photos", "videos"],
-      },
-      { key: "date", label: "Date", type: "date", required: true },
-      { key: "summary", label: "Summary", type: "textarea", required: true, maxLength: 400 },
-      { key: "image", label: "Thumbnail Image", type: "image" },
-      {
-        key: "mediaUrl",
-        label: "Media Asset URL (Photo or MP4 Video)",
-        type: "mediaItem",
-        placeholder: "https://... or sections/camp.webp",
-      },
-    ],
-  },
-  {
-    key: "dojos",
-    label: "Explore Dojos",
-    singularLabel: "Dojo Centre",
-    description: "Add or update Sambalpur affiliated training centres, coaches, and timings.",
-    visitorTarget: "dojos",
-    viewPermission: "dojos.view",
-    createPermission: "dojos.create",
-    editPermission: "dojos.edit",
-    hidePermission: "dojos.edit",
-    deletePermission: "dojos.delete",
-    fields: [
-      { key: "title", label: "Dojo Name", type: "text", required: true, maxLength: 160 },
-      {
-        key: "locality",
-        label: "Locality",
-        type: "select",
-        required: true,
-        options: categories.dojos,
-      },
-      { key: "location", label: "Full Address", type: "text", required: true, maxLength: 240 },
-      { key: "instructor", label: "Head Instructor", type: "text", required: true, maxLength: 120 },
-      { key: "contact", label: "Contact Phone", type: "text", required: true, maxLength: 40 },
-      {
-        key: "training",
-        label: "Schedule & Disciplines",
-        type: "textarea",
-        required: true,
-        maxLength: 400,
-      },
-      { key: "image", label: "Dojo Photo", type: "image" },
-    ],
-  },
-  {
-    key: "members",
-    label: "Members",
-    singularLabel: "Association Member",
-    description: "Manage executive officials, designations, individual roles, and hierarchy tree.",
-    visitorTarget: "members",
-    viewPermission: "members.view",
-    createPermission: "members.create",
-    editPermission: "members.edit",
-    hidePermission: "members.edit",
-    deletePermission: "members.delete",
-    fields: [
-      { key: "title", label: "Full Name", type: "text", required: true, maxLength: 140 },
-      { key: "designation", label: "Designation", type: "text", required: true, maxLength: 100 },
-      { key: "reportsTo", label: "Tree Parent (Optional)", type: "reportsTo" },
-      { key: "bio", label: "Individual Role", type: "textarea", required: true, maxLength: 500 },
-      { key: "image", label: "Member Photo (Optional)", type: "image" },
-    ],
-  },
-  {
-    key: "recognitions",
-    label: "Recognitions",
-    singularLabel: "Recognition",
-    description: "Maintain state, national, and Olympic governing body affiliations.",
-    visitorTarget: "recognitions",
-    viewPermission: "recognitions.view",
-    createPermission: "recognitions.create",
-    editPermission: "recognitions.edit",
-    hidePermission: "recognitions.edit",
-    deletePermission: "recognitions.delete",
-    fields: [
-      { key: "title", label: "Organisation Name", type: "text", required: true, maxLength: 180 },
-      { key: "summary", label: "Summary", type: "textarea", required: true, maxLength: 400 },
-      { key: "body", label: "Details", type: "textarea", maxLength: 3000 },
-      {
-        key: "documentUrl",
-        label: "Reference Document URL (optional)",
-        type: "url",
-        placeholder: "https://...",
-      },
-    ],
-  },
-  {
-    key: "testimonials",
-    label: "Testimonials",
-    singularLabel: "Testimonial",
-    description:
-      "Review visitor-submitted testimonials, approve & publish them to the site, hide live ones, or delete submissions (admin editing is disabled).",
-    visitorTarget: "testimonials",
-    viewPermission: "testimonials.view",
-    createPermission: "testimonials.manage",
-    editPermission: "testimonials.manage",
-    hidePermission: "testimonials.manage",
-    deletePermission: "testimonials.manage",
-    allowCreate: false,
-    allowEdit: false,
-    fields: [
-      { key: "author", label: "Author Name", type: "text", required: true, maxLength: 120 },
-      { key: "role", label: "Author Role", type: "text", required: true, maxLength: 140 },
-      { key: "tag", label: "Category Tag", type: "text", required: true, maxLength: 60 },
-      { key: "quote", label: "Quote", type: "textarea", required: true, maxLength: 800 },
-    ],
-  },
-  {
-    key: "faqs",
-    label: "FAQs",
-    singularLabel: "FAQ",
-    description: "Add, edit, hide, or delete frequently asked questions for visitors.",
-    visitorTarget: "faqs",
-    viewPermission: "faqs.view",
-    createPermission: "faqs.manage",
-    editPermission: "faqs.manage",
-    hidePermission: "faqs.manage",
-    deletePermission: "faqs.manage",
-    fields: [
-      { key: "question", label: "Question", type: "text", required: true, maxLength: 300 },
-      { key: "answer", label: "Answer", type: "textarea", required: true, maxLength: 2000 },
-    ],
-  },
-];
+/** Stores backend-provided section schemas, field limits, and presets from `GET /api/admin/meta`. */
+export function applyAdminMetadata(payload: AdminMetaPayload): void {
+  loadedMetadata = payload;
+}
+
+/** Returns the currently hydrated backend admin metadata, or `null` before fetch. */
+export function getLoadedAdminMetadata(): AdminMetaPayload | null {
+  return loadedMetadata;
+}
+
+export function getAdminSectionSchemas(): readonly AdminSectionSchema[] {
+  return loadedMetadata?.sections ?? [];
+}
+
+export function getAdminImagePresets(): readonly AdminImagePreset[] {
+  return loadedMetadata?.imagePresets ?? [];
+}
+
+export function getAdminFieldLimits(
+  sectionKey: string,
+): Record<string, AdminFieldLimitSpec> | undefined {
+  return loadedMetadata?.fieldLimits[sectionKey];
+}
+
+export function getAdminValidationMeta(): AdminValidationMeta | null {
+  return loadedMetadata?.validation ?? null;
+}
+
+/** Clears cached admin schema metadata (used in tests and on sign-out). */
+export function resetAdminMetadataForTests(): void {
+  loadedMetadata = null;
+}

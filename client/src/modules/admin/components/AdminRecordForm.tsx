@@ -1,5 +1,4 @@
-import { useState } from "react";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import type { AdminRecordEnvelope } from "../../../services/adminContentService";
 import { getNoticeMode } from "../../../shared/utils/notices";
@@ -7,11 +6,12 @@ import type {
   AdminSectionSchema,
   GalleryMediaItem,
   MedalRecord,
-  MedalTier,
   NoticeDisplayMode,
 } from "../../../types";
 import { AdminImageField } from "./AdminImageField";
+import { AdminMedalsField } from "./AdminMedalsField";
 import { NoticeModeSelect } from "./AdminNoticeControls";
+import { buildInitialFormValues, buildRecordSubmitPayload } from "./adminFormPayload";
 import { GalleryMediaField } from "./GalleryMediaField";
 
 type ImagePreset = { readonly label: string; readonly value: string };
@@ -22,32 +22,13 @@ type AdminRecordFormProps = {
   existingRecords: AdminRecordEnvelope[];
   imagePresets: readonly ImagePreset[];
   canManageNotices?: boolean;
+  canUploadGalleryPhotos?: boolean;
+  canUploadGalleryVideos?: boolean;
   saving: boolean;
   error: string;
   onCancel: () => void;
   onSave: (payload: Record<string, unknown>) => Promise<void>;
 };
-
-function buildInitialValues(schema: AdminSectionSchema, initial?: AdminRecordEnvelope) {
-  const values: Record<string, string | boolean> = {};
-  for (const field of schema.fields) {
-    if (field.type === "checkbox") {
-      values[field.key] = Boolean(initial?.[field.key]);
-    } else if (field.type === "image") {
-      const img = initial?.image as { src?: string } | undefined;
-      values[field.key] = img?.src ?? "";
-    } else if (field.type === "mediaItem") {
-      values[field.key] = "";
-    } else if (field.type === "select") {
-      const raw = initial?.[field.key];
-      values[field.key] = typeof raw === "string" && raw ? raw : (field.options?.[0] ?? "");
-    } else {
-      const raw = initial?.[field.key];
-      values[field.key] = typeof raw === "string" ? raw : "";
-    }
-  }
-  return values;
-}
 
 export function AdminRecordForm({
   schema,
@@ -55,13 +36,15 @@ export function AdminRecordForm({
   existingRecords,
   imagePresets,
   canManageNotices,
+  canUploadGalleryPhotos = true,
+  canUploadGalleryVideos = true,
   saving,
   error,
   onCancel,
   onSave,
 }: AdminRecordFormProps) {
   const [values, setValues] = useState<Record<string, string | boolean>>(() =>
-    buildInitialValues(schema, initial),
+    buildInitialFormValues(schema, initial),
   );
   const [noticeDisplay, setNoticeDisplay] = useState<NoticeDisplayMode>(() =>
     getNoticeMode({ noticeDisplay: initial?.noticeDisplay as NoticeDisplayMode | undefined }),
@@ -77,54 +60,17 @@ export function AdminRecordForm({
     setValues((prev) => ({ ...prev, [key]: next }));
   }
 
-  function addMedalRow() {
-    setMedals((prev) => [
-      ...prev,
-      { athlete: "", medal: "Gold", tier: "State", event: "", trainingCentre: "", coach: "" },
-    ]);
-  }
-
-  function updateMedal(index: number, patch: Partial<MedalRecord>) {
-    setMedals((prev) => prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row)));
-  }
-
-  function removeMedal(index: number) {
-    setMedals((prev) => prev.filter((_, idx) => idx !== index));
-  }
-
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const payload: Record<string, unknown> = {};
-    for (const field of schema.fields) {
-      const val = values[field.key];
-      if (field.type === "image") {
-        const src = typeof val === "string" ? val.trim() : "";
-        if (src)
-          payload.image = { src, alt: String(values.title || schema.singularLabel), kind: "photo" };
-      } else if (field.type === "mediaItem") {
-        const isVideo = values.type === "videos";
-        const cleaned = mediaItems
-          .filter((item) => item.src.trim().length > 0)
-          .map((item, idx) => ({
-            id: item.id || `${initial?.id || "new"}-item-${idx + 1}`,
-            src: item.src.trim(),
-            alt: item.alt || String(values.title || schema.singularLabel),
-            kind: isVideo ? "video" : "photo",
-          }));
-        if (cleaned.length > 0) {
-          payload.media = cleaned;
-        }
-      } else {
-        payload[field.key] = val;
-      }
-    }
-    if (schema.supportsMedals) {
-      const cleanedMedals = medals.filter((m) => m.athlete.trim().length > 0);
-      if (cleanedMedals.length > 0) payload.medals = cleanedMedals;
-    }
-    if (canManageNotices && (schema.key === "news" || schema.key === "events")) {
-      payload.noticeDisplay = noticeDisplay;
-    }
+    const payload = buildRecordSubmitPayload({
+      schema,
+      initialId: initial?.id,
+      values,
+      mediaItems,
+      medals,
+      noticeDisplay,
+      canManageNotices,
+    });
     await onSave(payload);
   }
 
@@ -228,18 +174,29 @@ export function AdminRecordForm({
               );
             }
 
-            if (field.type === "image") {
+            if (field.type === "image" || field.type === "video") {
               return (
                 <AdminImageField
                   key={field.key}
                   inputId={inputId}
                   section={schema.key}
+                  resourceType={field.type}
                   label={field.label}
                   value={String(val)}
                   altFallback={String(values.title || field.label)}
+                  placeholder={field.placeholder}
                   imagePresets={imagePresets}
                   disabled={saving}
                   onChange={(next) => setValue(field.key, next)}
+                  onSuggestThumbnail={
+                    field.type === "video"
+                      ? (posterUrl) => {
+                          if (!String(values.image || "").trim()) {
+                            setValue("image", posterUrl);
+                          }
+                        }
+                      : undefined
+                  }
                 />
               );
             }
@@ -251,9 +208,10 @@ export function AdminRecordForm({
                   section={schema.key}
                   label={field.label}
                   placeholder={field.placeholder}
-                  albumType={values.type === "videos" ? "videos" : "photos"}
                   albumTitle={String(values.title || schema.singularLabel)}
                   items={mediaItems}
+                  canUploadPhotos={canUploadGalleryPhotos}
+                  canUploadVideos={canUploadGalleryVideos}
                   saving={saving}
                   onChange={setMediaItems}
                   onSuggestThumbnail={(thumbUrl) => {
@@ -285,45 +243,26 @@ export function AdminRecordForm({
           })}
 
           {schema.supportsMedals && (
-            <div className="admin-medals-box">
-              <div className="admin-medals-head">
-                <strong>Attached Medals (Optional · Updates Achievements)</strong>
-                <button type="button" className="btn outline" onClick={addMedalRow}>
-                  + Add Medal
-                </button>
-              </div>
-              {medals.map((row, idx) => (
-                <div className="admin-medal-edit-row" key={idx}>
-                  <input
-                    type="text"
-                    placeholder="Athlete name"
-                    value={row.athlete}
-                    onChange={(e) => updateMedal(idx, { athlete: e.target.value })}
-                  />
-                  <select
-                    value={row.medal}
-                    onChange={(e) =>
-                      updateMedal(idx, { medal: e.target.value as MedalRecord["medal"] })
-                    }
-                  >
-                    <option value="Gold">Gold</option>
-                    <option value="Silver">Silver</option>
-                    <option value="Bronze">Bronze</option>
-                  </select>
-                  <select
-                    value={row.tier}
-                    onChange={(e) => updateMedal(idx, { tier: e.target.value as MedalTier })}
-                  >
-                    <option value="State">State</option>
-                    <option value="National">National</option>
-                    <option value="International">International</option>
-                  </select>
-                  <button type="button" className="btn outline" onClick={() => removeMedal(idx)}>
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </div>
+            <AdminMedalsField
+              medals={medals}
+              onAdd={() =>
+                setMedals((prev) => [
+                  ...prev,
+                  {
+                    athlete: "",
+                    medal: "Gold",
+                    tier: "State",
+                    event: "",
+                    trainingCentre: "",
+                    coach: "",
+                  },
+                ])
+              }
+              onUpdate={(idx, patch) =>
+                setMedals((prev) => prev.map((row, i) => (i === idx ? { ...row, ...patch } : row)))
+              }
+              onRemove={(idx) => setMedals((prev) => prev.filter((_, i) => i !== idx))}
+            />
           )}
 
           {canManageNotices && (schema.key === "news" || schema.key === "events") && (

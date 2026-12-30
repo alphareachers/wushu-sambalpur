@@ -377,3 +377,11 @@ select option {
   margin-top: 28px;
   margin-bottom: 32px;
 }
+
+.muted {
+  font-family: var(--font-desc);
+  font-weight: 600;
+  color: var(--glass-muted);
+  font-size: 13px;
+  margin: 4px 0 0;
+}

@@ -111,13 +111,13 @@
     background 0.22s ease;
 }
 
-.primary {
+.btn.primary {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-ink);
   border: 1px solid var(--btn-primary-border);
 }
 
-.outline {
+.btn.outline {
   border: 1px solid var(--outline-border);
   color: var(--outline-ink);
   background: var(--outline-bg);

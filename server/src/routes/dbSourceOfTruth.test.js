@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { listAuditLogs } from "../auth/auditLogger.js";
-import { listAdmins, listRoles, mergeSystemRolePermissions } from "../auth/rbacStore.js";
+import { listAdmins, listRoles, mergeSystemRolePermissions } from "../services/rbac/rbacStore.js";
 import {
   isSessionRevoked,
   registerActiveSession,

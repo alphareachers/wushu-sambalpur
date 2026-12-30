@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { GalleryMediaItem } from "../../../../types";
-import { MediaImage, Slot } from "../../../../shared/components/ui/MediaHelpers";
+import { MediaImage, MediaVideo, Slot } from "../../../../shared/components/ui/MediaHelpers";
 import { gridCount } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
 
@@ -33,7 +33,8 @@ export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video:
           ))}
         </div>
       ) : (
-        !video && (
+        !video &&
+        !videos.length && (
           <div className="listing-grid album-media-grid">
             {[1, 2, 3].map((i) => (
               <Slot key={i} className="card-image" label="Photo slot" />
@@ -45,15 +46,7 @@ export function AlbumMedia({ media, video }: { media: GalleryMediaItem[]; video:
         <p className="album-empty">No media has been published for this album.</p>
       )}
       {videos.map((file) => (
-        <video key={file.id} className="video-layout" controls src={file.src} aria-label={file.alt}>
-          <track
-            default
-            kind="captions"
-            src={file.captions && isSafeUrl(file.captions) ? file.captions : undefined}
-            srcLang="en"
-            label="English"
-          />
-        </video>
+        <MediaVideo key={file.id} media={file} className="video-layout" />
       ))}
       {video && !videos.length && (
         <Slot className="video-layout" label="Video player · no video published" />

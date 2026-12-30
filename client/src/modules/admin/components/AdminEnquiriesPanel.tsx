@@ -7,6 +7,7 @@ import {
 import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { removeById, replaceById, useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { hasPermission } from "../../../shared/permissions/permissions";
+import { notify } from "../../../shared/notifications/notify";
 import type { AdminEnquiryItem, AuthUser } from "../../../types";
 
 export interface AdminEnquiriesPanelProps {
@@ -32,8 +33,11 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
     try {
       const updated = await updateAdminEnquiry(item.id, { status, notes: item.notes });
       setData((prev) => (prev ? replaceById(prev, updated) : prev));
+      notify.success(`Enquiry from "${item.senderName}" marked as ${status.replace("_", " ")}.`);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to update enquiry.");
+      const msg = err instanceof Error ? err.message : "Failed to update enquiry.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setBusyId(null);
     }
@@ -46,8 +50,11 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
     try {
       await deleteAdminEnquiry(item.id);
       setData((prev) => (prev ? removeById(prev, item.id) : prev));
+      notify.success(`Deleted enquiry from "${item.senderName}".`);
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : "Failed to delete enquiry.");
+      const msg = err instanceof Error ? err.message : "Failed to delete enquiry.";
+      setActionError(msg);
+      notify.error(msg);
     } finally {
       setBusyId(null);
     }
@@ -110,7 +117,7 @@ export default function AdminEnquiriesPanel({ user }: AdminEnquiriesPanelProps) 
                   </td>
                   <td>{item.message}</td>
                   <td>
-                    <span className="tag-chip">{item.status}</span>
+                    <span className="rbac-tag-chip">{item.status}</span>
                   </td>
                   <td className="rbac-actions-cell">
                     {canManage && (

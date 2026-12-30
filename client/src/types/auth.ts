@@ -42,6 +42,7 @@ export type AdminFieldType =
   | "select"
   | "url"
   | "image"
+  | "video"
   | "mediaItem"
   | "reportsTo"
   | "checkbox";
@@ -240,4 +241,36 @@ export interface AuthContentData {
     visitPageLabel: string;
   };
   modules: readonly AdminModuleSpec[];
+}
+
+export interface AdminImagePreset {
+  readonly label: string;
+  readonly value: string;
+}
+
+export interface AdminFieldLimitSpec {
+  type: AdminFieldType;
+  required: boolean;
+  maxLength?: number;
+  options?: readonly string[];
+}
+
+export interface AdminValidationMeta {
+  activityTypes: readonly string[];
+  dojoLocalities: readonly string[];
+  medalValues: readonly string[];
+  medalTiers: readonly string[];
+  noticeDisplayModes: readonly string[];
+  uploads: {
+    image: { maxBytes: number; allowedFormats: readonly string[] };
+    video: { maxBytes: number; allowedFormats: readonly string[] };
+  };
+}
+
+export interface AdminMetaPayload {
+  sections: readonly AdminSectionSchema[];
+  fieldLimits: Record<string, Record<string, AdminFieldLimitSpec>>;
+  permissions: readonly Permission[];
+  imagePresets: readonly AdminImagePreset[];
+  validation: AdminValidationMeta;
 }

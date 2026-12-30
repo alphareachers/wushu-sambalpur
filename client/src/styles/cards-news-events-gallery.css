@@ -152,7 +152,7 @@
   flex: 0 1 min(340px, calc((100% - var(--grid-gap)) / 2));
 }
 
-.event-grid.list-mode {
+.event-grid.is-list-mode {
   display: grid;
   grid-template-columns: 1fr;
 }
@@ -322,16 +322,12 @@
   font-weight: 700;
 }
 
-.list-mode {
-  grid-template-columns: 1fr;
-}
-
-.list-mode .event-card {
+.event-grid.is-list-mode .event-card {
   display: grid;
   grid-template-columns: minmax(180px, 28%) 1fr;
 }
 
-.list-mode .event-image {
+.event-grid.is-list-mode .event-image {
   height: 100%;
   min-height: 140px;
 }

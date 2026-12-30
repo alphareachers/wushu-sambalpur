@@ -11,18 +11,17 @@ import {
   getRoleById,
   listRoles,
   updateRoleRecord,
-} from "../auth/rbacStore.js";
+} from "../services/rbac/rbacStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
 const EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
-
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.get(
   "/",
   requireAuth,
   requirePermission("roles.view"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const items = await listRoles({ includeSuperAdmin: Boolean(req.user.isSuperAdmin) });
     res.json({ items });
   }),
@@ -32,7 +31,7 @@ router.get(
   "/:id",
   requireAuth,
   requirePermission("roles.view"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const role = await getRoleById(req.params.id);
     if (!role) {
       res.status(404).json({ error: "Role not found." });
@@ -50,7 +49,7 @@ router.post(
   "/",
   requireAuth,
   requirePermission("roles.create"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const body = req.body ?? {};
     const initialAdmin = body.initialAdmin ?? null;
     const requestedPerms = Array.isArray(body.permissions) ? body.permissions : [];
@@ -169,7 +168,7 @@ router.put(
   "/:id",
   requireAuth,
   requirePermission("roles.edit"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const existing = await getRoleById(req.params.id);
     if (!existing) {
       res.status(404).json({ error: "Role not found." });
@@ -233,7 +232,7 @@ router.delete(
   "/:id",
   requireAuth,
   requirePermission("roles.delete"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const existing = await getRoleById(req.params.id);
     if (existing && (existing.isSuperAdmin || existing.isSystemRole) && !req.user.isSuperAdmin) {
       res.status(403).json({ error: "Protected system roles cannot be deleted." });

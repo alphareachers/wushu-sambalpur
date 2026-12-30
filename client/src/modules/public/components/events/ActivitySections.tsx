@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { Cards } from "../../../../shared/components/cards/Cards";
-import { Empty } from "../../../../shared/components/ui/MediaHelpers";
+import { Empty, MediaVideo } from "../../../../shared/components/ui/MediaHelpers";
 import { routePath } from "../../../../shared/utils/routing";
 import { isSafeUrl } from "../../../../shared/utils/security";
 import type { EventItem, GalleryAlbum } from "../../../../types";
@@ -90,25 +90,12 @@ export function ActivitySections(props: ActivitySectionsProps) {
                     <h3 className="activity-event-heading">{event.title}</h3>
                     <Cards group="gallery" items={event.items} />
                     {videoClips.map(({ asset, poster }) => (
-                      <video
+                      <MediaVideo
                         key={asset.id}
+                        media={asset}
+                        poster={poster}
                         className="video-layout"
-                        controls
-                        preload="metadata"
-                        poster={poster && isSafeUrl(poster) ? poster : undefined}
-                        src={asset.src}
-                        aria-label={asset.alt}
-                      >
-                        <track
-                          default
-                          kind="captions"
-                          src={
-                            asset.captions && isSafeUrl(asset.captions) ? asset.captions : undefined
-                          }
-                          srcLang="en"
-                          label="English"
-                        />
-                      </video>
+                      />
                     ))}
                   </section>
                 );

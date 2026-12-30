@@ -1,13 +1,17 @@
-import { events } from "../data";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import { getEventStatus } from "../shared/utils/dates";
 import type { EventItem } from "../types";
 import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { resolveRecordMedia } from "./mediaService";
 
+const loadEventsFallback =
+  import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? () => import("../data/events").then((m) => m.events)
+    : undefined;
+
 export async function getEvents(): Promise<EventItem[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  const items = await fetchPublicSectionWithFallback("events", events);
+  const items = await fetchPublicSectionWithFallback("events", loadEventsFallback);
   return items.map((item) => ({
     ...resolveRecordMedia(item),
     status: getEventStatus(item),

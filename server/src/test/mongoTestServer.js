@@ -3,7 +3,7 @@ import { after, before, beforeEach } from "node:test";
 import { fileURLToPath } from "node:url";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
-import { resetRbacBootstrapForTests } from "../auth/rbacStore.js";
+import { resetRbacBootstrapForTests } from "../services/rbac/rbacStore.js";
 import { invalidateSiteSettingsCache } from "../content/siteSettingsStore.js";
 import { resetStoreCacheForTests } from "../content/store.js";
 

@@ -11,6 +11,7 @@ import { AsyncStatus } from "../../../shared/components/ui/AsyncStatus";
 import { Icon } from "../../../shared/components/ui/Icon";
 import { useAsyncData } from "../../../shared/hooks/useAsyncData";
 import { useIdleLogout } from "../../../shared/hooks/useIdleLogout";
+import { notify } from "../../../shared/notifications/notify";
 import { hasPermission } from "../../../shared/permissions/permissions";
 import { nextFilterSearchParams, routePath } from "../../../shared/utils/routing";
 import type { AdminPanelKey } from "../../../types";
@@ -44,20 +45,20 @@ export function AdminDashboardPage() {
   const navigate = useNavigate();
   const outletCtx = useOutletContext<LayoutOutletContext>();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const { data, loading, error, retry } = useAsyncData(
     async () => {
-      const [content, user, sectionConfig] = await Promise.all([
-        getAuthContent(),
-        getCurrentUser(),
-        getAdminSectionConfig(),
-      ]);
+      const [content, user] = await Promise.all([getAuthContent(), getCurrentUser()]);
+      if (!user || user.mustChangePassword) {
+        return { content, user, sectionConfig: null, overview: null };
+      }
       const canOverview =
-        user &&
-        !user.mustChangePassword &&
-        (hasPermission(user, "dashboard.view") || hasPermission(user, "audit.view"));
-      const overview = canOverview ? await getAdminOverview() : null;
+        hasPermission(user, "dashboard.view") || hasPermission(user, "audit.view");
+      const [sectionConfig, overview] = await Promise.all([
+        getAdminSectionConfig(),
+        canOverview ? getAdminOverview() : Promise.resolve(null),
+      ]);
       return { content, user, sectionConfig, overview };
     },
     [],
@@ -69,11 +70,17 @@ export function AdminDashboardPage() {
     onActivityPing: async () => {
       const liveUser = await getCurrentUser();
       if (!liveUser) {
+        notify.warning("Your session has expired. Please log in again.", {
+          id: "session-expired",
+        });
         navigate(`${routePath("login")}?expired=1`);
       }
     },
     onTimeout: async () => {
       await logoutUser();
+      notify.warning("Your session has expired. Please log in again.", {
+        id: "session-expired",
+      });
       navigate(`${routePath("login")}?expired=1`);
     },
   });
@@ -86,6 +93,7 @@ export function AdminDashboardPage() {
 
   async function handleSignOut() {
     await logoutUser();
+    notify.success("You have been logged out successfully.");
     navigate(routePath("login"));
   }
 
@@ -117,7 +125,9 @@ export function AdminDashboardPage() {
           <div className="admin-header-identity">
             <div className="admin-header-title-row">
               <h2>{user.name}</h2>
-              <span className="pill-badge">{user.roleName || content.adminWorkspace.eyebrow}</span>
+              <span className="rbac-pill-badge">
+                {user.roleName || content.adminWorkspace.eyebrow}
+              </span>
             </div>
             <p className="contact-subtitle">{user.email}</p>
           </div>
@@ -147,7 +157,7 @@ export function AdminDashboardPage() {
     );
   }
 
-  const permittedSchemas = sectionConfig.schemas.filter((schema) =>
+  const permittedSchemas = (sectionConfig?.schemas ?? []).filter((schema) =>
     hasPermission(user, schema.viewPermission),
   );
   const permittedPanels = RBAC_PANELS.filter(
@@ -161,12 +171,20 @@ export function AdminDashboardPage() {
     ? (permittedPanels.find((p) => p.key === requestedPanel)?.key ?? null)
     : null;
 
+  function collapseOnMobile() {
+    if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 900px)").matches) {
+      setSidebarCollapsed(true);
+    }
+  }
+
   function selectSection(key: string | null) {
     setSearchParams((prev) => nextFilterSearchParams(prev, { section: key, panel: null }));
+    collapseOnMobile();
   }
 
   function selectPanel(key: AdminPanelKey | null) {
     setSearchParams((prev) => nextFilterSearchParams(prev, { section: null, panel: key }));
+    collapseOnMobile();
   }
 
   return (
@@ -175,8 +193,10 @@ export function AdminDashboardPage() {
         <div className="admin-header-identity">
           <div className="admin-header-title-row">
             <h2>{user.name}</h2>
-            <span className="pill-badge">{user.roleName || content.adminWorkspace.eyebrow}</span>
-            <span className="pill-badge">Auto-logout: 30m idle</span>
+            <span className="rbac-pill-badge">
+              {user.roleName || content.adminWorkspace.eyebrow}
+            </span>
+            <span className="rbac-pill-badge">Auto-logout: 30m idle</span>
           </div>
           <p className="contact-subtitle">{user.email}</p>
         </div>
@@ -270,7 +290,7 @@ export function AdminDashboardPage() {
             <AdminSectionManager
               user={user}
               schema={activeSchema}
-              imagePresets={sectionConfig.imagePresets}
+              imagePresets={sectionConfig?.imagePresets ?? []}
             />
           ) : activePanel === "profile" ? (
             <ProfileSettingsPanel user={user} onUserUpdated={() => void refreshSessionState()} />

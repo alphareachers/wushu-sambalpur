@@ -8,7 +8,12 @@ import {
 import { getDojoById, getDojos } from "../services/dojosService";
 import { getEventById, getEvents, getUpcomingEvents } from "../services/eventsService";
 import { getGalleryAlbumById, getGalleryAlbums } from "../services/galleryService";
-import { getImageUrl, getPageMedia, getSiteImages } from "../services/mediaService";
+import {
+  getImageUrl,
+  getPageMedia,
+  getSiteImages,
+  resolveRecordMedia,
+} from "../services/mediaService";
 import { getMemberById, getMembers } from "../services/membersService";
 import { getNews, getNewsById, getNewsSorted } from "../services/newsService";
 import { getRecognitionById, getRecognitions } from "../services/recognitionsService";
@@ -167,5 +172,20 @@ describe("async content services", () => {
         "home",
       ),
     ).toBe(false);
+  });
+
+  it("resolves optional video media URLs alongside cover images on records", () => {
+    const resolved = resolveRecordMedia({
+      image: { src: "sections/arena.webp", alt: "Arena", kind: "photo" },
+      video: {
+        src: "https://res.cloudinary.com/demo/video/upload/v1/highlight.mp4",
+        alt: "Highlight clip",
+        kind: "video",
+      },
+    });
+    expect(resolved.image?.src).toBe("/images/sections/arena.webp");
+    expect(resolved.video?.src).toBe(
+      "https://res.cloudinary.com/demo/video/upload/v1/highlight.mp4",
+    );
   });
 });

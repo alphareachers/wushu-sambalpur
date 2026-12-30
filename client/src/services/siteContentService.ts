@@ -1,23 +1,16 @@
-import { env } from "../config/env";
 import { sponsorSettings, tickerSettings } from "../config/siteSettings";
-import {
-  aboutPageContent,
-  associationPathway,
-  associationPillars,
-  associationPrograms,
-  associationTimeline,
-  associationVisionMission,
-  enquiryTopics,
-  faqs,
-  homeContent,
-  privacyContent,
-  siteContact,
-  sponsorsData,
-  testimonials,
-  wushuDisciplines,
-  wushuIndiaOdisha,
-  wushuOriginTimeline,
-} from "../data";
+import { associationPathway } from "../data/about/pathway";
+import { associationPillars } from "../data/about/pillars";
+import { associationPrograms } from "../data/about/programmes";
+import { associationTimeline } from "../data/about/timeline";
+import { associationVisionMission } from "../data/about/visionMission";
+import { aboutPageContent } from "../data/aboutContent";
+import { enquiryTopics } from "../data/enquiryTopics";
+import { homeContent } from "../data/homeContent";
+import { privacyContent } from "../data/privacyContent";
+import { siteContact } from "../data/siteContact";
+import { sponsorsData } from "../data/sponsors";
+import { wushuDisciplines, wushuIndiaOdisha, wushuOriginTimeline } from "../data/wushu";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import type {
   AboutContentData,
@@ -34,6 +27,7 @@ import type {
   WushuContentData,
 } from "../types";
 import { getAchievementById } from "./achievementsService";
+import { apiRequest } from "./apiClient";
 import { fetchPublicSectionWithFallback } from "./contentApiClient";
 import { getDojoById } from "./dojosService";
 import { getEventById } from "./eventsService";
@@ -71,14 +65,19 @@ export async function getAboutContent(): Promise<AboutContentData> {
     timeline: associationTimeline,
     programs: associationPrograms,
     pathway: associationPathway,
-    testimonials,
-    faqs,
+    testimonials: [],
+    faqs: [],
   };
 }
 
+const loadFaqsFallback =
+  import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? () => import("../data/about/faqs").then((m) => m.faqs)
+    : undefined;
+
 export async function getFaqs(): Promise<Faq[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return fetchPublicSectionWithFallback("faqs", faqs);
+  return fetchPublicSectionWithFallback("faqs", loadFaqsFallback);
 }
 
 export async function getWushuContent(): Promise<WushuContentData> {
@@ -147,51 +146,46 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettingsData> {
     };
   }
 
-  try {
-    const signal =
-      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-        ? AbortSignal.timeout(4500)
-        : undefined;
-    const response = await fetch(`${env.apiBaseUrl}/content/settings`, { signal });
-    if (!response.ok) return fallback;
-    const body = (await response.json()) as { settings?: Partial<PublicSiteSettingsData> };
-    const merged: PublicSiteSettingsData = {
-      tickerEnabled:
-        typeof body.settings?.tickerEnabled === "boolean"
-          ? body.settings.tickerEnabled
-          : fallback.tickerEnabled,
-      tickerLabel:
-        typeof body.settings?.tickerLabel === "string" && body.settings.tickerLabel.trim()
-          ? body.settings.tickerLabel.trim()
-          : fallback.tickerLabel,
-      sponsorBarEnabled:
-        typeof body.settings?.sponsorBarEnabled === "boolean"
-          ? body.settings.sponsorBarEnabled
-          : fallback.sponsorBarEnabled,
-      sponsorPages: Array.isArray(body.settings?.sponsorPages)
-        ? body.settings.sponsorPages.filter((p): p is string => typeof p === "string")
-        : fallback.sponsorPages,
-      contactPhone:
-        typeof body.settings?.contactPhone === "string"
-          ? body.settings.contactPhone
-          : fallback.contactPhone,
-      contactEmail:
-        typeof body.settings?.contactEmail === "string"
-          ? body.settings.contactEmail
-          : fallback.contactEmail,
-      officeAddress:
-        typeof body.settings?.officeAddress === "string"
-          ? body.settings.officeAddress
-          : fallback.officeAddress,
-    };
-    publicSettingsCache = {
-      data: { ...merged, sponsorPages: [...merged.sponsorPages] },
-      expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS,
-    };
-    return merged;
-  } catch {
-    return fallback;
-  }
+  const res = await apiRequest<{ settings?: Partial<PublicSiteSettingsData> }>(
+    "/content/settings",
+    { csrf: false, timeoutMs: 4500 },
+  );
+  if (!res.ok) return fallback;
+  const body = res.data;
+  const merged: PublicSiteSettingsData = {
+    tickerEnabled:
+      typeof body.settings?.tickerEnabled === "boolean"
+        ? body.settings.tickerEnabled
+        : fallback.tickerEnabled,
+    tickerLabel:
+      typeof body.settings?.tickerLabel === "string" && body.settings.tickerLabel.trim()
+        ? body.settings.tickerLabel.trim()
+        : fallback.tickerLabel,
+    sponsorBarEnabled:
+      typeof body.settings?.sponsorBarEnabled === "boolean"
+        ? body.settings.sponsorBarEnabled
+        : fallback.sponsorBarEnabled,
+    sponsorPages: Array.isArray(body.settings?.sponsorPages)
+      ? body.settings.sponsorPages.filter((p): p is string => typeof p === "string")
+      : fallback.sponsorPages,
+    contactPhone:
+      typeof body.settings?.contactPhone === "string"
+        ? body.settings.contactPhone
+        : fallback.contactPhone,
+    contactEmail:
+      typeof body.settings?.contactEmail === "string"
+        ? body.settings.contactEmail
+        : fallback.contactEmail,
+    officeAddress:
+      typeof body.settings?.officeAddress === "string"
+        ? body.settings.officeAddress
+        : fallback.officeAddress,
+  };
+  publicSettingsCache = {
+    data: { ...merged, sponsorPages: [...merged.sponsorPages] },
+    expiresAt: Date.now() + SETTINGS_CACHE_TTL_MS,
+  };
+  return merged;
 }
 
 export async function getSponsors(): Promise<SponsorData> {

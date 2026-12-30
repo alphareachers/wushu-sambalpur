@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createApp } from "../app.js";
 import { hashPassword } from "../auth/passwords.js";
-import { createAdminAccount, createRoleRecord } from "../auth/rbacStore.js";
+import { createAdminAccount, createRoleRecord } from "../services/rbac/rbacStore.js";
 import { clearEnquiryRateLimitForTests } from "./enquiries.js";
 import { registerMongoTestHooks } from "../test/mongoTestServer.js";
 

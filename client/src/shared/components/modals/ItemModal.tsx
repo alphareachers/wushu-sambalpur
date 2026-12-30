@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { ContentArea, ContentRecord } from "../../../types";
 import { formatRecordDate } from "../../utils/dates";
+import { isSafeUrl } from "../../utils/security";
 import { OutlineIcon } from "../ui/Icon";
-import { MediaImage } from "../ui/MediaHelpers";
+import { MediaImage, MediaVideo } from "../ui/MediaHelpers";
 import { RecordFields } from "../ui/RecordFields";
 
 export function ItemModal({
@@ -51,6 +52,9 @@ export function ItemModal({
   const summary = item && "summary" in item ? item.summary : undefined;
   const body = item && "body" in item ? item.body : undefined;
   const medals = item && "medals" in item ? item.medals : undefined;
+  const video = item && "video" in item ? item.video : undefined;
+  const safeVideo = Boolean(video && isSafeUrl(video.src));
+  const posterUrl = item?.image?.src && isSafeUrl(item.image.src) ? item.image.src : undefined;
 
   return (
     <dialog
@@ -81,11 +85,15 @@ export function ItemModal({
             </button>
           </div>
 
-          {item.image && (
+          {(safeVideo && video) || item.image ? (
             <div className="item-modal-media">
-              <MediaImage media={item.image} className="item-modal-image" />
+              {safeVideo && video ? (
+                <MediaVideo media={video} poster={posterUrl} className="item-modal-video" />
+              ) : (
+                item.image && <MediaImage media={item.image} className="item-modal-image" />
+              )}
             </div>
-          )}
+          ) : null}
 
           <div className="item-modal-body">
             <h3 id="modal-item-title">{item.title}</h3>

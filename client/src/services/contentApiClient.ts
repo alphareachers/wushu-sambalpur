@@ -1,4 +1,4 @@
-import { env } from "../config/env";
+import { apiRequest } from "./apiClient";
 
 const CLIENT_CACHE_TTL_MS = 30 * 1000;
 const FETCH_TIMEOUT_MS = 4500;
@@ -18,17 +18,24 @@ export function isBundledFallbackAllowed(): boolean {
   return Boolean(import.meta.env.DEV) || import.meta.env.MODE === "test";
 }
 
+async function resolveFallbackItems<T>(
+  loadFallback?: () => Promise<readonly T[]>,
+): Promise<T[]> {
+  if (!loadFallback) return [];
+  return [...(await loadFallback())];
+}
+
 /**
  * Fetches live records for a public section from the backend API with in-flight deduplication
- * and short memory caching. Bundled `data/` fallbacks are only used in dev/test; production throws
- * so pages display their error + Try Again state instead of stale/deleted fixtures.
+ * and short memory caching. Sample `data/` fixtures are loaded dynamically only in dev/test;
+ * production builds omit them from the bundle and fail cleanly on unreachable backend.
  */
 export async function fetchPublicSectionWithFallback<T>(
   section: string,
-  fallback: readonly T[],
+  loadFallback?: () => Promise<readonly T[]>,
 ): Promise<T[]> {
   if (typeof window === "undefined" || import.meta.env.MODE === "test") {
-    return [...fallback];
+    return resolveFallbackItems(loadFallback);
   }
 
   const cached = sectionCache.get(section);
@@ -44,25 +51,23 @@ export async function fetchPublicSectionWithFallback<T>(
   const allowFallback = isBundledFallbackAllowed();
   const request = (async () => {
     try {
-      const signal =
-        typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-          ? AbortSignal.timeout(FETCH_TIMEOUT_MS)
-          : undefined;
-      const response = await fetch(`${env.apiBaseUrl}/content/${section}`, { signal });
-      if (!response.ok) {
-        if (allowFallback) return [...fallback];
-        throw new Error(`Unable to load ${section} (${response.status}).`);
+      const res = await apiRequest<{ items?: T[] }>(`/content/${section}`, {
+        csrf: false,
+        timeoutMs: FETCH_TIMEOUT_MS,
+      });
+      if (!res.ok) {
+        if (allowFallback) return resolveFallbackItems(loadFallback);
+        throw new Error(`Unable to load ${section} (${res.status || "network error"}).`);
       }
-      const body = (await response.json()) as { items?: T[] };
-      if (!Array.isArray(body.items)) {
-        if (allowFallback) return [...fallback];
+      if (!Array.isArray(res.data.items)) {
+        if (allowFallback) return resolveFallbackItems(loadFallback);
         throw new Error(`Unexpected response format while loading ${section}.`);
       }
-      const items = body.items;
+      const items = res.data.items;
       sectionCache.set(section, { items, expiresAt: Date.now() + CLIENT_CACHE_TTL_MS });
       return items;
     } catch (err) {
-      if (allowFallback) return [...fallback];
+      if (allowFallback) return resolveFallbackItems(loadFallback);
       throw err instanceof Error ? err : new Error(`Unable to reach backend for ${section}.`);
     } finally {
       inFlightRequests.delete(section);

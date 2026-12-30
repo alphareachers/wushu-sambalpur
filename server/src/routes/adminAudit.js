@@ -1,16 +1,16 @@
 import { Router } from "express";
 import { listAuditLogs } from "../auth/auditLogger.js";
 import { requireAuth, requirePermission } from "../auth/permissions.js";
-import { listAdmins, listRoles } from "../auth/rbacStore.js";
+import { listAdmins, listRoles } from "../services/rbac/rbacStore.js";
+import { asyncHandler } from "../middleware/asyncHandler.js";
 
-const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 const router = Router();
 
 router.get(
   "/",
   requireAuth,
   requirePermission("audit.view"),
-  wrap(async (req, res) => {
+  asyncHandler(async (req, res) => {
     const action = typeof req.query.action === "string" ? req.query.action : "";
     const targetType = typeof req.query.targetType === "string" ? req.query.targetType : "";
     const search = typeof req.query.search === "string" ? req.query.search : "";

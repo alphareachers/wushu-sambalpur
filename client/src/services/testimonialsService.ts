@@ -1,9 +1,8 @@
-import { env } from "../config/env";
-import { testimonials } from "../data";
 import { enquiryLimits } from "../config/siteSettings";
 import { hasPermission, visitorSubject } from "../shared/permissions/permissions";
 import { validateTestimonialPayload, type TestimonialPayload } from "../shared/utils/security";
 import type { TestimonialItem } from "../types";
+import { apiRequest } from "./apiClient";
 import { fetchPublicSectionWithFallback } from "./contentApiClient";
 
 export type TestimonialSubmitResult = {
@@ -17,9 +16,14 @@ export function resetTestimonialCooldownForTests() {
   lastTestimonialSubmittedAt = 0;
 }
 
+const loadTestimonialsFallback =
+  import.meta.env.DEV || import.meta.env.MODE === "test"
+    ? () => import("../data/about/testimonials").then((m) => m.testimonials)
+    : undefined;
+
 export async function getTestimonials(): Promise<TestimonialItem[]> {
   if (!hasPermission(visitorSubject, "public.view")) return [];
-  return fetchPublicSectionWithFallback("testimonials", testimonials);
+  return fetchPublicSectionWithFallback("testimonials", loadTestimonialsFallback);
 }
 
 /**
@@ -43,43 +47,34 @@ export async function submitTestimonial(
     return { ok: false, message: "Please wait a few seconds before submitting again." };
   }
 
-  try {
-    const signal =
-      typeof AbortSignal !== "undefined" && "timeout" in AbortSignal
-        ? AbortSignal.timeout(6000)
-        : undefined;
-    const response = await fetch(`${env.apiBaseUrl}/content/testimonials`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-      signal,
-    });
-    const body = (await response.json().catch(() => ({}))) as {
-      ok?: boolean;
-      message?: string;
-      error?: string;
-    };
+  const res = await apiRequest<{ ok?: boolean; message?: string }>("/content/testimonials", {
+    method: "POST",
+    csrf: false,
+    timeoutMs: 6000,
+    body: payload,
+  });
 
-    if (!response.ok || !body.ok) {
-      return {
-        ok: false,
-        message:
-          body.error || "Unable to submit your testimonial right now. Please try again later.",
-      };
-    }
-
-    lastTestimonialSubmittedAt = now;
-    return {
-      ok: true,
-      message:
-        body.message ||
-        "Thank you! Your testimonial has been sent for admin approval and will appear publicly once approved.",
-    };
-  } catch {
+  if (!res.ok) {
     return {
       ok: false,
-      message:
-        "Unable to reach the server right now. Please ensure the backend is running and try again.",
+      message: res.networkError
+        ? "Unable to reach the server right now. Please ensure the backend is running and try again."
+        : res.error || "Unable to submit your testimonial right now. Please try again later.",
     };
   }
+
+  if (!res.data.ok) {
+    return {
+      ok: false,
+      message: "Unable to submit your testimonial right now. Please try again later.",
+    };
+  }
+
+  lastTestimonialSubmittedAt = now;
+  return {
+    ok: true,
+    message:
+      res.data.message ||
+      "Thank you! Your testimonial has been sent for admin approval and will appear publicly once approved.",
+  };
 }

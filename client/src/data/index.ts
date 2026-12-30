@@ -9,7 +9,15 @@ import type { ContentArea, ContentRecord } from "../types";
 
 export * from "./about";
 export { aboutPageContent } from "./aboutContent";
-export { adminImagePresets, adminSectionSchemas } from "./adminSchemas";
+export {
+  applyAdminMetadata,
+  getAdminFieldLimits,
+  getAdminImagePresets,
+  getAdminSectionSchemas,
+  getAdminValidationMeta,
+  getLoadedAdminMetadata,
+  resetAdminMetadataForTests,
+} from "./adminSchemas";
 export { authContent } from "./authContent";
 export {
   achievementHighlight,
