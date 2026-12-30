@@ -75,15 +75,22 @@ export function mergeSystemRolePermissions(existingPermissions, specPermissions,
 async function ensureMongoRole({ name, slug, description, permissions, isSuperAdmin }) {
   let role = await RoleModel.findOne({ slug });
   if (!role) {
-    role = await RoleModel.create({
-      name,
-      slug,
-      description,
-      permissions,
-      isSystemRole: true,
-      isSuperAdmin,
-    });
-    return role;
+    try {
+      role = await RoleModel.create({
+        name,
+        slug,
+        description,
+        permissions,
+        isSystemRole: true,
+        isSuperAdmin,
+      });
+      return role;
+    } catch (err) {
+      if (err && typeof err === "object" && "code" in err && err.code === 11000) {
+        role = await RoleModel.findOne({ slug });
+      }
+      if (!role) throw err;
+    }
   }
   const nextPermissions = mergeSystemRolePermissions(role.permissions, permissions, isSuperAdmin);
   const permsChanged = nextPermissions.length !== role.permissions.length;
@@ -103,14 +110,20 @@ async function seedEnvAdminOnce(metaKey, { email, hash, name, roleId }) {
 
   const existing = await AdminModel.findOne({ email });
   if (!existing) {
-    await AdminModel.create({
-      name,
-      email,
-      passwordHash: hash,
-      roleId,
-      isActive: true,
-      status: "active",
-    });
+    try {
+      await AdminModel.create({
+        name,
+        email,
+        passwordHash: hash,
+        roleId,
+        isActive: true,
+        status: "active",
+      });
+    } catch (err) {
+      if (!err || typeof err !== "object" || !("code" in err) || err.code !== 11000) {
+        throw err;
+      }
+    }
   }
   await SeedMetaModel.updateOne(
     { section: metaKey },
@@ -158,7 +171,7 @@ export async function ensureBootstrapped() {
   };
 
   if (!mongoBootstrapPromise) {
-    mongoBootstrapPromise = (async () => {
+    const runPromise = (async () => {
       const superRole = await ensureMongoRole(superSpec);
       const districtRole = await ensureMongoRole(districtSpec);
 
@@ -179,8 +192,11 @@ export async function ensureBootstrapped() {
       mongoBootstrapped = true;
       return serializeRole(assignToDistrictRole ? districtRole : superRole, 0);
     })().finally(() => {
-      mongoBootstrapPromise = null;
+      if (mongoBootstrapPromise === runPromise) {
+        mongoBootstrapPromise = null;
+      }
     });
+    mongoBootstrapPromise = runPromise;
   }
   return mongoBootstrapPromise;
 }

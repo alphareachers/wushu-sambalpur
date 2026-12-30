@@ -5,6 +5,7 @@ import { INITIAL_SECTION_SEED } from "./seedData.js";
 import { SECTION_PERMISSIONS } from "./validators.js";
 
 const seededSections = new Set();
+const seedPromises = new Map();
 let legacyMigrationPromise = null;
 
 export function getDocObjectId(doc) {
@@ -42,6 +43,7 @@ export function extractCleanItem(doc, includeHidden = false, computeEventStatus 
 
 export function resetSeedMigrationState() {
   seededSections.clear();
+  seedPromises.clear();
   legacyMigrationPromise = null;
 }
 
@@ -107,6 +109,15 @@ export async function migrateLegacyContentCollections(computeEventStatus = null)
   return legacyMigrationPromise;
 }
 
+function isDuplicateKeyError(err) {
+  if (!err || typeof err !== "object") return false;
+  if (err.code === 11000) return true;
+  if (Array.isArray(err.writeErrors) && err.writeErrors.length > 0) {
+    return err.writeErrors.every((entry) => entry?.code === 11000);
+  }
+  return false;
+}
+
 export async function ensureSeeded(section) {
   requireDb();
   if (!Object.hasOwn(SECTION_PERMISSIONS, section)) {
@@ -115,31 +126,51 @@ export async function ensureSeeded(section) {
   const Model = getSectionModel(section);
   if (!Model || seededSections.has(section)) return;
 
-  await migrateLegacyContentCollections();
+  const existingPromise = seedPromises.get(section);
+  if (existingPromise) {
+    await existingPromise;
+    return;
+  }
 
-  const existingCount = await Model.countDocuments();
-  if (existingCount > 0) {
+  const runPromise = (async () => {
+    await migrateLegacyContentCollections();
+
+    const existingCount = await Model.countDocuments();
+    if (existingCount > 0) {
+      await SeedMetaModel.updateOne({ section }, { $setOnInsert: { section } }, { upsert: true });
+      seededSections.add(section);
+      return;
+    }
+
+    const alreadySeeded = await SeedMetaModel.findOne({ section }).lean();
+    if (alreadySeeded) {
+      seededSections.add(section);
+      return;
+    }
+
+    const seedItems = INITIAL_SECTION_SEED[section] || [];
+    if (seedItems.length > 0) {
+      try {
+        await Model.insertMany(
+          seedItems.map((item, idx) => ({
+            ...item,
+            hidden: false,
+            sortOrder: idx,
+          })),
+          { ordered: false },
+        );
+      } catch (err) {
+        if (!isDuplicateKeyError(err)) throw err;
+      }
+    }
     await SeedMetaModel.updateOne({ section }, { $setOnInsert: { section } }, { upsert: true });
     seededSections.add(section);
-    return;
-  }
+  })().finally(() => {
+    if (seedPromises.get(section) === runPromise) {
+      seedPromises.delete(section);
+    }
+  });
 
-  const alreadySeeded = await SeedMetaModel.findOne({ section }).lean();
-  if (alreadySeeded) {
-    seededSections.add(section);
-    return;
-  }
-
-  const seedItems = INITIAL_SECTION_SEED[section] || [];
-  if (seedItems.length > 0) {
-    await Model.insertMany(
-      seedItems.map((item, idx) => ({
-        ...item,
-        hidden: false,
-        sortOrder: idx,
-      })),
-    );
-  }
-  await SeedMetaModel.updateOne({ section }, { $setOnInsert: { section } }, { upsert: true });
-  seededSections.add(section);
+  seedPromises.set(section, runPromise);
+  await runPromise;
 }

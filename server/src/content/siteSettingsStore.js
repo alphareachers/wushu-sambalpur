@@ -89,12 +89,20 @@ export function invalidateSiteSettingsCache() {
 
 export async function getSiteSettingsRecord() {
   requireDb();
-  const existing = await SiteSettingModel.findOne({ key: DEFAULT_SITE_SETTINGS.key }).lean();
-  if (!existing) {
-    const created = await SiteSettingModel.create(DEFAULT_SITE_SETTINGS);
-    return normalizeSettings(created.toObject());
+  try {
+    const doc = await SiteSettingModel.findOneAndUpdate(
+      { key: DEFAULT_SITE_SETTINGS.key },
+      { $setOnInsert: DEFAULT_SITE_SETTINGS },
+      { upsert: true, returnDocument: "after", lean: true },
+    );
+    return normalizeSettings(doc);
+  } catch (err) {
+    if (err && typeof err === "object" && "code" in err && err.code === 11000) {
+      const existing = await SiteSettingModel.findOne({ key: DEFAULT_SITE_SETTINGS.key }).lean();
+      if (existing) return normalizeSettings(existing);
+    }
+    throw err;
   }
-  return normalizeSettings(existing);
 }
 
 export async function getPublicSiteSettings() {

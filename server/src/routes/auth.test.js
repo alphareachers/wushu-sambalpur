@@ -256,3 +256,46 @@ test("POST /api/auth/logout enforces CSRF and revokes reused session cookies ser
       }),
   );
 });
+
+test("concurrent cold-start login, overview, news seed, and settings requests never return 409", async () => {
+  clearAuthRateLimitForTests();
+  const samplePass = "WushuTestPass#2026";
+  await withEnv(
+    {
+      ADMIN_EMAIL: "admin@sambalpurwushu.org",
+      ADMIN_PASSWORD_HASH: hashPassword(samplePass),
+      AUTH_SECRET: "test-concurrency-secret-key",
+    },
+    () =>
+      withServer(async (baseUrl) => {
+        const [loginA, loginB, publicNews, settingsA, settingsB] = await Promise.all([
+          fetch(`${baseUrl}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "admin@sambalpurwushu.org", password: samplePass }),
+          }),
+          fetch(`${baseUrl}/api/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: "admin@sambalpurwushu.org", password: samplePass }),
+          }),
+          fetch(`${baseUrl}/api/content/news`),
+          fetch(`${baseUrl}/api/content/settings`),
+          fetch(`${baseUrl}/api/content/settings`),
+        ]);
+        assert.equal(loginA.status, 200);
+        assert.equal(loginB.status, 200);
+        assert.equal(publicNews.status, 200);
+        assert.equal(settingsA.status, 200);
+        assert.equal(settingsB.status, 200);
+
+        const cookie = (loginA.headers.get("set-cookie") || "").split(";")[0];
+        const overviews = await Promise.all([
+          fetch(`${baseUrl}/api/admin/overview`, { headers: { Cookie: cookie } }),
+          fetch(`${baseUrl}/api/admin/overview`, { headers: { Cookie: cookie } }),
+        ]);
+        assert.equal(overviews[0].status, 200);
+        assert.equal(overviews[1].status, 200);
+      }),
+  );
+});
