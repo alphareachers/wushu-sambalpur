@@ -6,7 +6,7 @@ export const dojos: Dojo[] = [
     id: "shaolin-kung-fu",
     title: "Shaolin Kung Fu Wushu Association",
     locality: "Hans Nagar",
-    location: "Hans Nagar, Kacheri Road / Ring Road, Sambalpur – 768001",
+    location: "Hans Nagar, Kacheri Road / Ring Road, Sambalpur – 768001 (Sample Address)",
     instructor: "Senior Coach Subash Behera",
     contact: "+91 00000 00001 (Sample)",
     training: "Sanda, Taolu, Self-Defense & Youth Camps • Mon–Sat, 6:00 AM & 5:30 PM.",

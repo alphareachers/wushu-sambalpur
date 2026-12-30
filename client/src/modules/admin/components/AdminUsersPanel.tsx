@@ -319,46 +319,52 @@ export default function AdminUsersPanel({ user, onRbacChanged }: AdminUsersPanel
                     {item.lastLoginAt ? new Date(item.lastLoginAt).toLocaleString() : "Never"}
                   </td>
                   <td className="rbac-actions-cell">
-                    {canEdit && (!item.isSuperAdmin || user.isSuperAdmin) && (
-                      <button
-                        type="button"
-                        className="btn outline btn-sm"
-                        onClick={() => openEdit(item)}
-                      >
-                        Edit
-                      </button>
-                    )}
-                    {canCreate && item.status === "pending_invite" && (
-                      <button
-                        type="button"
-                        className="btn outline btn-sm"
-                        onClick={() => void handleResendInvite(item)}
-                      >
-                        Resend Invite
-                      </button>
-                    )}
-                    {canDeactivate &&
-                      item.id !== user.id &&
-                      (!item.isSuperAdmin || user.isSuperAdmin) && (
-                        <button
-                          type="button"
-                          className="btn outline btn-sm"
-                          onClick={() => void handleToggleActive(item)}
-                        >
-                          {item.isActive ? "Deactivate" : "Activate"}
-                        </button>
-                      )}
-                    {canDelete &&
-                      item.id !== user.id &&
-                      (!item.isSuperAdmin || user.isSuperAdmin) && (
-                        <button
-                          type="button"
-                          className="btn outline btn-sm rbac-danger-btn"
-                          onClick={() => void handleDelete(item)}
-                        >
-                          Delete
-                        </button>
-                      )}
+                    {(() => {
+                      const canManagePeer =
+                        user.isSuperAdmin ||
+                        item.id === user.id ||
+                        (!item.isSuperAdmin && item.roleId !== user.roleId);
+                      return (
+                        <>
+                          {canEdit && canManagePeer && (
+                            <button
+                              type="button"
+                              className="btn outline btn-sm"
+                              onClick={() => openEdit(item)}
+                            >
+                              Edit
+                            </button>
+                          )}
+                          {canCreate && canManagePeer && item.status === "pending_invite" && (
+                            <button
+                              type="button"
+                              className="btn outline btn-sm"
+                              onClick={() => void handleResendInvite(item)}
+                            >
+                              Resend Invite
+                            </button>
+                          )}
+                          {canDeactivate && item.id !== user.id && canManagePeer && (
+                            <button
+                              type="button"
+                              className="btn outline btn-sm"
+                              onClick={() => void handleToggleActive(item)}
+                            >
+                              {item.isActive ? "Deactivate" : "Activate"}
+                            </button>
+                          )}
+                          {canDelete && item.id !== user.id && canManagePeer && (
+                            <button
+                              type="button"
+                              className="btn outline btn-sm rbac-danger-btn"
+                              onClick={() => void handleDelete(item)}
+                            >
+                              Delete
+                            </button>
+                          )}
+                        </>
+                      );
+                    })()}
                   </td>
                 </tr>
               ))}

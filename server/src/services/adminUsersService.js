@@ -143,6 +143,14 @@ export async function createAdminAccountService({ body = {}, actor }) {
   };
 }
 
+function hasStrictAuthorityOverTarget(actor, target) {
+  if (actor.isSuperAdmin) return true;
+  if (target.isSuperAdmin) return false;
+  if (target.id === actor.id) return true;
+  if (target.roleId && actor.roleId && target.roleId === actor.roleId) return false;
+  return canGrant(actor, target.permissions) && !canGrant(target, actor.permissions);
+}
+
 export async function resendAdminInviteService({ id, actor }) {
   const target = await getResolvedAdminById(id);
   if (!target) {
@@ -154,11 +162,11 @@ export async function resendAdminInviteService({ id, actor }) {
       payload: { error: "Only Platform Admin can manage Platform Admin invites." },
     };
   }
-  if (!canGrant(actor, target.permissions)) {
+  if (!hasStrictAuthorityOverTarget(actor, target)) {
     return {
       status: 403,
       payload: {
-        error: "You cannot manage an account whose role holds permissions you do not have.",
+        error: "You cannot manage an account whose role holds equal or higher permissions.",
       },
     };
   }
@@ -200,10 +208,11 @@ async function validateRoleAndStatusChanges(existing, body, actor) {
       errorMessage: "Only Platform Admin (Super Admin) can modify a Platform Admin account.",
     };
   }
-  if (existing.id !== actor.id && !canGrant(actor, existing.permissions)) {
+  if (existing.id !== actor.id && !hasStrictAuthorityOverTarget(actor, existing)) {
     return {
       errorStatus: 403,
-      errorMessage: "You cannot modify an account whose role contains permissions you do not hold.",
+      errorMessage:
+        "You cannot modify an account whose role holds equal or higher permissions than yours.",
     };
   }
 
@@ -331,11 +340,11 @@ export async function deleteAdminAccountService({ id, actor }) {
       payload: { error: "Only Platform Admin (Super Admin) can delete a Platform Admin account." },
     };
   }
-  if (target && !canGrant(actor, target.permissions)) {
+  if (target && target.id !== actor.id && !hasStrictAuthorityOverTarget(actor, target)) {
     return {
       status: 403,
       payload: {
-        error: "You cannot delete an account whose role holds permissions you do not have.",
+        error: "You cannot delete an account whose role holds equal or higher permissions.",
       },
     };
   }
