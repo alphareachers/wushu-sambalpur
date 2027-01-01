@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import mongoose from "mongoose";
 import { requireDb } from "../../config/db.js";
 import { AdminModel } from "../../models/Admin.js";
@@ -126,6 +127,20 @@ export async function consumePasswordResetToken(rawToken, newPasswordHash) {
   return { ok: true, user: await applyPasswordReset(admin, newPasswordHash, now) };
 }
 
+async function clearResetRecoveryState(adminId) {
+  await AdminModel.updateOne(
+    { _id: adminId, resetCodeAttempts: { $gte: 5 } },
+    {
+      $set: {
+        resetPasswordTokenHash: null,
+        resetCodeHash: null,
+        resetCodeAttempts: 0,
+        resetPasswordExpires: null,
+      },
+    },
+  );
+}
+
 export async function consumePasswordResetCode(email, rawCode, newPasswordHash) {
   requireDb();
   const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -137,15 +152,67 @@ export async function consumePasswordResetCode(email, rawCode, newPasswordHash) 
   const expectedCodeHash = hashRecoveryCode(normalizedEmail, trimmedCode);
   const now = new Date();
 
-  const matched = await AdminModel.findOneAndUpdate(
+  // Step 1: Atomically reserve and count one attempt BEFORE comparing the code.
+  const attempted = await AdminModel.findOneAndUpdate(
     {
       email: normalizedEmail,
-      resetCodeHash: expectedCodeHash,
+      resetCodeHash: { $ne: null },
       resetPasswordExpires: { $gt: now },
       resetCodeAttempts: { $lt: 5 },
       isActive: true,
       status: "active",
     },
+    { $inc: { resetCodeAttempts: 1 } },
+    { returnDocument: "after" },
+  ).select("+resetCodeHash");
+
+  if (!attempted) {
+    const statusDoc = await AdminModel.findOne({ email: normalizedEmail })
+      .select("+resetCodeHash isActive status resetCodeAttempts resetPasswordExpires")
+      .lean();
+    if (
+      statusDoc &&
+      statusDoc.resetCodeHash &&
+      statusDoc.resetPasswordExpires &&
+      statusDoc.resetPasswordExpires > now
+    ) {
+      if (!statusDoc.isActive || statusDoc.status !== "active") {
+        return { ok: false, error: "This administrator account is currently inactive." };
+      }
+      if ((statusDoc.resetCodeAttempts || 0) >= 5) {
+        await clearResetRecoveryState(statusDoc._id);
+        return {
+          ok: false,
+          error: "Too many incorrect recovery code attempts. Please request a new code.",
+        };
+      }
+    }
+    return { ok: false, error: "Recovery code is invalid or has expired." };
+  }
+
+  // Step 2: Compare the recovery code AFTER the attempt has been counted.
+  const storedHash = typeof attempted.resetCodeHash === "string" ? attempted.resetCodeHash : "";
+  const expectedBuf = Buffer.from(expectedCodeHash, "utf8");
+  const storedBuf = Buffer.from(storedHash, "utf8");
+  const codeMatches =
+    expectedBuf.length > 0 &&
+    expectedBuf.length === storedBuf.length &&
+    crypto.timingSafeEqual(expectedBuf, storedBuf);
+
+  if (!codeMatches) {
+    if ((attempted.resetCodeAttempts || 0) >= 5) {
+      await clearResetRecoveryState(attempted._id);
+      return {
+        ok: false,
+        error: "Too many incorrect recovery code attempts. Please request a new code.",
+      };
+    }
+    return { ok: false, error: "Recovery code is incorrect." };
+  }
+
+  // Step 3: Save the new password and clear recovery state atomically (single-use).
+  const updated = await AdminModel.findOneAndUpdate(
+    { _id: attempted._id, resetCodeHash: storedHash },
     {
       $set: {
         passwordHash: newPasswordHash,
@@ -161,58 +228,12 @@ export async function consumePasswordResetCode(email, rawCode, newPasswordHash) 
     { returnDocument: "after" },
   );
 
-  if (matched) {
-    const role = await RoleModel.findById(matched.roleId).lean();
-    return { ok: true, user: resolveAdminPayload(matched, role) };
-  }
-
-  const incremented = await AdminModel.findOneAndUpdate(
-    {
-      email: normalizedEmail,
-      resetCodeHash: { $ne: null },
-      resetPasswordExpires: { $gt: now },
-      isActive: true,
-      status: "active",
-    },
-    { $inc: { resetCodeAttempts: 1 } },
-    { returnDocument: "after" },
-  ).select("_id resetCodeAttempts");
-
-  if (!incremented) {
-    const inactive = await AdminModel.findOne({ email: normalizedEmail })
-      .select("isActive status resetCodeHash resetPasswordExpires")
-      .lean();
-    if (
-      inactive &&
-      inactive.resetCodeHash &&
-      inactive.resetPasswordExpires &&
-      inactive.resetPasswordExpires > now &&
-      (!inactive.isActive || inactive.status !== "active")
-    ) {
-      return { ok: false, error: "This administrator account is currently inactive." };
-    }
+  if (!updated) {
     return { ok: false, error: "Recovery code is invalid or has expired." };
   }
 
-  if (incremented.resetCodeAttempts >= 5) {
-    await AdminModel.updateOne(
-      { _id: incremented._id, resetCodeAttempts: { $gte: 5 } },
-      {
-        $set: {
-          resetPasswordTokenHash: null,
-          resetCodeHash: null,
-          resetCodeAttempts: 0,
-          resetPasswordExpires: null,
-        },
-      },
-    );
-    return {
-      ok: false,
-      error: "Too many incorrect recovery code attempts. Please request a new code.",
-    };
-  }
-
-  return { ok: false, error: "Recovery code is incorrect." };
+  const role = await RoleModel.findById(updated.roleId).lean();
+  return { ok: true, user: resolveAdminPayload(updated, role) };
 }
 
 export async function acceptAdminInvite(rawToken, newPasswordHash) {

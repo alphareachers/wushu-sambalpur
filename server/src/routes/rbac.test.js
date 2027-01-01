@@ -312,14 +312,18 @@ test("Password recovery delivers 6-digit OTP via Resend API for any role and enf
           });
           assert.equal(blockedOldCode.status, 400);
 
-          const secondForgot = await fetch(`${baseUrl}/api/auth/forgot-password`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "editor@sambalpurwushu.org" }),
-          });
-          assert.equal(secondForgot.status, 200);
-          const freshCode = resendRequests[1].body.text.match(/recovery code is:\s*(\d{6})/i)[1];
+          async function requestOtp() {
+            const idx = resendRequests.length;
+            const res = await fetch(`${baseUrl}/api/auth/forgot-password`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: "editor@sambalpurwushu.org" }),
+            });
+            assert.equal(res.status, 200);
+            return resendRequests[idx].body.text.match(/recovery code is:\s*(\d{6})/i)[1];
+          }
 
+          const freshCode = await requestOtp();
           const newRolePass = "EditorRecovered#2026";
           const resetOk = await fetch(`${baseUrl}/api/auth/reset-password`, {
             method: "POST",
@@ -338,33 +342,38 @@ test("Password recovery delivers 6-digit OTP via Resend API for any role and enf
           assert.equal(loginAfterReset.user.mustChangePassword, false);
           assert.ok(loginAfterReset.user.permissions.includes("news.edit"));
 
-          // Concurrent wrong OTP guesses cannot race past the 5-attempt limit
-          const thirdForgot = await fetch(`${baseUrl}/api/auth/forgot-password`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: "editor@sambalpurwushu.org" }),
-          });
-          assert.equal(thirdForgot.status, 200);
-          const raceCode = resendRequests[2].body.text.match(/recovery code is:\s*(\d{6})/i)[1];
+          const raceCode = await requestOtp();
           const badGuess = raceCode === "333333" ? "444444" : "333333";
-
+          const wrongHash = hashPassword("ConcurrentHack#2026");
           const parallelWrongTries = await Promise.all(
-            Array.from({ length: 8 }, () =>
-              consumePasswordResetCode(
-                "editor@sambalpurwushu.org",
-                badGuess,
-                hashPassword("ConcurrentHack#2026"),
-              ),
+            Array.from({ length: 12 }, () =>
+              consumePasswordResetCode("editor@sambalpurwushu.org", badGuess, wrongHash),
             ),
           );
           assert.ok(parallelWrongTries.every((entry) => entry.ok === false));
-
-          const afterRaceValid = await consumePasswordResetCode(
-            "editor@sambalpurwushu.org",
-            raceCode,
-            hashPassword("AfterRaceValid#2026"),
+          assert.ok(
+            parallelWrongTries.filter((entry) => entry.error === "Recovery code is incorrect.")
+              .length <= 4,
           );
-          assert.equal(afterRaceValid.ok, false);
+          assert.equal(
+            (await consumePasswordResetCode("editor@sambalpurwushu.org", raceCode, wrongHash)).ok,
+            false,
+          );
+
+          const singleUseCode = await requestOtp();
+          const [firstUse, secondUse] = await Promise.all([
+            consumePasswordResetCode(
+              "editor@sambalpurwushu.org",
+              singleUseCode,
+              hashPassword("SingleUsePassA#2026"),
+            ),
+            consumePasswordResetCode(
+              "editor@sambalpurwushu.org",
+              singleUseCode,
+              hashPassword("SingleUsePassB#2026"),
+            ),
+          ]);
+          assert.equal([firstUse.ok, secondUse.ok].filter(Boolean).length, 1);
         });
       } finally {
         globalThis.fetch = originalFetch;
